@@ -1,5 +1,10 @@
-# Definition of Ready
-
+---
+id: doc-1
+title: Definition of Ready
+type: guide
+created_date: '2026-12-11T14:44:02Z'
+updated_date: '2026-12-11T14:44:02Z'
+---
 A ticket may move from **To Do** to **In Progress** only when every item below is true.
 If an item fails, the ticket stays in To Do, and whoever checked it records in the ticket what is missing.
 

@@ -23,8 +23,12 @@ Do not edit Backlog task, draft, document, decision, or milestone markdown files
 </CRITICAL_INSTRUCTION>
 <!-- BACKLOG.MD GUIDELINES END -->
 
+## Product
+
+The application is described in the product brief: `backlog doc view doc-3 --plain`. Its open questions are for the Product Owner (the human user) to answer; ask, do not guess.
+
 ## Quality gates
 
-- Before moving a ticket from "To Do" to "In Progress", check it against `backlog/docs/definition-of-ready.md`. If any item fails, do not start; record in the ticket what is missing.
-- Before moving a ticket from "In Progress" to "Done", check it against `backlog/docs/definition-of-done.md`.
-- Only the Product Owner (the human user) approves a ticket as ready and accepts it as done. Never do either on their behalf.
+- Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
+- Before moving a ticket from "In Progress" to "Done", check it against the Definition of Done: `backlog doc view doc-2 --plain`.
+- Only the Product Owner approves a ticket as ready and accepts it as done. Never do either on their behalf.

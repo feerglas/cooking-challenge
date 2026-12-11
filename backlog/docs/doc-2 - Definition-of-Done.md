@@ -1,5 +1,10 @@
-# Definition of Done
-
+---
+id: doc-2
+title: Definition of Done
+type: guide
+created_date: '2026-12-11T14:44:02Z'
+updated_date: '2026-12-11T14:44:02Z'
+---
 A ticket may move from **In Progress** to **Done** only when every item below is true.
 
 The same items appear as a checklist in each new ticket. That checklist comes from `definition_of_done` in `backlog/config.yml`; change both places together.
