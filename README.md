@@ -1,12 +1,21 @@
 # dev-agents
 
-A local workspace for building software with AI agents, with the human user as Product Owner.
+A local workspace for building the application **cooking-challenge** with AI agents, with the human user as Product Owner.
 
-So far it contains one thing: a project board (Backlog.md) running in a Docker container. No AI agents are installed yet.
+It has two parts:
+
+- a **project board** (Backlog.md) running in a Docker container, and
+- an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own.
+
+Both work on the files in this folder. So far there is one agent and no application code.
 
 ## Daily use
 
-Prerequisite: Docker is running (this machine uses OrbStack). Run all commands in this folder.
+Run all commands in this folder.
+
+### Board
+
+Prerequisite: Docker is running (this machine uses OrbStack).
 
 | What | How |
 |---|---|
@@ -18,64 +27,109 @@ Prerequisite: Docker is running (this machine uses OrbStack). Run all commands i
 
 The board does not start by itself. After a reboot or a Docker restart, run `docker compose up -d` again.
 
-### Command line
+### Agent
 
-The `backlog` command exists only inside the container. While the board is running, put `docker compose exec backlog` in front of it:
+| What | How |
+|---|---|
+| Talk to the agent | `sbx run --name cooking-challenge` |
+| Give it one task without the chat window | `sbx exec cooking-challenge opencode run --auto "your task"` |
+| Open a shell inside the sandbox | `sbx exec -it cooking-challenge bash` |
+| List sandboxes | `sbx ls` |
+| Stop the sandbox | `sbx stop cooking-challenge` |
+| See what it tried to reach on the network | `sbx policy log` |
+
+`sbx run` opens opencode's chat window in the terminal. `--auto` lets the agent run commands without asking each time; it can only touch this folder and the inside of its sandbox.
+
+### Backlog command line
+
+The `backlog` command is not installed on this Mac. Use it through the board container or the sandbox:
 
 ```bash
 docker compose exec backlog backlog task list --plain
-docker compose exec backlog backlog task create "My ticket" --draft
-docker compose exec backlog backlog --help
+sbx exec cooking-challenge backlog task list --plain
 ```
 
-If the board is stopped, use `docker compose run --rm backlog` as the prefix instead.
+If the board is stopped, use `docker compose run --rm backlog` as the prefix instead of `docker compose exec backlog`.
 
 ## How it is set up
 
+### Board
+
 - **Ticket system:** Backlog.md 1.57.4, an open source tool that stores every ticket as a Markdown file and shows them on a board in the browser.
 - **Container:** `compose.yaml` defines one service, `backlog`. Its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`.
-- **Files:** this whole folder is mounted into the container at `/workspace`. The container reads and writes the same files you see here; nothing is stored only inside the container.
+- **Files:** this whole folder is mounted into the container at `/workspace`.
 - **Network:** the board is published on `127.0.0.1:6420`, so only this computer can reach it. Keep it that way: the board has no login.
-- **Git:** not used. There is no git repository here, the image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`). Nothing is committed or pushed.
+- **Git:** the board never commits. The image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`).
+
+### Agent sandbox
+
+- **Tool:** Docker Sandboxes (`sbx` 0.56.0, installed with Homebrew). It needs a Docker account; sign in with `sbx login`.
+- **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4.
+- **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
+- **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the free models are served from there.
+- **Model:** `opencode.json` sets the default to `opencode/deepseek-v4.1-flash-free`, one of opencode's free models. They need no account and have a daily limit. The list of free models changes; `sbx exec cooking-challenge opencode models` shows the current one.
+- **Git identity:** commits made inside the sandbox are authored as "opencode agent (sandbox)", so they can be told apart from yours.
+
+### Recreating the sandbox
+
+Removing the sandbox (`sbx rm`) deletes everything installed inside it, but not the files in this folder. To build it again:
+
+```bash
+sbx create --name cooking-challenge --memory 8g --cpus 4 opencode .
+sbx policy allow network opencode.ai:443 --sandbox cooking-challenge
+sbx exec cooking-challenge bash -lc 'curl -fsSL -o /tmp/backlog https://github.com/MrLesk/Backlog.md/releases/download/v1.57.4/backlog-bun-linux-arm64 && sudo install -m 0755 /tmp/backlog /usr/local/bin/backlog && rm /tmp/backlog'
+sbx exec cooking-challenge bash -lc 'git config --global user.name "opencode agent (sandbox)" && git config --global user.email "agent@cooking-challenge.invalid"'
+```
+
+The Backlog.md binary downloaded on 11 December 2026 had the SHA-256 checksum `d86cccf5728ca4b7beb25e9127a9cd316087a0bf62700f38ed2fc1203f4bb110`.
+
+On a new machine, run `sbx login` and `sbx policy init balanced` once before these commands.
+
+### Git
+
+This folder is a local git repository on branch `main` with no remote, so nothing can be pushed. Tickets and documents are ordinary files and are committed like everything else.
 
 ## Where things are stored
 
 | Path | Contents |
 |---|---|
 | `backlog/config.yml` | Board settings: columns, port, Definition of Done checklist |
-| `backlog/docs/` | Documents, including the two quality gates below |
-| `backlog/` (other subfolders) | Tickets, drafts, decisions and milestones as `.md` files, managed by Backlog.md |
+| `backlog/docs/` | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`) |
+| `backlog/drafts/` | Draft tickets that are still being refined |
+| `backlog/tasks/` | Tickets on the board |
+| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/` | Decision records, milestones and archived records |
 | `AGENTS.md` | Instructions that AI agents read at the start of a session |
-| `compose.yaml` | Container definition |
-| `docker/backlog/Dockerfile` | Image definition |
+| `opencode.json` | opencode settings for this project: the default model |
+| `compose.yaml`, `docker/backlog/Dockerfile` | Board container and image definition |
 
-Change tickets, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent. Plain Markdown files added by hand under `backlog/docs/`, such as the two quality gate documents, can be edited directly.
+Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 
 ## Quality gates
 
 The board has three columns: To Do, In Progress and Done.
 
-| Move | Gate | Defined in |
+| Move | Gate | Read it with |
 |---|---|---|
-| To Do → In Progress | Definition of Ready | `backlog/docs/definition-of-ready.md` |
-| In Progress → Done | Definition of Done | `backlog/docs/definition-of-done.md` |
+| To Do → In Progress | Definition of Ready | `backlog doc view doc-1 --plain` |
+| In Progress → Done | Definition of Done | `backlog doc view doc-2 --plain` |
 
-The Definition of Done items are also listed under `definition_of_done` in `backlog/config.yml`, which adds them as a checklist to every new ticket. Change both places together.
+Both are also on the board under Docs. The Definition of Done items are listed a second time under `definition_of_done` in `backlog/config.yml`, which adds them as a checklist to every new ticket. Change both places together.
 
 No technical block is configured for these gates. They are rules: `AGENTS.md` tells agents to follow them, and the Product Owner has the final say on both.
 
 ## Not set up yet
 
-- AI agents and their container
+- Reviewer roles (architect, UX, security)
 - Sprints (planned as Backlog.md milestones)
-- Guidelines for testing and coding style
-- Git
+- The technology stack, and guidelines for testing and coding style that depend on it
 
 ## Removing everything
 
 ```bash
 docker compose down
 docker image rm dev-agents-backlog:1.57.4
+sbx rm --force cooking-challenge
+brew uninstall docker/tap/sbx
 ```
 
-Then delete this folder. Deleting the folder deletes all tickets and documents.
+Then delete this folder. Deleting the folder deletes all tickets, documents and the git history.
