@@ -106,7 +106,9 @@ Change tickets, documents, decisions and milestones through the board or the `ba
 
 ## Quality gates
 
-The board has three columns: To Do, In Progress and Done.
+The board has three columns: To Do, In Progress and Done. Work flows through them one ticket at a time; there are no sprints.
+
+New tickets start as drafts. The Product Owner approves a ticket by promoting its draft to To Do on the board.
 
 | Move | Gate | Read it with |
 |---|---|---|
@@ -120,7 +122,6 @@ No technical block is configured for these gates. They are rules: `AGENTS.md` te
 ## Not set up yet
 
 - Reviewer roles (architect, UX, security)
-- Sprints (planned as Backlog.md milestones)
 - The technology stack, and guidelines for testing and coding style that depend on it
 
 ## Removing everything

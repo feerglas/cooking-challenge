@@ -3,7 +3,7 @@ id: doc-1
 title: Definition of Ready
 type: guide
 created_date: '2026-12-11T14:44:02Z'
-updated_date: '2026-12-11T14:44:02Z'
+updated_date: '2026-12-11T15:20:50Z'
 ---
 A ticket may move from **To Do** to **In Progress** only when every item below is true.
 If an item fails, the ticket stays in To Do, and whoever checked it records in the ticket what is missing.
@@ -14,4 +14,4 @@ If an item fails, the ticket stays in To Do, and whoever checked it records in t
 4. **Boundaries are stated.** Anything a reader might assume is included, but is not, is listed as out of scope.
 5. **Decisions are made.** Architecture, UX and security decisions the ticket depends on are written down as documents or decision records and linked from the ticket.
 6. **Nothing blocks it.** Every ticket it depends on is Done, and it has no unanswered questions.
-7. **The Product Owner has approved it.** The Product Owner has read the description and acceptance criteria and pulled the ticket into the current sprint (the ticket's milestone). Agents never do this step.
+7. **The Product Owner has approved it.** The Product Owner has read the description and acceptance criteria and put the ticket in To Do themselves, by promoting its draft on the board. Agents create new tickets as drafts and never promote them.

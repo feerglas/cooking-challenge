@@ -32,3 +32,4 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 - Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
 - Before moving a ticket from "In Progress" to "Done", check it against the Definition of Done: `backlog doc view doc-2 --plain`.
 - Only the Product Owner approves a ticket as ready and accepts it as done. Never do either on their behalf.
+- There are no sprints. Create new tickets as drafts and never promote them: the Product Owner approves a ticket by promoting its draft to "To Do".
