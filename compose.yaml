@@ -1,0 +1,11 @@
+name: dev-agents
+
+services:
+  backlog:
+    build: ./docker/backlog
+    image: dev-agents-backlog:1.57.4
+    volumes:
+      - .:/workspace
+    ports:
+      # Published on this machine's loopback only: the web UI has no login.
+      - "127.0.0.1:6420:6420"

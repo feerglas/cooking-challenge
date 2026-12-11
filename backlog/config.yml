@@ -1,0 +1,25 @@
+project_name: "dev-agents"
+default_status: "To Do"
+statuses: ["To Do", "In Progress", "Done"]
+labels: []
+date_format: "yyyy-mm-dd"
+max_column_width: 20
+auto_open_browser: true
+default_port: 6420
+browser_hostname: "127.0.0.1"
+remote_operations: false
+auto_commit: false
+filesystem_only: true
+bypass_git_hooks: false
+check_active_branches: false
+active_branch_days: 30
+task_prefix: "task"
+definition_of_done:
+  - "All acceptance criteria are met and checked off"
+  - "Automated tests cover the change and the full test suite passes"
+  - "Lint, format, type checks and build pass"
+  - "Reviewed by someone other than the author; findings resolved"
+  - "No secrets or credentials added; new dependencies justified in the ticket"
+  - "Affected documentation and decision records updated"
+  - "Final summary written; leftover work filed as new tickets"
+  - "Accepted by the Product Owner"

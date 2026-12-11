@@ -1,0 +1,12 @@
+# Definition of Ready
+
+A ticket may move from **To Do** to **In Progress** only when every item below is true.
+If an item fails, the ticket stays in To Do, and whoever checked it records in the ticket what is missing.
+
+1. **The outcome is clear.** The description says what will be different for the user when the ticket is finished, and why it is wanted.
+2. **Acceptance criteria exist.** There is at least one, and each can be judged pass or fail by someone who did not write the ticket.
+3. **The scope is small.** The work fits one agent session and one change a human can review in one sitting. Larger work is split into separate tickets first.
+4. **Boundaries are stated.** Anything a reader might assume is included, but is not, is listed as out of scope.
+5. **Decisions are made.** Architecture, UX and security decisions the ticket depends on are written down as documents or decision records and linked from the ticket.
+6. **Nothing blocks it.** Every ticket it depends on is Done, and it has no unanswered questions.
+7. **The Product Owner has approved it.** The Product Owner has read the description and acceptance criteria and pulled the ticket into the current sprint (the ticket's milestone). Agents never do this step.
