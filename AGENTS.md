@@ -27,6 +27,14 @@ Do not edit Backlog task, draft, document, decision, or milestone markdown files
 
 The application is described in the product brief: `backlog doc view doc-3 --plain`. Its open questions are for the Product Owner (the human user) to answer; ask, do not guess.
 
+## Workflow
+
+1. **Request.** When the Product Owner asks for a feature, an improvement or a fix, write a draft ticket first (type `feature`, `enhancement` or `bug`). Ask about anything unclear instead of guessing. Change no code without a ticket that is "In Progress".
+2. **Specification.** The draft's description and acceptance criteria are the specification. Add the design and the proposal where the Team section requires them, have the draft reviewed, then tell the Product Owner it is ready.
+3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the design and the proposals linked from it.
+4. **Work.** When asked to work without a ticket being named, take the "To Do" ticket with the highest priority, then the lowest ID, whose dependencies are all "Done". Check it against the Definition of Ready, set it to "In Progress" with yourself as assignee, and build it. One ticket per session.
+5. **Finish.** Get the reviews the Team section requires, tick the Definition of Done items that are true, write the final summary, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Leave the ticket "In Progress" and tell the Product Owner it is waiting for acceptance; they move it to "Done".
+
 ## Quality gates
 
 - Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
@@ -58,5 +66,5 @@ Rules:
 - Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.
 - Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Give it nothing else; it reads the rest itself.
 - A review is one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`. Answer every finding in a ticket comment: fixed, or not fixed and why. After "changes needed", have the role review once more. What is still disputed after that second review goes to the Product Owner; do not ask for a third.
-- A decision record stays `proposed` until the Product Owner accepts it. Change its status only on their explicit instruction, and record that instruction in the ticket.
+- A decision record stays `proposed` until the Product Owner accepts it, by promoting a draft that links it or by saying so. Then set it to `accepted` and record in the ticket which of the two it was.
 - The Definition of Done item "reviewed by someone other than the author" is met when every review listed above that applies has ended with `Verdict: pass`, or the Product Owner has settled what was disputed.

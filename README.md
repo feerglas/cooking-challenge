@@ -106,6 +106,18 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 
 Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 
+## Workflow
+
+How a wish becomes working software:
+
+1. **You ask.** Tell the agent what you want: a feature, an improvement or a fix. It asks back if something is unclear.
+2. **The agent writes a draft ticket.** The description and the acceptance criteria are the specification. Where needed, `ux` adds a design and `architect` adds an architecture proposal, and the draft is reviewed. The agent then tells you it is ready and lists the questions that are still open for you.
+3. **You accept.** Read the draft on the board under Drafts. If it is right, press **Promote to Task**; it moves to To Do. That also accepts the design and the proposals linked from it. If it is not right, edit it or tell the agent what to change.
+4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, moves it to In Progress, builds it, gets it reviewed and commits the result to the local git repository.
+5. **You accept the result.** The agent leaves the finished ticket in In Progress and tells you. Read its final summary and the review comments, then tick the last Definition of Done item and move the ticket to Done.
+
+The agent never changes code without a ticket, never promotes a draft and never moves a ticket to Done.
+
 ## Quality gates
 
 The board has three columns: To Do, In Progress and Done. Work flows through them one ticket at a time; there are no sprints.
@@ -129,7 +141,7 @@ The agent you talk to is the **developer**: it writes tickets and code. It works
 |---|---|---|---|
 | Ticket | developer, from what you tell it | `architect` | By promoting the draft to To Do |
 | Design of a screen or flow | `ux` | a new `ux` session | Together with the draft that links it |
-| Architecture proposal (decision record) | `architect` | a new `architect` session | By telling the agent you accept the decision |
+| Architecture proposal (decision record) | `architect` | a new `architect` session | Together with the draft that links it, or by telling the agent |
 | Code | developer | `reviewer` always; `ux` when a user sees the change; `security` when it touches input, share links, secrets, headers, the database or dependencies | By accepting the ticket as Done |
 
 A role that reviews its own kind of work does so in a new session. That session knows nothing of the one that wrote the text and is asked only to find faults, which is what makes the review independent.
