@@ -1,0 +1,77 @@
+---
+id: DRAFT-10
+title: Add the share link and the read-only challenge view
+status: Draft
+assignee: []
+created_date: '2026-12-13T07:46:00Z'
+updated_date: '2026-12-13T17:46:58Z'
+labels:
+  - security
+  - frontend
+dependencies: []
+documentation:
+  - doc-3
+  - decision-1
+  - doc-4
+  - doc-5
+type: feature
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The creator finishes a challenge, gets a link, sends it, and the recipient opens a read-only view of a challenge that can no longer change. Anyone with the link may open it and it never expires, so the URL is the only secret and the view must keep it out of indexes and referrers.
+
+The creation write in the creator-flow ticket already stored the token; this ticket reads it, builds the `/c/<token>` view and sets the response headers. The origin check and the rate limiter are the abuse-controls ticket, which lands first so no public deployment is unthrottled.
+
+Out of scope: analytics, link revocation or expiry, any recipient identity, and the abuse controls.
+
+Order: after the creator flow, the share panel component, the abuse controls and the schema ticket.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The stored token is exposed at /c/<token>, and the share URL is built from SITE_URL; no challenge id appears in a URL
+- [ ] #2 Opening the link shows courses and ingredients read-only; an unknown token returns 404
+- [ ] #3 No code path updates or deletes a challenge after the creation write commits, and a test asserts that absence
+- [ ] #4 The view composes only components that have a story, has no horizontal scroll at the five doc-4 viewports in all four locales, and every action is reachable without hover
+- [ ] #5 Challenge responses send Referrer-Policy: no-referrer and X-Robots-Tag: noindex and load no third-party assets
+- [ ] #6 The approved design for the recipient view is linked from Documentation
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 All acceptance criteria are met and checked off
+- [ ] #2 Automated tests cover the change and the full test suite passes
+- [ ] #3 Lint, format, type checks and build pass
+- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [ ] #7 Affected documentation and decision records updated
+- [ ] #8 Final summary written; leftover work filed as new tickets
+- [ ] #9 Accepted by the Product Owner
+<!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @architect
+created: 2026-12-13T10:00:07Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] AC #4 requires every composed component to have a story, which makes DRAFT-13 (ShareLinkPanel) a prerequisite, but the order line names only the creator flow and the schema ticket. Say so, and set the dependency, so doc-1 item 6 can be checked.
+
+---
+
+author: @developer
+created: 2026-12-13T10:05:18Z
+
+---
+
+1. [suggestion] Fixed: AC #1 is now "the stored token is exposed", the order line names the share panel component, and the design link is AC #6.
+
+---
+<!-- COMMENTS:END -->
