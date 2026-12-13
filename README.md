@@ -1,11 +1,12 @@
 # dev-agents
 
-The workspace for building **cooking-challenge** with AI agents, with you as Product Owner. It has two parts:
+The workspace for building **cooking-challenge** with AI agents, with you as Product Owner. It has three parts:
 
-- a **project board** (Backlog.md) running in a Docker container, and
-- an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own.
+- a **project board** (Backlog.md) running in a Docker container,
+- an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own, and
+- a **development container** that pins the Node toolchain and enforces the dependency settle window.
 
-Both work on the files in this folder. The product itself is described in the product brief, `doc-3` on the board.
+All three work on the files in this folder. The product itself is described in the product brief, `doc-3` on the board.
 
 ## Documentation
 
@@ -47,6 +48,36 @@ The board does not start by itself. After a reboot or a Docker restart, run `doc
 | See what it tried to reach on the network | `sbx policy log` |
 
 `sbx run` opens opencode's chat window in the terminal. `--auto` lets the agent run commands without asking each time; it can only touch this folder and the inside of its sandbox.
+
+### Development container
+
+The application's Node toolchain is pinned and containerized (decision-2 on the board):
+
+- `.nvmrc` pins Node **26.15.0**. `asdf` inside the image reads it — there is no `.tool-versions` — so the same pin drives the container, the build fails if `node -v` ever disagrees with `.nvmrc`, and the container prints its Node version on start.
+- The `dev` Compose service builds that image (`Dockerfile.dev`), mounts this folder at `/workspace`, and stays running.
+- The host's Node is not trusted for application work: npm and node commands run inside the dev service, and outside this folder the asdf shim fails loudly because it finds no version file.
+
+| What | How |
+|---|---|
+| Build the dev image | `docker compose build dev` |
+| One-off command | `docker compose run --rm dev <cmd>` |
+| Keep it running for repeated commands | `docker compose up -d dev`, then `docker compose exec dev <cmd>` |
+| Check the Node pin | `docker compose run --rm dev node -v` → `v26.15.0` |
+
+### Dependencies and the settle window
+
+Every npm command in this repository carries a **three-day settle window**: only versions published more than three days ago resolve, so a compromised or broken release cannot reach the build on the day it ships.
+
+- The window is one line in the committed `.npmrc` (`min-release-age=3`), enforced by npm itself at resolution time — in the dev container, in CI and in the Vercel build.
+- Install dependencies inside the dev container: `docker compose run --rm dev npm ci`. Adding or updating a dependency uses `npm install <pkg>` under the same window.
+- A resolution with no settled version fails loudly (`ETARGET`) instead of taking something newer. An urgent fix that must jump the window is a deliberate act: `min-release-age-exclude` in a commit that says why.
+- `npm ci` trusts the lockfile and does not re-check publish ages, so the guarantee for lockfile installs is that the lockfile was created under this window. Review lockfile changes with that in mind.
+
+Run the toolchain checks:
+
+```bash
+docker compose run --rm dev node --test scripts/
+```
 
 ### Backlog command line
 

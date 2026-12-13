@@ -9,3 +9,18 @@ services:
     ports:
       # Published on this machine's loopback only: the web UI has no login.
       - "127.0.0.1:6420:6420"
+
+  # Development-only Node toolchain (decision-2). Every node/npm command for
+  # the application runs in this service, on the version pinned in .nvmrc.
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: dev-agents-dev:26.15.0
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    # Prints the pinned version on start, then stays up for
+    # `docker compose exec dev ...`; one-off commands use
+    # `docker compose run --rm dev <cmd>` instead.
+    command: ["sh", "-c", "node -v && tail -f /dev/null"]

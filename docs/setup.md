@@ -1,11 +1,11 @@
 # Setup
 
-How the board and the agent sandbox are built. For starting and stopping them, see the [README](../README.md).
+How the board, the dev container and the agent sandbox are built. For starting and stopping them, see the [README](../README.md).
 
 ## Board
 
 - **Ticket system:** Backlog.md 1.57.4, an open source tool that stores every ticket as a Markdown file and shows them on a board in the browser.
-- **Container:** `compose.yaml` defines one service, `backlog`. Its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only; the application's Node is the one decision-2 pins.
+- **Container:** `compose.yaml` defines two services. `backlog` is the board: its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only. `dev` is the development container from decision-2: its image is built from `Dockerfile.dev`, and the Node it runs is pinned by `.nvmrc`.
 - **Files:** this whole folder is mounted into the container at `/workspace`.
 - **Network:** the board is published on `127.0.0.1:6420`, so only this computer can reach it. Keep it that way: the board has no login.
 - **Git:** the board never commits. The image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`).
@@ -13,7 +13,7 @@ How the board and the agent sandbox are built. For starting and stopping them, s
 ## Agent sandbox
 
 - **Tool:** Docker Sandboxes (`sbx` 0.56.0, installed with Homebrew). It needs a Docker account; sign in with `sbx login`.
-- **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4. It has no Node.js or npm: the application's Node runs in the `dev` container that decision-2 proposes, not in the sandbox.
+- **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4. It has no Node.js or npm: the application's Node runs in the `dev` container that decision-2 defines, not in the sandbox.
 - **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
 - **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
 - **Models:** paid for by an OpenCode Go subscription that the sandbox is signed in to. `opencode.json` sets the default, `opencode-go/glm-5.3`, used by the developer, `architect` and `ux`; it has the largest allowance on the plan. `reviewer` and `security` use `opencode-go/kimi-k3.1-pro`, set by the `model:` line in their role files, so that code is checked by a different and stronger model than the one that wrote it. If OpenCode ever removes a model named in one of these places, the agent or role that uses it stops with an error until another model is entered there. After changing `opencode.json`, run `sbx exec cooking-challenge opencode reload`, or the old model stays in use. All models share one allowance with a 5-hour, a weekly and a monthly limit; the OpenCode console shows what is used. When a limit is reached, the free models still work: `sbx exec cooking-challenge opencode models` lists them, and `-m <model>` selects one for a run.
@@ -53,13 +53,12 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 | `AGENTS.md` | Instructions that AI agents read at the start of a session |
 | `.opencode/agents/` | The roles, one file each: what the role writes and checks, and what it may do |
 | `opencode.json` | opencode settings for this project: the default model |
-| `compose.yaml`, `docker/backlog/Dockerfile` | Board container and image definition |
+| `compose.yaml`, `docker/backlog/Dockerfile`, `Dockerfile.dev`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window |
 
 Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 
 ## Not set up yet
 
-- **Node.js for the application.** Neither the repository nor the sandbox has it. decision-2 proposes a `dev` container that reads `.nvmrc` through `asdf`, so application commands run on 26.15.0 regardless of the host, instead of installing Node in the sandbox. Until DRAFT-2 lands, no application command can run.
 - **The ingredient catalogue.** The brief asks for a large set of ingredients grouped by category, and nothing supplies it yet. DRAFT-17, the seed, is blocked until you provide `data/ingredients.json`, with a stable slug per ingredient.
 - **A git remote.** The folder is local-only, so nothing can be pushed or deployed until DRAFT-3.
 - **Coding style and testing guidelines.** The Definition of Done fixes which checks must pass (lint, format, type check, tests, build) and `doc-4` fixes the viewports, but no style guide exists yet.
@@ -69,6 +68,7 @@ Change tickets, documents, decisions and milestones through the board or the `ba
 ```bash
 docker compose down
 docker image rm dev-agents-backlog:1.57.4
+docker image rm dev-agents-dev:26.15.0
 sbx rm --force cooking-challenge
 brew uninstall docker/tap/sbx
 ```
