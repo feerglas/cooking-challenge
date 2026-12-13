@@ -1,7 +1,7 @@
 ---
 description: Code reviewer. Checks a finished change against its acceptance criteria, runs the tests and checks, and looks for defects. Call it before Done on every ticket that changes code.
 mode: all
-model: opencode-go/glm-5.3
+model: opencode-go/kimi-k3.1-pro
 permissions:
   - action: edit
     resource: "*"
