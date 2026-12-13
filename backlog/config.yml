@@ -16,11 +16,11 @@ active_branch_days: 30
 task_prefix: "task"
 definition_of_done:
   - "All acceptance criteria are met and checked off"
-  - "Automated tests cover the change and the full test suite passes"
+  - "Automated tests cover the change and the full test suite passes; no test or check was weakened to get there"
   - "Lint, format, type checks and build pass"
   - "Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing"
   - "Reviewed by someone other than the author; findings resolved"
   - "No secrets or credentials added; new dependencies justified in the ticket"
   - "Affected documentation and decision records updated"
-  - "Final summary written; leftover work filed as new tickets"
+  - "Final summary written, with the evidence for each acceptance criterion and how to try the result; leftover work filed as new tickets"
   - "Accepted by the Product Owner"

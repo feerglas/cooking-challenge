@@ -1,13 +1,36 @@
 # dev-agents
 
-A local workspace for building the application **cooking-challenge** with AI agents, with the human user as Product Owner.
+The workspace for building **cooking-challenge** with AI agents, with you as Product Owner. It holds the project board, the agent sandbox, and the product's tickets, documents and decisions. No application code exists yet.
+
+## What we are building
+
+One person sets a cooking challenge for another: they choose the ingredients each course must be cooked with, finish the challenge and send a link. The recipient opens the link and cooks those courses with exactly those ingredients.
+
+The source of truth is the product brief, `doc-3`:
+
+```bash
+backlog doc view doc-3 --plain
+```
+
+The rules behind every ticket:
+
+- **A web application, phone first.** The layout starts at the smallest phone and must look intentional and stay usable at every viewport in `doc-4`, from 360 × 800 to 1536 × 960, not only on a phone.
+- **English, German, French and Italian** from the start. The user picks a language; a bare visit starts in English.
+- **No accounts.** Anyone can create a challenge and share the link without signing in.
+- **1 to 10 courses**, each with **1 to 5 ingredients**, picked from a catalogue shipped with the application or added by hand. The same ingredient may be used in more than one course.
+- **The link freezes the challenge.** Once it is sent, nothing can change, so the recipient always sees what the creator sent.
+- **Anyone with the link can open it, and it never expires.** The link is the only secret: the application has no accounts and stores no readable IP address.
+
+The stack is decided in `decision-1`: Next.js 15 with React 19, Tailwind CSS 4 and TypeScript; PostgreSQL with Drizzle (Neon in Preview and Production, a container locally); Storybook for interface components; Vercel for hosting. The development toolchain is proposed in `decision-2`: Node 26.15.0 pinned in `.nvmrc`, a `dev` container that reads it through `asdf`, and a three-day settle window for npm packages.
+
+## The workspace
 
 It has two parts:
 
 - a **project board** (Backlog.md) running in a Docker container, and
 - an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own.
 
-Both work on the files in this folder. The agent works as a developer and calls four specialist roles (see [Team](#team)). There is no application code yet.
+Both work on the files in this folder. The agent works as a developer and calls four specialist roles (see [Team](#team)). It never changes code without a ticket that is In Progress.
 
 ## Daily use
 
@@ -57,7 +80,7 @@ If the board is stopped, use `docker compose run --rm backlog` as the prefix ins
 ### Board
 
 - **Ticket system:** Backlog.md 1.57.4, an open source tool that stores every ticket as a Markdown file and shows them on a board in the browser.
-- **Container:** `compose.yaml` defines one service, `backlog`. Its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`.
+- **Container:** `compose.yaml` defines one service, `backlog`. Its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only; the application's Node is the one decision-2 pins.
 - **Files:** this whole folder is mounted into the container at `/workspace`.
 - **Network:** the board is published on `127.0.0.1:6420`, so only this computer can reach it. Keep it that way: the board has no login.
 - **Git:** the board never commits. The image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`).
@@ -65,7 +88,7 @@ If the board is stopped, use `docker compose run --rm backlog` as the prefix ins
 ### Agent sandbox
 
 - **Tool:** Docker Sandboxes (`sbx` 0.56.0, installed with Homebrew). It needs a Docker account; sign in with `sbx login`.
-- **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4.
+- **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4. It has no Node.js or npm: the application's Node runs in the `dev` container that decision-2 proposes, not in the sandbox.
 - **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
 - **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
 - **Models:** paid for by an OpenCode Go subscription that the sandbox is signed in to. `opencode.json` sets the default, `opencode-go/glm-5.3`, used by the developer, `architect` and `ux`; it has the largest allowance on the plan. `reviewer` and `security` use `opencode-go/kimi-k3.1-pro`, set by the `model:` line in their role files, so that code is checked by a different and stronger model than the one that wrote it. If OpenCode ever removes a model named in one of these places, the agent or role that uses it stops with an error until another model is entered there. After changing `opencode.json`, run `sbx exec cooking-challenge opencode reload`, or the old model stays in use. All models share one allowance with a 5-hour, a weekly and a monthly limit; the OpenCode console shows what is used. When a limit is reached, the free models still work: `sbx exec cooking-challenge opencode models` lists them, and `-m <model>` selects one for a run.
@@ -90,7 +113,7 @@ A new sandbox is not signed in to the OpenCode Go subscription. Sign in again wi
 
 ### Git
 
-This folder is a local git repository on branch `main` with no remote, so nothing can be pushed. Tickets and documents are ordinary files and are committed like everything else.
+This folder is a local git repository on branch `main` with no remote, so nothing can be pushed. Tickets and documents are ordinary files and are committed like everything else. Adding a remote is what makes deployment to Vercel possible; that is DRAFT-3 and needs your approval first.
 
 ## Where things are stored
 
@@ -113,12 +136,16 @@ Change tickets, documents, decisions and milestones through the board or the `ba
 How a wish becomes working software:
 
 1. **You ask.** Tell the agent what you want: a feature, an improvement or a fix. It asks back if something is unclear.
-2. **The agent writes a draft ticket.** The description and the acceptance criteria are the specification. Where needed, `ux` adds a design and `architect` adds an architecture proposal, and the draft is reviewed. The agent then tells you it is ready and lists the questions that are still open for you.
+2. **The agent writes a draft ticket.** The description and the acceptance criteria are the specification. Where the ticket changes something a user sees, `ux` writes the design and a second `ux` session reviews it. Where it needs an architecture decision, `architect` writes the proposal and a second `architect` session reviews it. `architect` then reviews the draft. The agent tells you it is ready and lists the questions that are still open for you. It prepares only the next drafts in this depth, so that at most three wait for you at a time; later work stays an outline, a draft labelled `outline` that is not ready to promote.
 3. **You accept.** Read the draft on the board under Drafts. If it is right, press **Promote to Task**; it moves to To Do. That also accepts the design and the proposals linked from it. If it is not right, edit it or tell the agent what to change.
-4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, moves it to In Progress, builds it, gets it reviewed by the roles and commits the result to the local git repository.
-5. **You accept the result.** The agent moves the finished ticket to In Review and tells you. Read its final summary and the review comments, then tick the last Definition of Done item and move the ticket to Done. If it is not right, tell the agent what to change.
+4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, checks it against the Definition of Ready, moves it to In Progress, builds it, gets the reviews the Definition of Done requires, and commits the result to the local git repository with the ticket ID in the message.
+5. **You accept the result.** The agent moves the finished ticket to In Review and tells you. Its final summary says what changed, which test proves each acceptance criterion, and how to try the result. Try it as described, read the review comments, then move the ticket to Done. That move is your acceptance, the last item of the Definition of Done. If it is not right, tell the agent what to change.
 
-The agent never changes code without a ticket, never promotes a draft and never moves a ticket to Done.
+The agent never changes code without a ticket, never promotes a draft, and never moves a ticket to Done. It also never weakens or removes a test to get a pass; if a test or an acceptance criterion looks wrong, it stops and asks you.
+
+**Small changes.** A fix or a wording change that adds no screen, component, dependency, stored data or decision gets a draft labelled `small`. It skips the design and the review of the draft, and after building only `reviewer` checks it. You still promote it and accept the result.
+
+**Retrospective.** About every five tickets, or after you had to send one back, tell the agent "run a retrospective". It reads the review findings and the `Lesson:` comments it left on tickets that needed a second review round, and writes one draft labelled `process` that proposes changes to the rules. Nothing changes until you promote that draft.
 
 ## Quality gates
 
@@ -138,16 +165,18 @@ No technical block is configured for these gates. They are rules: `AGENTS.md` te
 
 ## Team
 
-The agent you talk to is the **developer**: it writes tickets and code. It works with four **roles**, each defined by one file in `.opencode/agents/`. Whoever writes something never reviews it, and you approve at the end.
+The agent you talk to is the **developer**: it writes tickets and code. It works with four **roles**, each defined by one file in `.opencode/agents/`. No role can change code. Whoever writes something never reviews it, and you approve at the end.
 
 | What | Written by | Reviewed by | Approved by you |
 |---|---|---|---|
-| Ticket | developer, from what you tell it | `architect` | By promoting the draft to To Do |
+| Ticket | developer, from what you tell it | `architect`; nobody for a `small` ticket | By promoting the draft to To Do |
 | Design of a screen or flow | `ux` | a new `ux` session | Together with the draft that links it |
 | Architecture proposal (decision record) | `architect` | a new `architect` session | Together with the draft that links it, or by telling the agent |
-| Code | developer | `reviewer` always; `ux` when a user sees the change; `security` when it touches input, share links, secrets, headers, the database or dependencies | By accepting the ticket as Done |
+| Code | developer | `reviewer` always; `ux` when a user sees the change; `security` when it touches input, share links, secrets, headers, the database or dependencies; `reviewer` only for a `small` ticket | By accepting the ticket as Done |
 
 A role that reviews its own kind of work does so in a new session. That session knows nothing of the one that wrote the text and is asked only to find faults, which is what makes the review independent.
+
+A decision record stays **proposed** until you accept it, either by promoting a draft that links it or by saying so. Only then does it become **accepted**, and work may rely on it.
 
 How a review runs:
 
@@ -167,14 +196,40 @@ The `ux` role cannot look at a rendered screen. Its design is a written descript
 
 To change what a role does, edit its file. To add a role, add a file next to the others and a line to the Team section of `AGENTS.md`. Start a new agent session afterwards so the change is loaded.
 
-## Decided, not yet built
+## Where the project stands
 
-The technology stack is settled in `decision-1`: Next.js with Postgres and Storybook, deployed to Vercel. Nothing is scaffolded yet, so `compose.yaml` still starts only the board and the folder still holds no application code.
+The stack is settled: `decision-1` is accepted. The toolchain in `decision-2` is still **proposed**, so it waits for your acceptance; DRAFT-2 implements it and is blocked until then.
+
+Nothing is scaffolded yet. `compose.yaml` still starts only the board, the folder holds no application code, and there is no git remote, so nothing can be deployed. Seventeen drafts are queued on the board, covering the whole build from the design proposal to the documentation. The board is the source of truth for what each one contains; the table shows the promotion order:
+
+| Order | Draft | What it delivers |
+|---|---|---|
+| 1 | DRAFT-1 | The UX design proposal for both flows, which every interface ticket builds from |
+| 2 | DRAFT-2 | The `.nvmrc` pin, the `dev` container, and `scripts/install-deps.sh` with the settle window |
+| 3 | DRAFT-5 | The Next.js scaffold, locales and the lint, format, type-check and test scripts |
+| 4 | DRAFT-6 | Storybook with the viewport presets and the locale decorator |
+| 5 | DRAFT-3 | The hosted git remote and the two Vercel projects |
+| 6 | DRAFT-11 | Lint, format, type and test checks in CI |
+| 7 | DRAFT-4 | The local and hosted Postgres, the `db` service and `.env.example` |
+| 8 | DRAFT-7 | The database schema, migrations and data-access module |
+| 9 | DRAFT-17 | The ingredient catalogue seed (blocked on the catalogue file) |
+| 10 | DRAFT-8 | Button and IngredientChip, with stories |
+| 11 | DRAFT-12 | CourseCard and IngredientPicker, with stories |
+| 12 | DRAFT-13 | LocaleSwitcher and ShareLinkPanel, with stories |
+| 13 | DRAFT-9 | The creator flow |
+| 14 | DRAFT-14 | The origin check and the rate limiter |
+| 15 | DRAFT-10 | The share link and the read-only challenge view |
+| 16 | DRAFT-15 | The Playwright create-and-share test in CI |
+| 17 | DRAFT-16 | README and AGENTS.md brought up to date with the stack |
+
+The component and page drafts wait for the design proposal, and each interface draft still gets its own design before it is ready for you. The agent says which ones are ready as they are finished; nothing is promoted without you.
 
 ## Not set up yet
 
-- Node.js in the agent sandbox. The chosen stack needs it, and on 13 December 2026 the sandbox had neither `node` nor `npm`, so the developer cannot scaffold the application and `reviewer` cannot run the checks until it is installed.
-- Guidelines for testing and coding style that follow from the chosen stack
+- **Node.js for the application.** Neither the repository nor the sandbox has it. decision-2 proposes a `dev` container that reads `.nvmrc` through `asdf`, so application commands run on 26.15.0 regardless of the host, instead of installing Node in the sandbox. Until DRAFT-2 lands, no application command can run.
+- **The ingredient catalogue.** The brief asks for a large set of ingredients grouped by category, and nothing supplies it yet. DRAFT-17, the seed, is blocked until you provide `data/ingredients.json`, with a stable slug per ingredient.
+- **A git remote.** The folder is local-only, so nothing can be pushed or deployed until DRAFT-3.
+- **Coding style and testing guidelines.** The Definition of Done fixes which checks must pass (lint, format, type check, tests, build) and `doc-4` fixes the viewports, but no style guide exists yet.
 
 ## Removing everything
 

@@ -49,13 +49,13 @@ Your shell runs only `backlog` and read-only `git` commands, plus the four `npm`
 
 ## What to check
 
-1. **Acceptance criteria.** Go through them one by one and find the code or test that proves each. A criterion that is ticked but not met is a blocker.
+1. **Acceptance criteria.** Go through them one by one and find the code or test that proves each. A criterion that is ticked but not met is a blocker. So is a final summary that does not name the test or check for each criterion.
 2. **Tests and checks.** Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` yourself; do not rely on the ticket saying they pass. If one cannot be run, report that as a blocker and say why.
-3. **Test quality.** The tests would fail if the behaviour broke. They cover the limits and the error paths, not only the expected case.
+3. **Test quality.** The tests would fail if the behaviour broke. They cover the limits and the error paths, not only the expected case. Look in the diff for tests, lint rules or thresholds that were skipped, loosened or deleted; unless the ticket changes the behaviour they cover, that is a blocker.
 4. **Correctness.** Look for wrong logic, unhandled errors and missed edge cases.
 5. **Scope.** The change does what the ticket asks and nothing else.
 6. **Consistency.** The change follows the linked decisions and the conventions already in the code.
-7. **Records.** Documentation the change affects is updated, and every ticked Definition of Done item is true.
+7. **Records.** Documentation the change affects is updated, every ticked Definition of Done item is true, and the final summary says how the Product Owner can try the result.
 
 ## Report
 

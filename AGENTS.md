@@ -30,10 +30,11 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 ## Workflow
 
 1. **Request.** When the Product Owner asks for a feature, an improvement or a fix, write a draft ticket first (type `feature`, `enhancement` or `bug`). Ask about anything unclear instead of guessing. Change no code without a ticket that is "In Progress".
-2. **Specification.** The draft's description and acceptance criteria are the specification. Add the design and the proposal where the Team section requires them, have the draft reviewed, then tell the Product Owner it is ready.
-3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the design and the proposals linked from it.
+2. **Specification.** The draft's description and acceptance criteria are the specification. Add the design and the proposal where the Team section requires them, have the draft reviewed, then tell the Product Owner it is ready. Do this only for the drafts next in order, so that at most three wait for the Product Owner at a time. Write later work as outlines: a draft with a title, a short description and the label `outline`, without design or review. Remove the label when you complete its specification.
+3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the design and the proposals linked from it. From then on, change its description and acceptance criteria only when the Product Owner says so.
 4. **Work.** When asked to work without a ticket being named, take the "To Do" ticket with the highest priority, then the lowest ID, whose dependencies are all "Done". Check it against the Definition of Ready, set it to "In Progress" with yourself as assignee, and build it. One ticket per session.
-5. **Finish.** Get the reviews the Team section requires, tick the Definition of Done items that are true, write the final summary, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Then move the ticket to "In Review" and tell the Product Owner it is waiting for acceptance; they move it to "Done".
+5. **Finish.** Write the final summary. It has three parts: what changed; the evidence, meaning the test or check that proves each acceptance criterion and the result of every check command as you ran it, with "not run" and the reason for any you could not run; and how the Product Owner can try the result, meaning the command that starts it, the page or story to open, and what to do and expect there. Then get the reviews the Team section requires, tick the Definition of Done items that are true, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Then move the ticket to "In Review" and tell the Product Owner it is waiting for acceptance and how to try it; they move it to "Done".
+6. **Learn.** When a review needs a second round, or the Product Owner sends a ticket back, add a ticket comment that starts with `Lesson:` and says in one sentence what would have prevented it. When the Product Owner asks for a retrospective, read the `Lesson:` comments and the review findings of the tickets finished since the last one, and write one draft labelled `process` that proposes changes to this file, the role files or the quality gates. Change none of them without that ticket.
 
 ## Quality gates
 
@@ -41,6 +42,7 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 - Before moving a ticket from "In Progress" to "In Review", check it against the Definition of Done: `backlog doc view doc-2 --plain`. Every item except the last must be true.
 - "In Review" means the ticket is waiting for the Product Owner. The reviews by the roles happen before that, while the ticket is "In Progress". Only the Product Owner moves a ticket to "Done".
 - Only the Product Owner approves a ticket as ready and accepts it as done. Never do either on their behalf.
+- Never weaken, skip or delete a test, a lint rule or a threshold to get a pass, and never report a check as passed that you did not run. A test changes only when the ticket changes the behaviour it tests. If a test or an acceptance criterion looks wrong, stop and ask the Product Owner.
 - There are no sprints. Create new tickets as drafts and never promote them: the Product Owner approves a ticket by promoting its draft to "To Do".
 
 ## Team
@@ -61,6 +63,8 @@ Before moving a ticket to "In Review", each one that applies:
 - `ux` reviews what was built, when the ticket adds or changes anything a user sees.
 - `security` reviews, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies.
 - `architect` reviews, when the result of the ticket is a decision record or a document.
+
+Small changes: a draft may carry the label `small` when it is a fix or a wording change that adds no screen, component, dependency, stored data or decision, and touches nothing that calls for `security`. Skip the design and the review of the draft, and tell the Product Owner that it is on the small path. After building it, only `reviewer` reviews. If the work turns out larger than that, stop and tell the Product Owner.
 
 Rules:
 
