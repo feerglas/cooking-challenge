@@ -7,7 +7,7 @@ It has two parts:
 - a **project board** (Backlog.md) running in a Docker container, and
 - an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own.
 
-Both work on the files in this folder. So far there is one agent and no application code.
+Both work on the files in this folder. The agent works as a developer and calls four reviewer roles (see [Team](#team)). There is no application code yet.
 
 ## Daily use
 
@@ -33,6 +33,7 @@ The board does not start by itself. After a reboot or a Docker restart, run `doc
 |---|---|
 | Talk to the agent | `sbx run --name cooking-challenge` |
 | Give it one task without the chat window | `sbx exec cooking-challenge opencode run --auto "your task"` |
+| Ask one reviewer role directly | `sbx exec cooking-challenge opencode run --auto --agent security "Review TASK-5"` |
 | Open a shell inside the sandbox | `sbx exec -it cooking-challenge bash` |
 | List sandboxes | `sbx ls` |
 | Stop the sandbox | `sbx stop cooking-challenge` |
@@ -99,6 +100,7 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 | `backlog/tasks/` | Tickets on the board |
 | `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/` | Decision records, milestones and archived records |
 | `AGENTS.md` | Instructions that AI agents read at the start of a session |
+| `.opencode/agents/` | The reviewer roles, one file each: what the role checks and what it may do |
 | `opencode.json` | opencode settings for this project: the default model |
 | `compose.yaml`, `docker/backlog/Dockerfile` | Board container and image definition |
 
@@ -119,10 +121,43 @@ Both are also on the board under Docs. The Definition of Done items are listed a
 
 No technical block is configured for these gates. They are rules: `AGENTS.md` tells agents to follow them, and the Product Owner has the final say on both.
 
+## Team
+
+The agent you talk to is the **developer**: it writes tickets, decisions and code. Four **reviewer roles** check its work. Each is one file in `.opencode/agents/`.
+
+| Role | Called | Checks |
+|---|---|---|
+| `architect` | When a draft is written or changed, before you review it. Also before Done on a ticket that produces a decision or a document. | Fits the product brief and the decisions, is ready to start, names its dependencies, adds nothing unneeded |
+| `ux` | Before Done, when the ticket changes anything a user sees | Phone use, the four languages, accessibility, Storybook stories |
+| `security` | Before Done, when the ticket is labelled `security` or touches input, share links, secrets, headers, the database or dependencies | Abuse, leaks, unsafe dependencies |
+| `reviewer` | Before Done, on every ticket that changes code | Acceptance criteria, tests and checks, defects |
+
+How they work together:
+
+1. The developer calls a role and passes it the ticket ID. The role starts without any memory of the developer's session and reads the ticket, the documents and the change itself.
+2. The role writes one comment on the ticket. It starts with `Verdict: pass` or `Verdict: changes needed`, followed by numbered findings marked `[blocker]` or `[suggestion]`.
+3. The developer answers every finding in a comment on the same ticket: fixed, or not fixed and why.
+4. After "changes needed", the role reviews once more. What is still disputed after that comes to you.
+
+So the ticket's comments are the conversation, and you can read all of it on the board. A ticket that reaches you without the comments this table calls for is not finished.
+
+What holds this in place:
+
+- **Enforced by opencode:** a reviewer role has no tool for writing files and cannot call other agents. Its shell runs only `backlog` and read-only `git` commands; `reviewer` may also run the tests, lint, type check and build. A role can still change a ticket through the `backlog` command, which it needs for its comment; that it changes nothing else is a rule.
+- **Rules in `AGENTS.md`:** which role is called when, and that each is called at most twice per ticket. The limit keeps the cost down, because every review is a full extra agent session.
+
+The `ux` role reads code and stories. It cannot look at a rendered screen, so it names the Storybook story you should open when only eyes can settle a finding.
+
+To change what a role checks, edit its file. To add a role, add a file next to the others and a row to the Team table in `AGENTS.md`. Start a new agent session afterwards so the change is loaded.
+
+## Decided, not yet built
+
+The technology stack is settled in `decision-1`: Next.js with Postgres and Storybook, deployed to Vercel. Nothing is scaffolded yet, so `compose.yaml` still starts only the board and the folder still holds no application code.
+
 ## Not set up yet
 
-- Reviewer roles (architect, UX, security)
-- The technology stack, and guidelines for testing and coding style that depend on it
+- Node.js in the agent sandbox. The chosen stack needs it, and on 13 December 2026 the sandbox had neither `node` nor `npm`, so the developer cannot scaffold the application and `reviewer` cannot run the checks until it is installed.
+- Guidelines for testing and coding style that follow from the chosen stack
 
 ## Removing everything
 
