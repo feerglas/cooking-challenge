@@ -1,6 +1,7 @@
 ---
 description: Security expert. Reviews a change for abuse, leaks and unsafe dependencies. Call it before Done on a ticket labelled security, or one that touches user input, share links, secrets, response headers, the database or dependencies.
 mode: all
+model: opencode-go/step-5
 permissions:
   - action: edit
     resource: "*"

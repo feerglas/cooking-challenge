@@ -67,8 +67,8 @@ If the board is stopped, use `docker compose run --rm backlog` as the prefix ins
 - **Tool:** Docker Sandboxes (`sbx` 0.56.0, installed with Homebrew). It needs a Docker account; sign in with `sbx login`.
 - **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4.
 - **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
-- **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the free models are served from there.
-- **Model:** `opencode.json` sets the default to `opencode/deepseek-v4.1-flash-free`, one of opencode's free models. They need no account and have a daily limit. The list of free models changes; `sbx exec cooking-challenge opencode models` shows the current one.
+- **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
+- **Models:** paid for by an OpenCode Go subscription that the sandbox is signed in to. `opencode.json` sets the default, `opencode-go/kimi-k3.1-pro`, used by the developer, `architect` and `ux`. `reviewer` and `security` use `opencode-go/step-5`, set in their role files, so that code is checked by a different model than the one that wrote it. After changing `opencode.json`, run `sbx exec cooking-challenge opencode reload`, or the old model stays in use. All models share one allowance with a 5-hour, a weekly and a monthly limit; the OpenCode console shows what is used. When a limit is reached, the free models still work: `sbx exec cooking-challenge opencode models` lists them, and `-m <model>` selects one for a run.
 - **Git identity:** commits made inside the sandbox are authored as "opencode agent (sandbox)", so they can be told apart from yours.
 
 ### Recreating the sandbox
@@ -85,6 +85,8 @@ sbx exec cooking-challenge bash -lc 'git config --global user.name "opencode age
 The Backlog.md binary downloaded on 11 December 2026 had the SHA-256 checksum `d86cccf5728ca4b7beb25e9127a9cd316087a0bf62700f38ed2fc1203f4bb110`.
 
 On a new machine, run `sbx login` and `sbx policy init balanced` once before these commands.
+
+A new sandbox is not signed in to the OpenCode Go subscription. Sign in again with `/connect` in the agent's chat window; until then only the free models work.
 
 ### Git
 
@@ -113,21 +115,22 @@ How a wish becomes working software:
 1. **You ask.** Tell the agent what you want: a feature, an improvement or a fix. It asks back if something is unclear.
 2. **The agent writes a draft ticket.** The description and the acceptance criteria are the specification. Where needed, `ux` adds a design and `architect` adds an architecture proposal, and the draft is reviewed. The agent then tells you it is ready and lists the questions that are still open for you.
 3. **You accept.** Read the draft on the board under Drafts. If it is right, press **Promote to Task**; it moves to To Do. That also accepts the design and the proposals linked from it. If it is not right, edit it or tell the agent what to change.
-4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, moves it to In Progress, builds it, gets it reviewed and commits the result to the local git repository.
-5. **You accept the result.** The agent leaves the finished ticket in In Progress and tells you. Read its final summary and the review comments, then tick the last Definition of Done item and move the ticket to Done.
+4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, moves it to In Progress, builds it, gets it reviewed by the roles and commits the result to the local git repository.
+5. **You accept the result.** The agent moves the finished ticket to In Review and tells you. Read its final summary and the review comments, then tick the last Definition of Done item and move the ticket to Done. If it is not right, tell the agent what to change.
 
 The agent never changes code without a ticket, never promotes a draft and never moves a ticket to Done.
 
 ## Quality gates
 
-The board has three columns: To Do, In Progress and Done. Work flows through them one ticket at a time; there are no sprints.
+The board has four columns: To Do, In Progress, In Review and Done. Work flows through them one ticket at a time; there are no sprints. To Do holds the tickets you have accepted, and In Review holds the finished ones that wait for you.
 
 New tickets start as drafts. The Product Owner approves a ticket by promoting its draft to To Do on the board.
 
 | Move | Gate | Read it with |
 |---|---|---|
 | To Do → In Progress | Definition of Ready | `backlog doc view doc-1 --plain` |
-| In Progress → Done | Definition of Done | `backlog doc view doc-2 --plain` |
+| In Progress → In Review | Definition of Done, every item except the last | `backlog doc view doc-2 --plain` |
+| In Review → Done | Your acceptance, the last item of the Definition of Done | |
 
 Both are also on the board under Docs. The Definition of Done items are listed a second time under `definition_of_done` in `backlog/config.yml`, which adds them as a checklist to every new ticket. Change both places together.
 

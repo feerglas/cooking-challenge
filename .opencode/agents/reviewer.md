@@ -1,6 +1,7 @@
 ---
 description: Code reviewer. Checks a finished change against its acceptance criteria, runs the tests and checks, and looks for defects. Call it before Done on every ticket that changes code.
 mode: all
+model: opencode-go/step-5
 permissions:
   - action: edit
     resource: "*"

@@ -33,12 +33,13 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 2. **Specification.** The draft's description and acceptance criteria are the specification. Add the design and the proposal where the Team section requires them, have the draft reviewed, then tell the Product Owner it is ready.
 3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the design and the proposals linked from it.
 4. **Work.** When asked to work without a ticket being named, take the "To Do" ticket with the highest priority, then the lowest ID, whose dependencies are all "Done". Check it against the Definition of Ready, set it to "In Progress" with yourself as assignee, and build it. One ticket per session.
-5. **Finish.** Get the reviews the Team section requires, tick the Definition of Done items that are true, write the final summary, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Leave the ticket "In Progress" and tell the Product Owner it is waiting for acceptance; they move it to "Done".
+5. **Finish.** Get the reviews the Team section requires, tick the Definition of Done items that are true, write the final summary, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Then move the ticket to "In Review" and tell the Product Owner it is waiting for acceptance; they move it to "Done".
 
 ## Quality gates
 
 - Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
-- Before moving a ticket from "In Progress" to "Done", check it against the Definition of Done: `backlog doc view doc-2 --plain`.
+- Before moving a ticket from "In Progress" to "In Review", check it against the Definition of Done: `backlog doc view doc-2 --plain`. Every item except the last must be true.
+- "In Review" means the ticket is waiting for the Product Owner. The reviews by the roles happen before that, while the ticket is "In Progress". Only the Product Owner moves a ticket to "Done".
 - Only the Product Owner approves a ticket as ready and accepts it as done. Never do either on their behalf.
 - There are no sprints. Create new tickets as drafts and never promote them: the Product Owner approves a ticket by promoting its draft to "To Do".
 
@@ -54,7 +55,7 @@ Before telling the Product Owner that a draft is ready for review, in this order
 
 Then tell the Product Owner, and list the open questions from the design and the proposal.
 
-Before moving a ticket to Done, each one that applies:
+Before moving a ticket to "In Review", each one that applies:
 
 - `reviewer` reviews every ticket that changes code.
 - `ux` reviews what was built, when the ticket adds or changes anything a user sees.
