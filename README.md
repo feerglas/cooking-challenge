@@ -7,7 +7,7 @@ It has two parts:
 - a **project board** (Backlog.md) running in a Docker container, and
 - an **AI agent** (opencode) running in a Docker Sandbox, which is a small virtual machine of its own.
 
-Both work on the files in this folder. The agent works as a developer and calls four reviewer roles (see [Team](#team)). There is no application code yet.
+Both work on the files in this folder. The agent works as a developer and calls four specialist roles (see [Team](#team)). There is no application code yet.
 
 ## Daily use
 
@@ -33,7 +33,7 @@ The board does not start by itself. After a reboot or a Docker restart, run `doc
 |---|---|
 | Talk to the agent | `sbx run --name cooking-challenge` |
 | Give it one task without the chat window | `sbx exec cooking-challenge opencode run --auto "your task"` |
-| Ask one reviewer role directly | `sbx exec cooking-challenge opencode run --auto --agent security "Review TASK-5"` |
+| Ask one role directly | `sbx exec cooking-challenge opencode run --auto --agent security "Review TASK-5"` |
 | Open a shell inside the sandbox | `sbx exec -it cooking-challenge bash` |
 | List sandboxes | `sbx ls` |
 | Stop the sandbox | `sbx stop cooking-challenge` |
@@ -95,12 +95,12 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 | Path | Contents |
 |---|---|
 | `backlog/config.yml` | Board settings: columns, port, Definition of Done checklist |
-| `backlog/docs/` | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`) |
+| `backlog/docs/` | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
 | `backlog/drafts/` | Draft tickets that are still being refined |
 | `backlog/tasks/` | Tickets on the board |
 | `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/` | Decision records, milestones and archived records |
 | `AGENTS.md` | Instructions that AI agents read at the start of a session |
-| `.opencode/agents/` | The reviewer roles, one file each: what the role checks and what it may do |
+| `.opencode/agents/` | The roles, one file each: what the role writes and checks, and what it may do |
 | `opencode.json` | opencode settings for this project: the default model |
 | `compose.yaml`, `docker/backlog/Dockerfile` | Board container and image definition |
 
@@ -123,32 +123,34 @@ No technical block is configured for these gates. They are rules: `AGENTS.md` te
 
 ## Team
 
-The agent you talk to is the **developer**: it writes tickets, decisions and code. Four **reviewer roles** check its work. Each is one file in `.opencode/agents/`.
+The agent you talk to is the **developer**: it writes tickets and code. It works with four **roles**, each defined by one file in `.opencode/agents/`. Whoever writes something never reviews it, and you approve at the end.
 
-| Role | Called | Checks |
-|---|---|---|
-| `architect` | When a draft is written or changed, before you review it. Also before Done on a ticket that produces a decision or a document. | Fits the product brief and the decisions, is ready to start, names its dependencies, adds nothing unneeded |
-| `ux` | Before Done, when the ticket changes anything a user sees | Phone use, the four languages, accessibility, Storybook stories |
-| `security` | Before Done, when the ticket is labelled `security` or touches input, share links, secrets, headers, the database or dependencies | Abuse, leaks, unsafe dependencies |
-| `reviewer` | Before Done, on every ticket that changes code | Acceptance criteria, tests and checks, defects |
+| What | Written by | Reviewed by | Approved by you |
+|---|---|---|---|
+| Ticket | developer, from what you tell it | `architect` | By promoting the draft to To Do |
+| Design of a screen or flow | `ux` | a new `ux` session | Together with the draft that links it |
+| Architecture proposal (decision record) | `architect` | a new `architect` session | By telling the agent you accept the decision |
+| Code | developer | `reviewer` always; `ux` when a user sees the change; `security` when it touches input, share links, secrets, headers, the database or dependencies | By accepting the ticket as Done |
 
-How they work together:
+A role that reviews its own kind of work does so in a new session. That session knows nothing of the one that wrote the text and is asked only to find faults, which is what makes the review independent.
 
-1. The developer calls a role and passes it the ticket ID. The role starts without any memory of the developer's session and reads the ticket, the documents and the change itself.
+How a review runs:
+
+1. The developer calls a role and passes it the job and the ticket ID. The role reads the ticket, the documents and the change itself.
 2. The role writes one comment on the ticket. It starts with `Verdict: pass` or `Verdict: changes needed`, followed by numbered findings marked `[blocker]` or `[suggestion]`.
 3. The developer answers every finding in a comment on the same ticket: fixed, or not fixed and why.
 4. After "changes needed", the role reviews once more. What is still disputed after that comes to you.
 
-So the ticket's comments are the conversation, and you can read all of it on the board. A ticket that reaches you without the comments this table calls for is not finished.
+So the ticket's comments are the conversation, and you can read all of it on the board. Designs are documents titled "Design: ...", one per screen or flow, and are listed on the board under Documents. Designs and proposals end with open questions for you; the developer lists them when it tells you a draft is ready.
 
 What holds this in place:
 
-- **Enforced by opencode:** a reviewer role has no tool for writing files and cannot call other agents. Its shell runs only `backlog` and read-only `git` commands; `reviewer` may also run the tests, lint, type check and build. A role can still change a ticket through the `backlog` command, which it needs for its comment; that it changes nothing else is a rule.
-- **Rules in `AGENTS.md`:** which role is called when, and that each is called at most twice per ticket. The limit keeps the cost down, because every review is a full extra agent session.
+- **Enforced by opencode:** a role has no tool for writing files and cannot call other agents. Its shell runs only `backlog` and read-only `git` commands; `reviewer` may also run the tests, lint, type check and build. So a role can change tickets, documents and decisions through the `backlog` command, but never code.
+- **Rules in `AGENTS.md`:** who writes and who reviews what, in which order, and that a review is repeated at most once. The limit keeps the cost down, because every call of a role is a full extra agent session. Taking one interface draft through design and reviews took about ten minutes in a trial.
 
-The `ux` role reads code and stories. It cannot look at a rendered screen, so it names the Storybook story you should open when only eyes can settle a finding.
+The `ux` role cannot look at a rendered screen. Its design is a written description, and it names the Storybook story you should open when only eyes can settle a finding.
 
-To change what a role checks, edit its file. To add a role, add a file next to the others and a row to the Team table in `AGENTS.md`. Start a new agent session afterwards so the change is loaded.
+To change what a role does, edit its file. To add a role, add a file next to the others and a line to the Team section of `AGENTS.md`. Start a new agent session afterwards so the change is loaded.
 
 ## Decided, not yet built
 

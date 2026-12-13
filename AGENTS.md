@@ -36,16 +36,27 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 
 ## Team
 
-The default agent is the developer and does the work. Four reviewer roles are defined in `.opencode/agents/`. A reviewer cannot change files: it reads the ticket and the change, and writes one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`.
+The default agent is the developer: it writes tickets and code, and calls the four roles in `.opencode/agents/` as subagents. No role can change code.
 
-| Role | The developer calls it |
-|---|---|
-| `architect` | After writing or changing a draft, before telling the Product Owner it is ready for review. Also before Done on a ticket whose result is a decision record or a document. |
-| `ux` | Before Done, when the ticket adds or changes anything a user sees. |
-| `security` | Before Done, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies. |
-| `reviewer` | Before Done, on every ticket that changes code. |
+Before telling the Product Owner that a draft is ready for review, in this order:
 
-- Call a role as a subagent. Give it the ticket ID and where the change is (uncommitted, or which commits), and nothing else; it reads the rest itself.
-- Call only the roles the table requires, each once. Do not review your own work in their place.
-- Answer every finding in a ticket comment: fixed, or not fixed and why. After "changes needed", call the same role once more. What is still disputed after that second review goes to the Product Owner; do not call the role a third time.
-- The Definition of Done item "reviewed by someone other than the author" is met when every role the table requires has commented `Verdict: pass`, or the Product Owner has settled what was disputed.
+1. If the ticket adds or changes anything a user sees: `ux` writes the design, then a new `ux` session reviews that design.
+2. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
+3. `architect` reviews the draft.
+
+Then tell the Product Owner, and list the open questions from the design and the proposal.
+
+Before moving a ticket to Done, each one that applies:
+
+- `reviewer` reviews every ticket that changes code.
+- `ux` reviews what was built, when the ticket adds or changes anything a user sees.
+- `security` reviews, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies.
+- `architect` reviews, when the result of the ticket is a decision record or a document.
+
+Rules:
+
+- Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.
+- Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Give it nothing else; it reads the rest itself.
+- A review is one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`. Answer every finding in a ticket comment: fixed, or not fixed and why. After "changes needed", have the role review once more. What is still disputed after that second review goes to the Product Owner; do not ask for a third.
+- A decision record stays `proposed` until the Product Owner accepts it. Change its status only on their explicit instruction, and record that instruction in the ticket.
+- The Definition of Done item "reviewed by someone other than the author" is met when every review listed above that applies has ended with `Verdict: pass`, or the Product Owner has settled what was disputed.
