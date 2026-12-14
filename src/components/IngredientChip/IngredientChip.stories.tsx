@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import { routing, type Locale } from "../../i18n/routing";
-import { expectNoHorizontalOverflow, uiLabelsFor } from "../storyAssertions";
+import {
+  expectNoOverflowAtEveryViewport,
+  uiLabelsFor,
+} from "../storyAssertions";
 
 import { IngredientChip } from "./IngredientChip";
 
@@ -22,48 +25,68 @@ type Story = StoryObj<typeof meta>;
 // typed it (doc-5), and it arrives through props in every language.
 // The five names are the ones docs/design/components.html shows.
 
+// An unselected catalogue chip in the picker: pressing it asks the
+// course to select the ingredient (the state itself is the page's).
 export const Unselected: Story = {
-  args: { name: "Basil", mode: "toggle", selected: false },
-  async play({ canvasElement }) {
+  args: { name: "Basil", mode: "toggle", selected: false, onToggle: fn() },
+  async play({ canvasElement, args, userEvent }) {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Basil", pressed: false }),
-    ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    const chip = canvas.getByRole("button", { name: "Basil", pressed: false });
+    await userEvent.click(chip);
+    await expect(args.onToggle).toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
+// A selected chip while the course is at its five-ingredient limit
+// (doc-5): the limit blocks new selections, but deselecting still
+// works, so the chip stays pressable and keeps its handler.
 export const Selected: Story = {
-  args: { name: "Sage", mode: "toggle", selected: true },
-  async play({ canvasElement }) {
+  args: {
+    name: "Sage",
+    mode: "toggle",
+    selected: true,
+    blocked: true,
+    onToggle: fn(),
+  },
+  async play({ canvasElement, args, userEvent }) {
     const canvas = within(canvasElement);
     const chip = canvas.getByRole("button", { name: "Sage", pressed: true });
     await expect(chip).toBeVisible();
     // The check mark is decorative (aria-hidden): the pressed state
     // carries the meaning, never colour or glyph alone (doc-5).
     await expect(chip.querySelector(".cc-check")).toBeInTheDocument();
-    await expectNoHorizontalOverflow(canvasElement);
+    await userEvent.click(chip);
+    await expect(args.onToggle).toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
-// A chip blocked by the five-ingredient course limit (doc-5 states):
-// aria-disabled, no press; deselecting a selected chip still works.
+// An unselected chip at the same limit: blocked, announced as
+// aria-disabled, and pressing it does nothing.
 export const Blocked: Story = {
-  args: { name: "Thyme", mode: "toggle", selected: false, blocked: true },
-  async play({ canvasElement }) {
+  args: {
+    name: "Thyme",
+    mode: "toggle",
+    selected: false,
+    blocked: true,
+    onToggle: fn(),
+  },
+  async play({ canvasElement, args, userEvent }) {
     const canvas = within(canvasElement);
     const chip = canvas.getByRole("button", { name: "Thyme" });
-    await expect(chip).toBeVisible();
     await expect(chip).toHaveAttribute("aria-disabled", "true");
-    await expectNoHorizontalOverflow(canvasElement);
+    await userEvent.click(chip);
+    await expect(args.onToggle).not.toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
 // A selected ingredient in a course card (doc-5): removable, its
 // accessible name the one localized sentence around the name.
 export const Removable: Story = {
-  args: { name: "Mint", mode: "removable" },
-  async play({ canvasElement, globals }) {
+  args: { name: "Mint", mode: "removable", onRemove: fn() },
+  async play({ canvasElement, args, globals, userEvent }) {
     const labels = uiLabelsFor(
       (globals.locale as Locale) ?? routing.defaultLocale,
     );
@@ -73,7 +96,9 @@ export const Removable: Story = {
     });
     await expect(chip).toBeVisible();
     await expect(chip).toHaveTextContent("Mint ×");
-    await expectNoHorizontalOverflow(canvasElement);
+    await userEvent.click(chip);
+    await expect(args.onRemove).toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -84,6 +109,6 @@ export const ReadOnly: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Dill")).toBeVisible();
     await expect(canvas.queryByRole("button")).toBeNull();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };

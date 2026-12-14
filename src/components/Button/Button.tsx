@@ -1,5 +1,7 @@
 import { type ComponentPropsWithoutRef } from "react";
 
+import "./Button.css";
+
 /** The four button families of doc-6. */
 export type ButtonVariant = "primary" | "secondary" | "danger" | "share";
 

@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useTranslations } from "next-intl";
-import { expect, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import { routing, type Locale } from "../../i18n/routing";
-import { expectNoHorizontalOverflow, uiLabelsFor } from "../storyAssertions";
+import {
+  expectNoOverflowAtEveryViewport,
+  uiLabelsFor,
+} from "../storyAssertions";
 
 import { Button } from "./Button";
 
@@ -28,27 +31,33 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 
 // The neutral default: the secondary outline, primary text and edge on
-// the surface (doc-6).
+// the surface (doc-6). Pressing it hands the action to the page, so
+// the story proves the handler wiring.
+const defaultClick = fn();
+
 function DefaultRow() {
   const t = useTranslations("ui");
   return (
     <Row>
-      <Button variant="secondary">{t("addCourse")}</Button>
+      <Button variant="secondary" onClick={defaultClick}>
+        {t("addCourse")}
+      </Button>
     </Row>
   );
 }
 
 export const Default: Story = {
   render: () => <DefaultRow />,
-  async play({ canvasElement, globals }) {
+  async play({ canvasElement, globals, userEvent }) {
     const canvas = within(canvasElement);
     const labels = uiLabelsFor(
       (globals.locale as Locale) ?? routing.defaultLocale,
     );
-    await expect(
-      canvas.getByRole("button", { name: labels.addCourse }),
-    ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    const button = canvas.getByRole("button", { name: labels.addCourse });
+    await expect(button).toBeVisible();
+    await userEvent.click(button);
+    await expect(defaultClick).toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -71,7 +80,7 @@ export const Primary: Story = {
     await expect(
       canvas.getByRole("button", { name: labels.create }),
     ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -98,7 +107,7 @@ export const FullWidth: Story = {
     await expect(
       canvas.getByRole("button", { name: labels.createOwn }),
     ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -121,7 +130,7 @@ export const Danger: Story = {
     await expect(
       canvas.getByRole("button", { name: labels.removeCourse }),
     ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -148,17 +157,24 @@ export const Share: Story = {
     await expect(
       canvas.getByRole("button", { name: labels.copyLink }),
     ).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
 // Add course at the ten-course limit (doc-5 states): disabled with the
-// limit note beneath it.
+// limit note beneath it, and pressing it does nothing.
+const disabledClick = fn();
+
 function DisabledRow() {
   const t = useTranslations("ui");
   return (
     <div className="flex flex-col gap-2 p-4">
-      <Button variant="secondary" fullWidth="phones" disabled>
+      <Button
+        variant="secondary"
+        fullWidth="phones"
+        disabled
+        onClick={disabledClick}
+      >
         {t("addCourse")}
       </Button>
       <p className="max-w-[var(--measure)] text-[var(--muted)]">
@@ -170,7 +186,7 @@ function DisabledRow() {
 
 export const Disabled: Story = {
   render: () => <DisabledRow />,
-  async play({ canvasElement, globals }) {
+  async play({ canvasElement, globals, userEvent }) {
     const canvas = within(canvasElement);
     const labels = uiLabelsFor(
       (globals.locale as Locale) ?? routing.defaultLocale,
@@ -179,17 +195,21 @@ export const Disabled: Story = {
     await expect(button).toBeVisible();
     await expect(button).toBeDisabled();
     await expect(canvas.getByText(labels.courseLimitNote)).toBeVisible();
-    await expectNoHorizontalOverflow(canvasElement);
+    await userEvent.click(button);
+    await expect(disabledClick).not.toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
 // Create challenge in flight (doc-5 states): the label the page swaps
-// to, the disabled treatment and aria-busy.
+// to, the disabled treatment, aria-busy, and no action while in flight.
+const inFlightClick = fn();
+
 function InFlightRow() {
   const t = useTranslations("ui");
   return (
     <Row>
-      <Button variant="primary" busy>
+      <Button variant="primary" busy onClick={inFlightClick}>
         {t("creating")}
       </Button>
     </Row>
@@ -198,7 +218,7 @@ function InFlightRow() {
 
 export const InFlight: Story = {
   render: () => <InFlightRow />,
-  async play({ canvasElement, globals }) {
+  async play({ canvasElement, globals, userEvent }) {
     const canvas = within(canvasElement);
     const labels = uiLabelsFor(
       (globals.locale as Locale) ?? routing.defaultLocale,
@@ -207,7 +227,9 @@ export const InFlight: Story = {
     await expect(button).toBeVisible();
     await expect(button).toBeDisabled();
     await expect(button).toHaveAttribute("aria-busy", "true");
-    await expectNoHorizontalOverflow(canvasElement);
+    await userEvent.click(button);
+    await expect(inFlightClick).not.toHaveBeenCalled();
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
 
@@ -236,6 +258,6 @@ export const FocusVisible: Story = {
     await expect(
       canvas.getByRole("button", { name: labels.create }),
     ).toHaveFocus();
-    await expectNoHorizontalOverflow(canvasElement);
+    await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };

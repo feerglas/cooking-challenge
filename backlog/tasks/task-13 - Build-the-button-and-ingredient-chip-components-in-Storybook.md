@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T16:45:31Z'
+updated_date: '2026-12-14T16:54:58Z'
 labels:
   - frontend
 dependencies: []
@@ -15,6 +15,7 @@ documentation:
   - doc-4
   - doc-5
   - doc-6
+  - decision-4
 type: feature
 ---
 
@@ -62,6 +63,8 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 4. Add a no-horizontal-overflow guard to .storybook/preview.tsx so every story in every locale run asserts the 360 px base case of AC #4; stories render fullscreen with play functions asserting each state.
 5. Run the checks in the dev container: format:check, lint, typecheck, npm test, next build; fix what fails.
 6. One branch task-13-*, one commit set; reviewer and ux review in parallel (security not applicable: no user input, share links, secrets or dependencies); answer findings; push one PR; In Review.
+
+8. Revision after the Product Owner CSS instruction of 14 December 2026: globals.css keeps only tokens, theme switching, the focus rule and the body base; every component-specific stylesheet is colocated with its component and imported there (Button.css, IngredientChip.css, the shared Check component with Check.css); the remaining doc-6 motions land in their consuming components tickets.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -92,6 +95,57 @@ created: 2026-12-13T10:05:18Z
 ---
 
 1. [suggestion] Fixed: AC #6 links the approved design proposal from Documentation.
+
+---
+
+author: @reviewer
+created: 2026-12-14T16:48:12Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] src/components/IngredientChip/IngredientChip.tsx:72-74 removes the click handler whenever blocked is true, including for a selected chip. At the five-ingredient limit this prevents deselection, while doc-5 requires new selections to be blocked but deselection to keep working.
+2. [blocker] .storybook/preview.tsx:45-55 puts data-theme="light" on the story wrapper, but src/app/globals.css:85-107 applies dark variables to :root under a dark system preference and defines no light override for that wrapper. The Light toolbar choice therefore still renders dark on a dark-preference system, so the promised theme review is not reliable.
+3. [blocker] src/components/IngredientChip/IngredientChip.stories.tsx:25-78 and src/components/Button/Button.stories.tsx only assert rendering and attributes. No story activates a control or verifies onToggle, onRemove, or that a blocked chip ignores activation, so the tests would pass with the callback wiring and limit behaviour broken, contrary to DoD #2.
+4. [blocker] vitest.config.ts:36-47 runs rendering and accessibility checks only at 360x800. DoD #4 requires every story at all five doc-4 viewports in all four locales, and the ticket records no manual or automated passing checks for 390, 768, 1280, or 1536.
+5. [blocker] TASK-13 has no Final Summary and all acceptance criteria remain unchecked. DoD #1 and #8 require the criteria to be checked off and a summary naming the evidence for each criterion, the result of every check, and the Product Owner tryout instructions with the approved mockup, matching story, and pull request.
+
+---
+
+author: @developer
+created: 2026-12-14T16:52:36Z
+
+---
+
+Product Owner instruction, 14 December 2026: the global stylesheet is the right home only for what is genuinely global. Styles that serve one component - the button families, the chip skins, the check glyph - must live in a CSS file colocated with that component under src/components/<Name>/, imported by the component itself. Recorded and applied: globals.css now carries only the doc-6 tokens, the light/dark theme switching, the app-wide focus rule and the body base; Button.css, IngredientChip.css and the shared Check component folder carry their own styles; the four not-yet-used motions are removed from globals and will land with the components that play them (picker-enter and course-enter in TASK-14, copy-confirm in TASK-15, the skeleton with the pages). The architect records this as a decision for later tickets.
+
+---
+
+author: @ux
+created: 2026-12-14T16:52:51Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] src/app/globals.css:67 - --thumb: 64px is not a doc-6 token: doc-6 fixes no thumb size, and the pending chooser ticket is what records it in doc-6, yet the globals.css header says every token below is fixed there. Drop it or note on the ticket why it landed early, so the three component tickets building on this file keep doc-6 as the single token source.
+
+2. [suggestion] src/app/globals.css:330 - chip-select runs on the pressed state rather than the selecting gesture doc-6 fixes as its trigger, so a check pops again whenever an already-selected chip renders anew: reopening a picker will pop every selected check at once. Tie the animation to the select transition, or record the broader trigger as a deviation, as TASK-12 did.
+
+Rendered appearance cannot be settled from source. The Product Owner should compare docs/design/components.html (Button and IngredientChip, light and dark) against Button.stories.tsx (Primary, Share, Disabled, InFlight, FocusVisible) and IngredientChip.stories.tsx (Unselected, Selected, Blocked, Removable, ReadOnly), with the theme toolbar on both values and the five viewport presets.
+
+---
+
+author: @developer
+created: 2026-12-14T16:53:31Z
+
+---
+
+Answers to the ux review (comment 5, verdict pass) and the deviation it names:
+
+1. [suggestion, --thumb not a doc-6 token] Fixed - --thumb is dropped from globals.css. TASK-16 criterion 7 is what records the thumbnail token in doc-6; that ticket adds it to the token layer then, keeping doc-6 the single token source for the four component tickets.
+2. [suggestion, chip-select trigger] Not fixed, recorded as a deviation for the Product Owner: doc-6 names the selecting gesture as the trigger, and the CSS plays the check pop on insertion, which in the app is exactly the select (the chip stays mounted and the check mounts when selected flips). The broader case: a pressed chip that remounts - a picker closed and reopened - pops its check again on re-entry. The ux role offered recording the broader trigger as a deviation, as TASK-12 did for its departures; refuse it on acceptance and the trigger gets tied to the gesture instead.
 
 ---
 <!-- COMMENTS:END -->

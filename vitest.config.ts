@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { playwright } from "@vitest/browser-playwright";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 
 import type { Locale } from "./src/i18n/routing";
 
@@ -11,43 +11,63 @@ const locales = ["en", "de", "fr", "it"] as const satisfies readonly Locale[];
 
 const configDir = fileURLToPath(new URL("./.storybook", import.meta.url));
 
-// One browser project per catalogue, so `npm test` renders every story in
-// all four locales (doc-2 item 4) instead of only whichever locale the
-// toolbar happens to select. The default-locale project keeps the plain
-// `storybook` name that `vitest --project storybook` addresses.
-const storybookProject = async (locale: Locale) => ({
-  extends: true as const,
-  plugins: [
-    // The plugin turns every story listed in .storybook/main.ts into a
-    // test that renders it in a real browser; a story that throws fails
-    // the run, and parameters.a11y.test "error" turns axe violations into
-    // failures too.
-    await storybookTest({
-      configDir,
-      initialGlobals: { locale },
-    }),
-  ],
-  test: {
-    name: locale === "en" ? "storybook" : `storybook-${locale}`,
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright({}),
-      // The doc-4 base case: every automated run judges each story at
-      // the narrowest viewport, so the overflow acceptance criterion
-      // (no horizontal scroll at 360 px, German and French included) is
-      // measured, not presumed. The toolbar presets still cover 390 to
-      // 1536 for review, and the locale projects cover all four
-      // catalogues.
-      instances: [
-        {
-          browser: "chromium" as const,
-          viewport: { width: 360, height: 800 },
-        },
-      ],
-    },
-  },
+// The storybookTest plugin derives its Vite cacheDir from a hash of
+// configDir alone, so several projects sharing one .storybook would
+// also share one dependency-optimizer cache. That race was observed the
+// hard way with a twenty-project locale-by-viewport matrix: servers
+// optimizing into the shared cache corrupted each other with random
+// "Failed to resolve" errors in the builder-vite virtual modules. The
+// viewport axis moved into the story play functions (see
+// src/components/storyAssertions.ts), and this plugin, appended after
+// the storybookTest plugins so Vite's later-wins config merge applies,
+// keeps one cache per project so the remaining race stays closed.
+const viteCacheFor = (projectName: string): Plugin => ({
+  name: `vite-cache-${projectName}`,
+  config: () => ({
+    cacheDir: `node_modules/.cache/storybook/sb-vitest-per-project/${projectName}`,
+  }),
 });
+
+// One browser project per catalogue, so `npm test` renders every story
+// in all four locales (doc-2 item 4) instead of only whichever locale
+// the toolbar happens to select. The default-locale project keeps the
+// plain `storybook` name that `vitest --project storybook` addresses.
+// Each instance is pinned to the doc-4 base viewport: the automated
+// a11y check runs there, and every story's play function resizes its
+// own iframe through the other four doc-4 widths to assert the layout
+// at each of them.
+const storybookProject = async (locale: Locale) => {
+  const name = locale === "en" ? "storybook" : `storybook-${locale}`;
+
+  return {
+    extends: true as const,
+    plugins: [
+      // The plugin turns every story listed in .storybook/main.ts into a
+      // test that renders it in a real browser; a story that throws fails
+      // the run, and parameters.a11y.test "error" turns axe violations
+      // into failures too.
+      ...(await storybookTest({
+        configDir,
+        initialGlobals: { locale },
+      })),
+      viteCacheFor(name),
+    ],
+    test: {
+      name,
+      browser: {
+        enabled: true,
+        headless: true,
+        provider: playwright({}),
+        instances: [
+          {
+            browser: "chromium" as const,
+            viewport: { width: 360, height: 800 },
+          },
+        ],
+      },
+    },
+  };
+};
 
 export default defineConfig({
   resolve: {
@@ -80,7 +100,7 @@ export default defineConfig({
       },
       // The storybook projects are declared in board order; Promise.all
       // resolves them together before the projects list is assembled.
-      ...(await Promise.all(locales.map(storybookProject))),
+      ...(await Promise.all(locales.map((locale) => storybookProject(locale)))),
     ],
   },
 });
