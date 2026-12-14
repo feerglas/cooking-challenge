@@ -108,7 +108,7 @@ export function IngredientPicker({
       {groups.map((group) => (
         <div key={group.category} className="cc-picker-group">
           <strong className="cc-picker-heading">{group.category}</strong>
-          <div className="flex flex-wrap gap-2">
+          <div className="cc-picker-chips flex flex-wrap gap-2">
             {group.ingredients.map((ingredient) => (
               <IngredientChip
                 key={ingredient}

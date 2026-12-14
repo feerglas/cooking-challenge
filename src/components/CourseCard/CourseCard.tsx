@@ -128,16 +128,18 @@ export function CourseCard({
         <ErrorMessage id={nameErrorId}>{t("courseNameError")}</ErrorMessage>
       )}
       <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
-      <div className="cc-card-chips flex flex-wrap gap-2">
-        {ingredients.map((ingredient) => (
-          <IngredientChip
-            key={ingredient}
-            name={ingredient}
-            mode="removable"
-            onRemove={() => onRemoveIngredient?.(ingredient)}
-          />
-        ))}
-      </div>
+      {ingredients.length > 0 && (
+        <div className="cc-card-chips flex flex-wrap gap-2">
+          {ingredients.map((ingredient) => (
+            <IngredientChip
+              key={ingredient}
+              name={ingredient}
+              mode="removable"
+              onRemove={() => onRemoveIngredient?.(ingredient)}
+            />
+          ))}
+        </div>
+      )}
       {ingredientError && (
         <ErrorMessage id={ingredientErrorId}>
           {t("courseIngredientError")}

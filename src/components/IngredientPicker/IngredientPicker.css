@@ -34,6 +34,11 @@
 .cc-picker-own {
   margin-top: var(--s4);
 }
+/* The group's chips stand 8 px under the category label, the step the
+   picker repeats most with a real catalogue (mockups, .group .chips). */
+.cc-picker-chips {
+  margin-top: var(--s2);
+}
 .cc-note {
   color: var(--muted);
   max-width: var(--measure);
