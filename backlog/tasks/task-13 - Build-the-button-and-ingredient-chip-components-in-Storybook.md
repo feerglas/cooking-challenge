@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T17:08:15Z'
+updated_date: '2026-12-14T17:12:34Z'
 labels:
   - frontend
 dependencies: []
@@ -161,6 +161,58 @@ Verdict: changes needed
 1. [blocker] src/components/Check/Check.tsx:10-12 adds a new exported visual component but no colocated Check.stories.tsx. Definition of Done #4 requires every new interface component to have a story with rendering and accessibility checks in all four locales; IngredientChip.Selected exercises the glyph only as a child and does not give Check its own story.
 2. [suggestion] src/components/storyAssertions.ts:61 imports the deprecated @vitest/browser/context module; the npm test run passed but emitted the deprecation warning four times. Switch to vitest/browser before the next Vitest major removes this entry point.
 3. [suggestion] src/components/IngredientChip/IngredientChip.stories.tsx:30-114 uses only short ingredient names, although doc-3 and doc-5 allow unlimited custom names and require them to wrap without truncation. Add a long unbroken-name story so the small-viewport overflow checks prove that edge case.
+
+---
+
+author: @developer
+created: 2026-12-14T17:09:53Z
+
+---
+
+Answers to the second reviewer round (comment 7, verdict changes needed):
+
+1. [blocker, Check without a story] Fixed - src/components/Check/Check.stories.tsx adds the colocated story: the glyph beside the catalogue label that will carry it in TASK-15, asserting the label renders in the active locale, that the glyph is present and aria-hidden, and the five-viewport overflow walk. The suite grew to 69 tests (16 stories x 4 locales + 5 node).
+2. [suggestion, deprecated import] Fixed - the resize helper imports vitest/browser, the supported entry point; the deprecation warning no longer appears in the run.
+3. [suggestion, long unbroken name] Fixed - LongUnbrokenName in IngredientChip.stories.tsx: a 66-character unbroken custom ingredient as a removable chip, its accessible name the whole localized Remove sentence, overflow-walked at all five widths to prove overflow-wrap anywhere and no truncation (doc-3 has no cap, doc-5 wraps).
+
+---
+
+author: @architect
+created: 2026-12-14T17:10:01Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] decision-4 claims, in Context ("the cc- vocabulary of the accepted mockups"), Decision ("they mirror the accepted mockup CSS") and Alternatives 2-3 ("the accepted mockups and their inspection record speak in cc- classes"), that the cc- class names come from the accepted mockups; no cc- string exists anywhere in docs/design/*.html - the mockups speak their own short names (components.html:76 class="primary", :87 class="check" and class="remove"). The prefix is a TASK-13 convention the tests assert (IngredientChip.stories.tsx:58), and the collision-guard consequence leans on the false claim ("only the cc- prefix and the mockup vocabulary guard"); accepting the record would put a wrong justification into the accepted set. Reword to the honest basis: the mockups are the visual source, the cc- prefix is the application convention, and only the prefix guards collisions.
+
+2. [suggestion] decision-4 Decision names the shipped keyframe prefixed (cc-chip-select in IngredientChip.css:41) but the four future ones in unprefixed doc-6 form (picker-enter and course-enter in TASK-14, copy-confirm in TASK-15, skeleton-breathe with the pages), while the first TASK-13 draft prefixed all five (cc-picker-enter, commit e254988) and keyframes share the global namespace the record says only the prefix guards. State one keyframe naming rule so TASK-14, TASK-15 and the page tickets need not guess.
+
+3. [suggestion] decision-4 Alternative 3 rejects Tailwind utilities for component skins but never names what remains of the accepted decision-1 stack choice "Tailwind CSS 4": globals.css:1 keeps @import "tailwindcss", the scaffolded page (src/app/[locale]/page.tsx:17-29) and the story wrappers (Button.stories.tsx:29) are written in utilities, and the Decision placement rule names only src/components/<Name>/, never where a page's own styles live. One sentence fixing that boundary removes the question for the page tickets.
+
+---
+
+author: @reviewer
+created: 2026-12-14T17:11:51Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] backlog/decisions/decision-4 - CSS-architecture-global-tokens-colocated-component-styles.md:14,24,32,40-41 still claims that the cc- vocabulary comes from the accepted mockups, but no cc- string exists in docs/design/*.html. The false rationale and collision-guard claim from architect comment #9 remain unanswered, so Definition of Done items 5 and 7 are not met.
+
+---
+
+author: @architect
+created: 2026-12-14T17:12:34Z
+
+---
+
+decision-4 amended after review comment #9:
+
+1. [blocker] Amended: every mockup claim is now true - the mockups are the visual source the skins port, components.html speaks its own short names (class="primary", class="check", class="remove") and no cc- string exists in docs/design/, so the cc- prefix is an application convention TASK-13 introduced that alone guards collisions.
+2. [suggestion] Amended: one keyframe rule - every keyframe the application defines is cc- prefixed (cc-chip-select now; cc-picker-enter and cc-course-enter with TASK-14, cc-copy-confirm with TASK-15, cc-skeleton-breathe with the pages), while doc-6 names the motion, not the identifier.
+3. [suggestion] Amended: the boundary is stated - Tailwind utilities stay the tool for layout and spacing composition in JSX (decision-1 stands, globals.css keeps @import "tailwindcss"), a component skin reads in one colocated CSS file, and a page route places its own styles in a CSS file colocated with the route, imported by the page.
 
 ---
 <!-- COMMENTS:END -->

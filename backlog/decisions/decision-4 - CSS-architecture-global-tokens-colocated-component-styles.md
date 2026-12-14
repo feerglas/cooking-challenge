@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-14T17:12:25Z'
 id: decision-4
 title: 'CSS architecture: global tokens, colocated component styles'
 date: '2026-12-14T16:54:55Z'
@@ -11,7 +12,7 @@ TASK-13 built the first component styling; its first draft put every component s
 
 The Product Owner rejected that architecture on 14 December 2026 (recorded on TASK-13): a global CSS file makes sense for what is genuinely global, but styles that serve one component must live in a CSS file colocated with that component in its folder, referenced in code from there. TASK-13 already follows the instruction; TASK-14, TASK-15, TASK-16 and the page tickets must build the same way, so the rule is recorded here rather than reinvented per ticket.
 
-Two things frame the rule: the doc-6 tokens are global by design, and story play functions assert stable class names (chip.querySelector(".cc-check")) in the cc- vocabulary of the accepted mockups.
+Two things frame the rule: the doc-6 tokens are global by design, and story play functions assert stable class names (chip.querySelector(".cc-check")). The accepted mockups are the visual source the skins port, not a naming source: components.html speaks its own short names (class="primary", class="check", class="remove") and no cc- string appears anywhere in docs/design/. The cc- prefix is an application convention TASK-13 introduced, and it alone guards against collisions.
 <!-- SECTION:CONTEXT:END -->
 
 ## Decision
@@ -21,15 +22,17 @@ src/app/globals.css carries only what is genuinely global: the doc-6 design toke
 
 Every other style lives in a CSS file colocated with its component under src/components/<Name>/ and is imported by the component itself; Button.css, IngredientChip.css and the shared Check component with Check.css set the pattern. A style shared by several components becomes its own component folder (src/components/Check/), not a promotion into globals.
 
-Each doc-6 motion keyframe lives with the component that plays it, under a prefers-reduced-motion guard: cc-chip-select in IngredientChip.css, picker-enter and course-enter in the TASK-14 components, copy-confirm in TASK-15, skeleton-breathe with the page skeletons. Class names stay global and cc- prefixed: tests address them, and they mirror the accepted mockup CSS.
+A page route that needs styles of its own places them in a CSS file colocated with the route, imported by the page, exactly as a component does. Tailwind utilities remain the tool for layout and spacing composition in JSX - the stack choice of decision-1 stands, and globals.css keeps @import "tailwindcss" - while a component skin reads in one colocated CSS file, not in JSX.
+
+Every keyframe the application defines is cc- prefixed, because keyframes share one global namespace: cc-chip-select sits in IngredientChip.css now; cc-picker-enter and cc-course-enter land with the TASK-14 components, cc-copy-confirm with TASK-15, cc-skeleton-breathe with the page skeletons, each with the component that plays it under a prefers-reduced-motion guard. doc-6 names the motion, not the keyframe identifier. Class names stay global and cc- prefixed - an application convention TASK-13 introduced, not the mockup vocabulary - and story play functions address the stable names.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-- TASK-14, TASK-15, TASK-16 and the page tickets follow this convention without re-asking; a component style added to globals.css fails review.
+- TASK-14, TASK-15, TASK-16 and the page tickets follow this convention without re-asking, components and page routes alike; a component style added to globals.css fails review.
 - globals.css changes only when doc-6 itself changes or a genuinely app-wide rule appears.
-- Trade-off accepted: only the cc- prefix and the mockup vocabulary guard against class-name collisions; flat specificity keeps the CSS readable at this single-application scale.
+- Trade-off accepted: only the cc- prefix guards against class-name and keyframe collisions, and nothing but convention and review enforces it; flat specificity keeps the CSS readable at this single-application scale.
 - Open risk: a real collision or a scoping need would make CSS Modules a new decision; nothing here blocks it.
 <!-- SECTION:CONSEQUENCES:END -->
 
@@ -37,7 +40,7 @@ Each doc-6 motion keyframe lives with the component that plays it, under a prefe
 
 <!-- SECTION:ALTERNATIVES:BEGIN -->
 1. All component skins in the global stylesheet (the first TASK-13 draft). Rejected by the Product Owner on 14 December 2026: one file grows with every component, styles sit far from the markup they serve, and nothing marks the boundary between global and component concerns.
-2. CSS Modules (Button.module.css, hashed class names). Rejected for now: play functions assert the stable names and the class names mirror the accepted mockup CSS, so hashing them would break both for no present need.
-3. Tailwind utilities written directly in component JSX, with no per-component CSS. Rejected: the accepted mockups and their inspection record speak in cc- classes that tests assert, and a component skin would no longer read in one place.
+2. CSS Modules (Button.module.css, hashed class names). Rejected for now: story play functions address the stable cc- names (chip.querySelector(".cc-check")), an application convention rather than a vocabulary the mockups use, so hashing them would break those assertions for no present need.
+3. Tailwind utilities for component skins, with no per-component CSS. Rejected: utilities remain the tool for layout and spacing composition in JSX (decision-1 stands), but a skin written as utilities scatters across the JSX with no single place to read it, and the skins are ports of the accepted mockups, whose own CSS speaks plain class selectors.
 <!-- SECTION:ALTERNATIVES:END -->
 
