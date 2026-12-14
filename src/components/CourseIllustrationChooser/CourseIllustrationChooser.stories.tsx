@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, within } from "storybook/test";
 
+import { CHARACTER_IDS } from "../../illustrations/roster";
 import { routing, type Locale } from "../../i18n/routing";
 import {
   expectNoOverflowAtEveryViewport,
@@ -20,10 +21,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+// The stories hand the chooser the single source roster
+// (src/illustrations/roster.ts): the component pulls no list of its
+// own, so the caller decides what it offers.
+
 // The Auto default of the accepted design, closed: no thumbnail on the
 // trigger, because the pick happens at the creation write.
 export const AutoClosed: Story = {
-  args: { value: "auto", onPick: fn() },
+  args: { roster: CHARACTER_IDS, value: "auto", onPick: fn() },
   async play({ canvasElement, globals }) {
     const canvas = within(canvasElement);
     const locale = (globals.locale as Locale) ?? routing.defaultLocale;
@@ -48,7 +53,7 @@ export const AutoClosed: Story = {
 // the roving tab stop, Escape closes onto the disclosure, and a tap
 // outside closes the menu.
 export const AutoExpanded: Story = {
-  args: { value: "auto", onPick: fn() },
+  args: { roster: CHARACTER_IDS, value: "auto", onPick: fn() },
   async play({ canvasElement, globals, userEvent }) {
     const canvas = within(canvasElement);
     const locale = (globals.locale as Locale) ?? routing.defaultLocale;
@@ -94,17 +99,51 @@ export const AutoExpanded: Story = {
   },
   render: () => (
     <div className="p-4">
-      <CourseIllustrationChooser value="auto" onPick={fn()} />
+      <CourseIllustrationChooser
+        roster={CHARACTER_IDS}
+        value="auto"
+        onPick={fn()}
+      />
       {/* Click target for the outside-tap assertion above. */}
       <div data-testid="chooser-outside" className="h-16" />
     </div>
   ),
 };
 
+// The roster contract, proven: the chooser offers exactly the roster it
+// receives - here three characters instead of twenty-four - because it
+// pulls no list of its own.
+export const ReducedRoster: Story = {
+  args: {
+    roster: ["tomato", "melon", "cupcake"],
+    value: "auto",
+    onPick: fn(),
+  },
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const locale = (globals.locale as Locale) ?? routing.defaultLocale;
+    const labels = uiLabelsFor(locale);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: `${labels.illustration} ${labels.illustrationAuto}`,
+      }),
+    );
+    const options = canvas.getAllByRole("radio");
+    await expect(options).toHaveLength(4);
+    await expect(
+      canvas.getByRole("radio", { name: labels.characterNames.melon }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("radio", { name: labels.characterNames.toast }),
+    ).toBeNull();
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
 // A picked character on the closed trigger: its thumbnail on the
 // roster's wash and its catalogue name.
 export const PickedClosed: Story = {
-  args: { value: "toast", onPick: fn() },
+  args: { roster: CHARACTER_IDS, value: "toast", onPick: fn() },
   async play({ canvasElement, globals }) {
     const canvas = within(canvasElement);
     const locale = (globals.locale as Locale) ?? routing.defaultLocale;
@@ -122,7 +161,7 @@ export const PickedClosed: Story = {
 // choosing another option hands it to the course and closes the menu
 // with focus back on the disclosure.
 export const PickedExpanded: Story = {
-  args: { value: "toast", onPick: fn() },
+  args: { roster: CHARACTER_IDS, value: "toast", onPick: fn() },
   async play({ canvasElement, args, globals, userEvent }) {
     const canvas = within(canvasElement);
     const locale = (globals.locale as Locale) ?? routing.defaultLocale;

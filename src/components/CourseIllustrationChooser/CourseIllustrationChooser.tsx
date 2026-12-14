@@ -5,11 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Check } from "../Check/Check";
 import { CourseIllustration } from "../CourseIllustration/CourseIllustration";
-import {
-  CHARACTER_IDS,
-  washFor,
-  type CharacterId,
-} from "../../illustrations/roster";
+import { washFor, type CharacterId } from "../../illustrations/roster";
 
 import "./CourseIllustrationChooser.css";
 
@@ -17,6 +13,12 @@ import "./CourseIllustrationChooser.css";
 export type IllustrationChoice = CharacterId | "auto";
 
 export interface CourseIllustrationChooserProps {
+  /**
+   * The roster this chooser offers, in order; it arrives as a prop from
+   * the single source module (decision-3), so the component pulls no
+   * list of its own.
+   */
+  roster: readonly CharacterId[];
   /** The course's current choice; auto is the default (DRAFT-9). */
   value: IllustrationChoice;
   /** Called with the picked choice; the write stores it (DRAFT-9). */
@@ -33,6 +35,7 @@ export interface CourseIllustrationChooserProps {
  * hover.
  */
 export function CourseIllustrationChooser({
+  roster,
   value,
   onPick,
   className,
@@ -49,8 +52,8 @@ export function CourseIllustrationChooser({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const optionsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // The full option order: Auto first, then the roster.
-  const options: readonly IllustrationChoice[] = ["auto", ...CHARACTER_IDS];
+  // The full option order: Auto first, then the roster that arrived.
+  const options: readonly IllustrationChoice[] = ["auto", ...roster];
   const checkedIndex = options.indexOf(value);
   // The roving tab stop: null whenever the menu is closed, so the
   // checked option holds it by default; keyboard and focus events move

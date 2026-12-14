@@ -55,6 +55,9 @@ describe("the artwork markup (TASK-16 criterion 10)", () => {
       expect(markup, id).toContain("<svg");
       expect(markup, id).not.toContain("<img");
       expect(markup, id).not.toMatch(/(?:src|href)="/);
+      // No external CSS resources either: the artwork carries only
+      // geometry and token references.
+      expect(markup, id).not.toMatch(/url\(/);
     }
   });
 
