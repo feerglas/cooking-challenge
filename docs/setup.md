@@ -5,7 +5,7 @@ How the board, the dev container and the agent sandbox are built. For starting a
 ## Board
 
 - **Ticket system:** Backlog.md 1.57.4, an open source tool that stores every ticket as a Markdown file and shows them on a board in the browser.
-- **Container:** `compose.yaml` defines two services. `backlog` is the board: its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only. `dev` is the development container from decision-2: its image is built from `docker/dev/Dockerfile`, and the Node it runs is pinned by `.nvmrc`.
+- **Container:** `compose.yaml` defines three services. `backlog` is the board: its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only. `dev` is the development container from decision-2: its image is built from `docker/dev/Dockerfile`, and the Node it runs is pinned by `.nvmrc`. `db` is the local PostgreSQL from decision-1, provisioned by TASK-18: `postgres:17-alpine`, the engine Neon also runs, its data on the named volume `db-data`, published on `127.0.0.1:5432` for inspection from this machine only — the application reaches it as `db:5432` on the Compose network (see `.env.example`).
 - **Files:** this whole folder is mounted into the container at `/workspace`.
 - **Network:** the board is published on `127.0.0.1:6420`, so only this computer can reach it. Keep it that way: the board has no login.
 - **Git:** the board never commits. The image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`).
@@ -65,18 +65,18 @@ This folder is a local git repository on branch `main` with the remote `origin` 
 
 ## Where things are stored
 
-| Path                                                                                     | Contents                                                                                                             |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `backlog/config.yml`                                                                     | Board settings: columns, port, Definition of Done checklist                                                          |
-| `backlog/docs/`                                                                          | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
-| `backlog/drafts/`                                                                        | Draft tickets that are still being refined                                                                           |
-| `backlog/tasks/`                                                                         | Tickets on the board                                                                                                 |
-| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/`                          | Decision records, milestones and archived records                                                                    |
-| `README.md`, `docs/`                                                                     | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/`                      |
-| `AGENTS.md`                                                                              | Instructions that AI agents read at the start of a session                                                           |
-| `.opencode/agents/`                                                                      | The roles, one file each: what the role writes and checks, and what it may do                                        |
-| `opencode.json`                                                                          | opencode settings for this project: the default model                                                                |
-| `compose.yaml`, `docker/backlog/Dockerfile`, `docker/dev/Dockerfile`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window  |
+| Path                                                                                                     | Contents                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backlog/config.yml`                                                                                     | Board settings: columns, port, Definition of Done checklist                                                                                                             |
+| `backlog/docs/`                                                                                          | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`)                                                    |
+| `backlog/drafts/`                                                                                        | Draft tickets that are still being refined                                                                                                                              |
+| `backlog/tasks/`                                                                                         | Tickets on the board                                                                                                                                                    |
+| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/`                                          | Decision records, milestones and archived records                                                                                                                       |
+| `README.md`, `docs/`                                                                                     | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/`                                                                         |
+| `AGENTS.md`                                                                                              | Instructions that AI agents read at the start of a session                                                                                                              |
+| `.opencode/agents/`                                                                                      | The roles, one file each: what the role writes and checks, and what it may do                                                                                           |
+| `opencode.json`                                                                                          | opencode settings for this project: the default model                                                                                                                   |
+| `compose.yaml`, `docker/backlog/Dockerfile`, `docker/dev/Dockerfile`, `.env.example`, `.nvmrc`, `.npmrc` | Compose services and their images (the board, the dev container and the local database), the local environment template, the Node pin, and the dependency settle window |
 
 Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 
@@ -88,11 +88,12 @@ Change tickets, documents, decisions and milestones through the board or the `ba
 ## Removing everything
 
 ```bash
-docker compose down
+docker compose down -v
 docker image rm dev-agents-backlog:1.57.4
 docker image rm dev-agents-dev:26.15.0
+docker image rm postgres:17-alpine
 sbx rm --force cooking-challenge
 brew uninstall docker/tap/sbx
 ```
 
-Then delete this folder. Deleting the folder deletes all tickets, documents and the git history.
+Then delete this folder. Deleting the folder deletes all tickets, documents and the git history. `docker compose down -v` also removes the named volumes, including the Postgres data.
