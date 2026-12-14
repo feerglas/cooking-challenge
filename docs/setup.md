@@ -5,7 +5,7 @@ How the board, the dev container and the agent sandbox are built. For starting a
 ## Board
 
 - **Ticket system:** Backlog.md 1.57.4, an open source tool that stores every ticket as a Markdown file and shows them on a board in the browser.
-- **Container:** `compose.yaml` defines two services. `backlog` is the board: its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only. `dev` is the development container from decision-2: its image is built from `Dockerfile.dev`, and the Node it runs is pinned by `.nvmrc`.
+- **Container:** `compose.yaml` defines two services. `backlog` is the board: its image is built from `docker/backlog/Dockerfile` (Node 22 plus Backlog.md) and is named `dev-agents-backlog:1.57.4`. That Node 22 belongs to the board only. `dev` is the development container from decision-2: its image is built from `docker/dev/Dockerfile`, and the Node it runs is pinned by `.nvmrc`.
 - **Files:** this whole folder is mounted into the container at `/workspace`.
 - **Network:** the board is published on `127.0.0.1:6420`, so only this computer can reach it. Keep it that way: the board has no login.
 - **Git:** the board never commits. The image contains no git, and Backlog.md runs in filesystem-only mode (`filesystem_only: true`, `auto_commit: false`, `remote_operations: false` in `backlog/config.yml`).
@@ -16,8 +16,31 @@ How the board, the dev container and the agent sandbox are built. For starting a
 - **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4. It has no Node.js or npm: the application's Node runs in the `dev` container that decision-2 defines, not in the sandbox.
 - **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
 - **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
-- **Models:** paid for by an OpenCode Go subscription that the sandbox is signed in to. `opencode.json` sets the default, `opencode-go/glm-5.3`, used by the developer, `architect` and `ux`; it has the largest allowance on the plan. `reviewer` and `security` use `opencode-go/kimi-k3.1-pro` at the effort setting `high` instead of its default `max`, set by the `model:` line in their role files (`#high` at its end), so that code is checked by a different and stronger model than the one that wrote it. If OpenCode ever removes a model named in one of these places, the agent or role that uses it stops with an error until another model is entered there. After changing `opencode.json`, run `sbx exec cooking-challenge opencode reload`, or the old model stays in use. All models share one allowance with a 5-hour, a weekly and a monthly limit; the OpenCode console shows what is used. When a limit is reached, the free models still work: `sbx exec cooking-challenge opencode models` lists them, and `-m <model>` selects one for a run.
+- **Go models:** `opencode.json` sets `opencode-go/glm-5.3` for the developer, `architect` and `ux`. The `model:` lines for `reviewer` and `security` select `opencode-go/kimi-k3.1-pro#high`. These models share the Go allowance (five-hour, weekly and monthly limits). Check usage in Console. For ordinary chat, `sbx exec cooking-challenge opencode models` lists alternatives including free models; `-m <model>` selects one for a run. If a configured model disappears, its role needs a new model ID. After changing project settings, run `sbx exec cooking-challenge opencode reload` and start a fresh chat.
 - **Git identity:** commits made inside the sandbox are authored as "opencode agent (sandbox)", so they can be told apart from yours.
+
+## UI Designer
+
+`ui-designer` is a subagent, not the chat default. It uses `opencode/gpt-6.3-astra` on [OpenCode Console](https://opencode.ai/docs/console/models/) **outside Go**. Both creation and inspection can spend credits. The developer must confirm your spending authorization for the draft first. This is a workflow rule, not a billing cap. Never buy credits, enable auto-recharge or substitute another model on behalf of the Product Owner.
+
+**Offline check.** Run from the project root inside the sandbox (`sbx exec -it cooking-challenge bash`). Use the `dev` container with dependencies and Playwright Chromium installed as for Storybook. On a fresh container, run `docker compose run --rm dev npm run pretest` once to populate the browser cache before going offline.
+
+```bash
+opencode debug agents | docker compose run --rm -T dev node scripts/check-ui-designer.mjs
+docker compose run --rm -T dev node --test scripts/preview-design.test.mjs
+```
+
+The first checks the resolved model, mode and sample operations against OpenCode's permission rules. It does not make tool calls as Astra or verify paid access. The second renders a disposable, non-product fixture and checks the PNG dimensions and that changing the background changes each image. Neither needs inference.
+
+**Live check, only with separate authorization.** Confirm `opencode models` lists the exact Console ID and that you have credits. In a new developer chat, ask for a visual mockup on a full draft with linked UX and explicitly authorize creation and inspection for that draft. Verify the subagent used the Console ID. The designer reads the draft and UX files directly and writes standalone HTML with inline CSS under `docs/design/`. The developer checks for static, self-contained markup and renders each file, for example:
+
+```bash
+docker compose run --rm -T dev node scripts/preview-design.mjs docs/design/example.html
+```
+
+Replace the example path with the actual mockup. Rendering is offline and Git ignores the PNGs, but **live inspection sends their contents to the hosted Console model**. Check that the previews contain only fictional data before passing the five printed `.design-previews/…/*.png` paths to `ui-designer`. Ask it to describe what it saw at each width; re-render and inspect after revisions. Rendering alone is not inspection. If access, credits, output or inspection is missing, record the blocker and stop.
+
+The developer links the final HTML, inspection result and opening instructions on the draft before architect review. On the Mac open the file in a browser, resize to the five doc-4 widths and check the states and themes. Promotion accepts it; compare it with the finished page or story before Done. See [routing and exceptions](workflow.md#visual-design).
 
 ## Recreating the sandbox
 
@@ -42,18 +65,18 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 
 ## Where things are stored
 
-| Path                                                                              | Contents                                                                                                             |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `backlog/config.yml`                                                              | Board settings: columns, port, Definition of Done checklist                                                          |
-| `backlog/docs/`                                                                   | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
-| `backlog/drafts/`                                                                 | Draft tickets that are still being refined                                                                           |
-| `backlog/tasks/`                                                                  | Tickets on the board                                                                                                 |
-| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/`                   | Decision records, milestones and archived records                                                                    |
-| `README.md`, `docs/`                                                              | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/`                      |
-| `AGENTS.md`                                                                       | Instructions that AI agents read at the start of a session                                                           |
-| `.opencode/agents/`                                                               | The roles, one file each: what the role writes and checks, and what it may do                                        |
-| `opencode.json`                                                                   | opencode settings for this project: the default model                                                                |
-| `compose.yaml`, `docker/backlog/Dockerfile`, `Dockerfile.dev`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window  |
+| Path                                                                                     | Contents                                                                                                             |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `backlog/config.yml`                                                                     | Board settings: columns, port, Definition of Done checklist                                                          |
+| `backlog/docs/`                                                                          | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
+| `backlog/drafts/`                                                                        | Draft tickets that are still being refined                                                                           |
+| `backlog/tasks/`                                                                         | Tickets on the board                                                                                                 |
+| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/`                          | Decision records, milestones and archived records                                                                    |
+| `README.md`, `docs/`                                                                     | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/`                      |
+| `AGENTS.md`                                                                              | Instructions that AI agents read at the start of a session                                                           |
+| `.opencode/agents/`                                                                      | The roles, one file each: what the role writes and checks, and what it may do                                        |
+| `opencode.json`                                                                          | opencode settings for this project: the default model                                                                |
+| `compose.yaml`, `docker/backlog/Dockerfile`, `docker/dev/Dockerfile`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window  |
 
 Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 

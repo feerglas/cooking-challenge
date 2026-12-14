@@ -15,7 +15,7 @@ services:
   dev:
     build:
       context: .
-      dockerfile: Dockerfile.dev
+      dockerfile: docker/dev/Dockerfile
     image: dev-agents-dev:26.15.0
     working_dir: /workspace
     # Marker for scripts/dev-server.sh (TASK-7): everything this service runs

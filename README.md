@@ -14,7 +14,7 @@ All three work on the files in this folder. The product itself is described in t
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [Workflow](docs/workflow.md)           | How a wish becomes working software, and what you do at each step                                                     |
 | [Quality gates](docs/quality-gates.md) | The board's columns and what a ticket must meet to move on                                                            |
-| [Team](docs/team.md)                   | The developer and the four roles: who writes and who reviews what                                                     |
+| [Team](docs/team.md)                   | The developer and the five roles: who writes and who reviews what                                                     |
 | [Setup](docs/setup.md)                 | How the board and the sandbox are built, the models, where things are stored, and how to rebuild or remove everything |
 
 ## Daily use
@@ -54,7 +54,7 @@ The board does not start by itself. After a reboot or a Docker restart, run `doc
 The application's Node toolchain is pinned and containerized (decision-2 on the board):
 
 - `.nvmrc` pins Node **26.15.0**. `asdf` inside the image reads it — there is no `.tool-versions` — so the same pin drives the container, the build fails if `node -v` ever disagrees with `.nvmrc`, and the container prints its Node version on start.
-- The `dev` Compose service builds that image (`Dockerfile.dev`), mounts this folder at `/workspace`, and stays running.
+- The `dev` Compose service builds that image (`docker/dev/Dockerfile`), mounts this folder at `/workspace`, and stays running.
 - The host's Node is not trusted for application work: npm and node commands run inside the dev service, and outside this folder the asdf shim fails loudly because it finds no version file.
 
 | What                                  | How                                                              |
