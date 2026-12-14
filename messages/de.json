@@ -9,5 +9,19 @@
     "body": "Diese Vorrichtung beweist, dass Übersetzungen, die fünf Ansichtsfenster und die gemockte Next.js-Navigation funktionieren, bevor es echte Komponenten gibt.",
     "pathnameLabel": "Pfad",
     "localeLabel": "Sprache"
+  },
+  "ui": {
+    "create": "Challenge erstellen",
+    "createOwn": "Eigene Challenge erstellen",
+    "addCourse": "Gang hinzufügen",
+    "removeCourse": "Gang entfernen",
+    "addIngredients": "Zutaten hinzufügen",
+    "add": "Hinzufügen",
+    "copyLink": "Link kopieren",
+    "copied": "Kopiert",
+    "creating": "Wird erstellt...",
+    "language": "Sprache",
+    "removeIngredient": "{name} entfernen",
+    "courseLimitNote": "Eine Challenge hat höchstens 10 Gänge."
   }
 }

@@ -33,7 +33,18 @@ const storybookProject = async (locale: Locale) => ({
       enabled: true,
       headless: true,
       provider: playwright({}),
-      instances: [{ browser: "chromium" as const }],
+      // The doc-4 base case: every automated run judges each story at
+      // the narrowest viewport, so the overflow acceptance criterion
+      // (no horizontal scroll at 360 px, German and French included) is
+      // measured, not presumed. The toolbar presets still cover 390 to
+      // 1536 for review, and the locale projects cover all four
+      // catalogues.
+      instances: [
+        {
+          browser: "chromium" as const,
+          viewport: { width: 360, height: 800 },
+        },
+      ],
     },
   },
 });

@@ -9,5 +9,19 @@
     "body": "Ce gabarit prouve que les traductions, les cinq viewports et la navigation Next.js simulée fonctionnent avant tout vrai composant.",
     "pathnameLabel": "Chemin",
     "localeLabel": "Langue"
+  },
+  "ui": {
+    "create": "Créer le défi",
+    "createOwn": "Créer ton propre défi",
+    "addCourse": "Ajouter un plat",
+    "removeCourse": "Supprimer le plat",
+    "addIngredients": "Ajouter des ingrédients",
+    "add": "Ajouter",
+    "copyLink": "Copier le lien",
+    "copied": "Copié",
+    "creating": "Création en cours...",
+    "language": "Langue",
+    "removeIngredient": "Supprimer {name}",
+    "courseLimitNote": "Un défi comporte au maximum 10 plats."
   }
 }

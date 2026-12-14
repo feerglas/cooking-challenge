@@ -1,10 +1,11 @@
 ---
 id: TASK-13
 title: Build the button and ingredient-chip components in Storybook
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T12:50:04Z'
+updated_date: '2026-12-14T16:45:31Z'
 labels:
   - frontend
 dependencies: []
@@ -51,6 +52,25 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 - [ ] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Port the accepted doc-6 token layer into src/app/globals.css (colour roles light and dark, illustration colours, typography, spacing, shape, focus, the five motions with reduced-motion guards) - the foundation all four component tickets build on.
+2. Build presentational Button (primary/secondary/danger/share families per doc-6, inline and full width, disabled, in flight with aria-busy) and IngredientChip (toggle unselected/selected/blocked via aria-pressed and aria-disabled, removable with the localized Remove {name}, read-only) in src/components: labels through next-intl, data and handlers through props, no fetch, no server action.
+3. Add the ui labels the stories show to all four messages/*.json from doc-5's fixed main-action table; translate the remaining sentences informally (du, tu, tu).
+4. Add a no-horizontal-overflow guard to .storybook/preview.tsx so every story in every locale run asserts the 360 px base case of AC #4; stories render fullscreen with play functions asserting each state.
+5. Run the checks in the dev container: format:check, lint, typecheck, npm test, next build; fix what fails.
+6. One branch task-13-*, one commit set; reviewer and ux review in parallel (security not applicable: no user input, share links, secrets or dependencies); answer findings; push one PR; In Review.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Definition of Ready checked 14 Dec 2026: all seven items pass - the approved visual is docs/design/components.html with its inspection recorded in doc-6 at all five doc-4 widths in both themes; TASK-4, TASK-5 and TASK-12 are Done; no open questions, no outline label.
+
+Built on branch task-13-button-and-ingredient-chip-components. globals.css now carries the full doc-6 token layer (colour roles light/dark via prefers-color-scheme with [data-theme] for Storybook review, illustration colours, typography, spacing, shape, focus, the five motions under a no-preference guard) - the foundation the other three component tickets build on. Button: primary/secondary/danger/share families, fullWidth true or phones (inline again from 768 per doc-5), disabled, busy (aria-busy). Chip: toggle (aria-pressed, aria-disabled when blocked), removable (aria-label from ui.removeIngredient), readonly. Stories render fullscreen with play assertions per state; ui labels added to all four catalogues (doc-5 fixed table verbatim; removeIngredient and courseLimitNote translated informally). vitest.config.ts pins the storybook browser instances to 360x800, and a temporary probe proved documentElement.clientWidth === 360 in the run before it was removed. Checks in the dev container, all exit 0: format, lint, typecheck, node --test scripts/ (30 pass), npm test (61 pass: node 5, 13 story files x 4 locale projects), next build.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
