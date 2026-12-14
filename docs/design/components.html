@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooking challenge · Component sheet</title>
+<style>
+:root{
+ --ring:2px;--offset:2px;
+ --page:#fff5e5;--surface:#fffdf8;--subtle:#f8ecda;--selected:#ffda76;--ink:#352018;--muted:#695145;
+ --primary:#ab3516;--hover:#85280f;--on-primary:#ffffff;--ui:#866750;--line:#e6cdab;--error:#a51443;--success:#096245;
+ --card:20px;--lift:0 var(--s1) 0 var(--line);--menu:12rem;
+ --body:400 16px/24px system-ui,sans-serif;--label:600 16px/24px system-ui,sans-serif;--title:600 20px/28px system-ui,sans-serif;--heading:700 24px/32px system-ui,sans-serif;
+ --tight:-.035em;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;
+ --corner:8px;--pill:999px;--flat:none;--target:44px;--action:48px;--gutter:var(--s4);--cap:1024px;--measure:65ch
+}
+.dark{
+ --lift:0 var(--s1) 0 var(--line);
+ --page:#211817;--surface:#302321;--subtle:#43312c;--selected:#634414;--ink:#fff4df;--muted:#dfc7b5;
+ --primary:#ffab83;--hover:#ffc5a4;--on-primary:#381608;--ui:#b89980;--line:#594035;--error:#ff9db6;--success:#87e3b2
+}
+*{box-sizing:border-box;min-width:0;margin:0}
+section{background:var(--page);color:var(--ink);font:var(--body);overflow-wrap:anywhere;padding:var(--s8) var(--gutter) var(--s12)}
+.frame{max-width:var(--cap);margin:auto}
+h1{font:var(--heading);letter-spacing:var(--tight)}
+h2{font:var(--title);margin:var(--s8) 0 var(--s4);border-top:1px solid var(--line);padding-top:var(--s4);color:var(--primary)}
+h3{font:var(--title)}
+.row,.chips,.custom,.samples{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
+.row{justify-content:space-between;margin-bottom:var(--s2)}
+p,.count{color:var(--muted);max-width:var(--measure)}
+p,.count+.chips,label+input,.custom,.group .chips{margin-top:var(--s2)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter);align-items:start}
+fieldset,aside,article{padding:var(--s4);border:1px solid var(--line);background:var(--surface);border-radius:var(--card);box-shadow:var(--lift)}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+label,.group strong{display:block;font:var(--label)}
+button,input{font:var(--label);color:var(--primary);background:var(--surface);border:1px solid currentColor;border-radius:var(--pill);padding:var(--s2) var(--s4);min-height:var(--action);min-width:var(--target);max-width:100%;overflow-wrap:anywhere}
+input{display:block;width:100%;border-radius:var(--corner);border-color:var(--ui);color:var(--ink);font:var(--body);padding-inline:var(--s3)}
+input::placeholder{color:var(--muted);opacity:1}
+input[aria-invalid]{border-color:var(--error)}
+:focus-visible,.focus{outline:var(--ring) solid var(--primary);outline-offset:var(--offset)}
+.language{padding-inline:var(--s3);color:var(--ink);border-color:var(--ui)}
+.language::after{content:"";display:inline-block;width:var(--s2);height:var(--s2);margin-left:var(--s3);vertical-align:.18em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.language[aria-expanded=true]::after{transform:rotate(225deg);vertical-align:0}
+.switch{display:grid;justify-items:end;width:min(100%,var(--menu));gap:var(--s2)}
+.switch+.grid{margin-top:var(--s6)}
+.locales{display:grid;gap:var(--s2);width:100%;background:var(--surface);padding:var(--s2);border:1px solid var(--ui);border-radius:var(--card);box-shadow:var(--lift)}
+.locales button,.chips button{min-height:var(--target);padding-inline:var(--s3);color:var(--ink);background:var(--subtle);border-color:var(--ui);font:var(--body)}
+.locales button{text-align:left;background:var(--surface);border-color:transparent}
+.locales .check{float:right;margin-top:var(--s1);margin-right:var(--s1)}
+.locales [aria-checked=true],.chips [aria-pressed=true],.chips .remove{background:var(--selected);border-color:var(--primary);color:var(--ink);font:var(--label)}
+.chips span{background:var(--subtle);border-radius:var(--pill);padding:var(--s2) var(--s3)}
+.check{display:inline-block;width:.4375em;height:.8125em;border:solid currentColor;border-width:0 .125em .125em 0;transform:rotate(45deg);vertical-align:baseline}
+.danger{color:var(--error);border-color:transparent;padding-inline:var(--s2)}
+.error{color:var(--error)}
+.count,.toggle,.picker,.group,.own,h3+.chips,.samples+.samples,.samples+p{margin-top:var(--s4)}
+.count{font-variant-numeric:tabular-nums}
+.picker{padding-top:var(--s4);border-top:1px solid var(--line)}
+.custom input{flex:1 1 9rem}
+.wide{width:100%}
+.primary{color:var(--on-primary);background:var(--primary);border-color:var(--primary)}
+.primary:enabled:is(:hover,:active),.hover{background:var(--hover);border-color:var(--hover)}
+button:disabled,.chips button[aria-disabled=true]{background:var(--subtle);color:var(--muted);border-color:var(--ui);border-style:dashed}
+aside{border-color:var(--success)}
+.url{overflow-wrap:anywhere;background:var(--page);border-radius:var(--corner);border:1px solid var(--ui);padding:var(--s3);margin:var(--s4) 0 var(--s3);user-select:all}
+aside button{color:var(--success);width:100%}
+@media(min-width:768px){
+ :root{--gutter:var(--s6);--heading:700 30px/40px system-ui,sans-serif}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1280px){.panels{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section><div class="frame">
+<h1>Components · Light</h1>
+<h2>Button</h2>
+<div class="grid">
+ <article>
+ <div class="samples"><button class="primary">Create challenge</button><button class="primary focus" lang="de">Challenge erstellen</button><button class="primary hover" lang="fr">Créer le défi</button></div>
+ <div class="samples"><button class="primary wide">Create your own challenge</button><button class="primary" lang="de">Eigene Challenge erstellen</button><button class="primary" lang="fr">Créer ton propre défi</button></div>
+ <div class="samples"><button class="primary" disabled aria-busy="true">Creating...</button><button class="primary" disabled aria-busy="true" lang="fr">Création en cours...</button><button class="primary" disabled aria-busy="true" lang="de">Wird erstellt...</button></div>
+ </article>
+ <article>
+ <div class="samples" lang="fr"><button>Ajouter un plat</button><button>Ajouter des ingrédients</button><button>Ajouter</button><button class="danger">Supprimer le plat</button></div>
+ <div class="samples" lang="de"><button>Gang hinzufügen</button><button>Zutaten hinzufügen</button><button>Hinzufügen</button><button class="danger">Gang entfernen</button></div>
+ <div class="samples"><button class="wide" disabled>Add course</button></div><p>A challenge has at most 10 courses.</p>
+ </article>
+</div>
+<h2>IngredientChip</h2>
+<article class="chips"><button aria-pressed="false">Basil</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Sage</button><button aria-pressed="false" aria-disabled="true">Thyme</button><button class="remove" aria-label="Remove Mint">Mint ×</button><span>Dill</span></article>
+<h2>CourseCard</h2>
+<div class="grid">
+ <fieldset><legend>Course 1</legend><div class="row"><label for="a">Course name</label><button class="danger">Remove course</button></div>
+ <input id="a" placeholder="e.g. main dish"><div class="count">0 of 5</div>
+ <button class="toggle" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <fieldset><legend>Course 2</legend><div class="row"><label for="b">Course name</label><button class="danger">Remove course</button></div>
+ <input id="b" class="focus" aria-invalid="true" aria-describedby="be" placeholder="e.g. main dish"><p id="be" class="error">Give this course a name.</p><div class="count">0 of 5</div>
+ <p id="bi" class="error">Choose at least one ingredient for this course.</p>
+ <button class="toggle" aria-describedby="bi" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <fieldset><legend>Course 3</legend><div class="row"><label for="c">Course name</label><button class="danger">Remove course</button></div>
+ <input id="c" value="Garden starter"><div class="count">2 of 5</div>
+ <div class="chips"><button class="remove" aria-label="Remove Leek">Leek ×</button><button class="remove" aria-label="Remove smoked salt">smoked salt ×</button></div>
+ <button class="toggle" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <article><h3>Late summer supper under the fig tree</h3><div class="chips"><span>Barley</span><span>Leek</span><span>Lemon</span><span>Sage</span><span>Butter</span></div></article>
+</div>
+<h2>IngredientPicker · Open course</h2>
+<div class="grid">
+ <fieldset><legend>Course 4</legend><div class="row"><label for="d">Course name</label><button class="danger">Remove course</button></div>
+ <input id="d" value="Main dish"><div class="count">5 of 5</div>
+ <div class="chips"><button class="remove" aria-label="Remove Leek">Leek ×</button><button class="remove" aria-label="Remove Peas">Peas ×</button><button class="remove" aria-label="Remove Mint">Mint ×</button><button class="remove" aria-label="Remove Sage">Sage ×</button><button class="remove" aria-label="Remove Dill">Dill ×</button></div>
+ <button class="toggle" aria-expanded="true">Add ingredients <span aria-hidden="true">−</span></button>
+ <div class="picker"><label for="ds">Search ingredients</label><input type="search" id="ds">
+ <p>A course has at most 5 ingredients.</p>
+ <div class="group"><strong>Vegetables</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Leek</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Peas</button><button aria-pressed="false" aria-disabled="true">Radish</button></div></div>
+ <div class="group"><strong>Herbs</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Mint</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Sage</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Dill</button><button aria-pressed="false" aria-disabled="true">Basil</button></div></div>
+ <label class="own" for="do">Add your own ingredient</label><div class="custom"><input id="do" placeholder="e.g. smoked salt"><button disabled>Add</button></div></div></fieldset>
+ <article>
+ <label for="es">Search ingredients</label><input type="search" id="es">
+ <div class="group"><strong>Fruits</strong><div class="chips"><button aria-pressed="false">Pear</button><button aria-pressed="false">Apple</button><button aria-pressed="false">Fig</button></div></div>
+ <label class="own" for="eo">Add your own ingredient</label><div class="custom"><input id="eo" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+ </article>
+ <article><label for="fs">Search ingredients</label><input type="search" id="fs" value="cloudberry">
+ <p>No ingredients match your search.</p>
+ <label class="own" for="fo">Add your own ingredient</label><div class="custom"><input id="fo" value="cloudberry"><button>Add</button></div></article>
+ <article><label for="gs">Search ingredients</label><input type="search" id="gs">
+ <div class="group"><strong>Herbs</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Mint</button><button aria-pressed="false">Dill</button></div></div>
+ <label class="own" for="go">Add your own ingredient</label><div class="custom"><input id="go" value="Mint" aria-invalid="true" aria-describedby="ge"><button>Add</button></div>
+ <p id="ge" class="error">This ingredient is already in this course.</p></article>
+</div>
+<h2>LocaleSwitcher</h2>
+<div class="switch"><button class="language" aria-label="Language: English" aria-expanded="false">English</button></div>
+<div class="grid">
+ <div class="switch"><button class="language" aria-label="Language: English" aria-expanded="true" aria-controls="en">English</button>
+ <div class="locales" role="radiogroup" id="en" aria-label="Language"><button class="focus" role="radio" aria-checked="true">English<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="de" aria-label="Sprache: Deutsch" aria-expanded="true" aria-controls="de">Deutsch</button>
+ <div class="locales" role="radiogroup" id="de" aria-label="Sprache"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" lang="de" aria-checked="true">Deutsch<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="fr" aria-label="Langue: Français" aria-expanded="true" aria-controls="fr">Français</button>
+ <div class="locales" role="radiogroup" id="fr" aria-label="Langue"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" lang="fr" aria-checked="true">Français<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="it" aria-label="Lingua: Italiano" aria-expanded="true" aria-controls="it">Italiano</button>
+ <div class="locales" role="radiogroup" id="it" aria-label="Lingua"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" lang="it" aria-checked="true">Italiano<i class="check" aria-hidden="true"></i></button></div></div>
+</div>
+<h2>ShareLinkPanel</h2>
+<div class="grid panels">
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button>Copy link</button></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button><i class="check" aria-hidden="true"></i> Copied</button></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button>Copy link</button><p class="error">Copy failed. Select the link above and copy it manually.</p></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+</div>
+<aside class="samples own"><button lang="de">Link kopieren</button><button lang="de"><i class="check" aria-hidden="true"></i> Kopiert</button><button lang="fr">Copier le lien</button><button lang="fr"><i class="check" aria-hidden="true"></i> Copié</button></aside>
+</div></section>
+<section class="dark"><div class="frame">
+<h1>Components · Dark</h1>
+<h2>Button</h2>
+<div class="grid">
+ <article>
+ <div class="samples"><button class="primary">Create challenge</button><button class="primary focus" lang="de">Challenge erstellen</button><button class="primary hover" lang="fr">Créer le défi</button></div>
+ <div class="samples"><button class="primary wide">Create your own challenge</button><button class="primary" lang="de">Eigene Challenge erstellen</button><button class="primary" lang="fr">Créer ton propre défi</button></div>
+ <div class="samples"><button class="primary" disabled aria-busy="true">Creating...</button><button class="primary" disabled aria-busy="true" lang="fr">Création en cours...</button><button class="primary" disabled aria-busy="true" lang="de">Wird erstellt...</button></div>
+ </article>
+ <article>
+ <div class="samples" lang="fr"><button>Ajouter un plat</button><button>Ajouter des ingrédients</button><button>Ajouter</button><button class="danger">Supprimer le plat</button></div>
+ <div class="samples" lang="de"><button>Gang hinzufügen</button><button>Zutaten hinzufügen</button><button>Hinzufügen</button><button class="danger">Gang entfernen</button></div>
+ <div class="samples"><button class="wide" disabled>Add course</button></div><p>A challenge has at most 10 courses.</p>
+ </article>
+</div>
+<h2>IngredientChip</h2>
+<article class="chips"><button aria-pressed="false">Basil</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Sage</button><button aria-pressed="false" aria-disabled="true">Thyme</button><button class="remove" aria-label="Remove Mint">Mint ×</button><span>Dill</span></article>
+<h2>CourseCard</h2>
+<div class="grid">
+ <fieldset><legend>Course 1</legend><div class="row"><label for="da">Course name</label><button class="danger">Remove course</button></div>
+ <input id="da" placeholder="e.g. main dish"><div class="count">0 of 5</div>
+ <button class="toggle" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <fieldset><legend>Course 2</legend><div class="row"><label for="db">Course name</label><button class="danger">Remove course</button></div>
+ <input id="db" class="focus" aria-invalid="true" aria-describedby="dbe" placeholder="e.g. main dish"><p id="dbe" class="error">Give this course a name.</p><div class="count">0 of 5</div>
+ <p id="dbi" class="error">Choose at least one ingredient for this course.</p>
+ <button class="toggle" aria-describedby="dbi" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <fieldset><legend>Course 3</legend><div class="row"><label for="dc">Course name</label><button class="danger">Remove course</button></div>
+ <input id="dc" value="Garden starter"><div class="count">2 of 5</div>
+ <div class="chips"><button class="remove" aria-label="Remove Leek">Leek ×</button><button class="remove" aria-label="Remove smoked salt">smoked salt ×</button></div>
+ <button class="toggle" aria-expanded="false">Add ingredients <span aria-hidden="true">+</span></button></fieldset>
+ <article><h3>Late summer supper under the fig tree</h3><div class="chips"><span>Barley</span><span>Leek</span><span>Lemon</span><span>Sage</span><span>Butter</span></div></article>
+</div>
+<h2>IngredientPicker · Open course</h2>
+<div class="grid">
+ <fieldset><legend>Course 4</legend><div class="row"><label for="dd">Course name</label><button class="danger">Remove course</button></div>
+ <input id="dd" value="Main dish"><div class="count">5 of 5</div>
+ <div class="chips"><button class="remove" aria-label="Remove Leek">Leek ×</button><button class="remove" aria-label="Remove Peas">Peas ×</button><button class="remove" aria-label="Remove Mint">Mint ×</button><button class="remove" aria-label="Remove Sage">Sage ×</button><button class="remove" aria-label="Remove Dill">Dill ×</button></div>
+ <button class="toggle" aria-expanded="true">Add ingredients <span aria-hidden="true">−</span></button>
+ <div class="picker"><label for="dds">Search ingredients</label><input type="search" id="dds">
+ <p>A course has at most 5 ingredients.</p>
+ <div class="group"><strong>Vegetables</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Leek</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Peas</button><button aria-pressed="false" aria-disabled="true">Radish</button></div></div>
+ <div class="group"><strong>Herbs</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Mint</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Sage</button><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Dill</button><button aria-pressed="false" aria-disabled="true">Basil</button></div></div>
+ <label class="own" for="ddo">Add your own ingredient</label><div class="custom"><input id="ddo" placeholder="e.g. smoked salt"><button disabled>Add</button></div></div></fieldset>
+ <article>
+ <label for="des">Search ingredients</label><input type="search" id="des">
+ <div class="group"><strong>Fruits</strong><div class="chips"><button aria-pressed="false">Pear</button><button aria-pressed="false">Apple</button><button aria-pressed="false">Fig</button></div></div>
+ <label class="own" for="deo">Add your own ingredient</label><div class="custom"><input id="deo" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+ </article>
+ <article><label for="dfs">Search ingredients</label><input type="search" id="dfs" value="cloudberry">
+ <p>No ingredients match your search.</p>
+ <label class="own" for="dfo">Add your own ingredient</label><div class="custom"><input id="dfo" value="cloudberry"><button>Add</button></div></article>
+ <article><label for="dgs">Search ingredients</label><input type="search" id="dgs">
+ <div class="group"><strong>Herbs</strong><div class="chips"><button aria-pressed="true"><i class="check" aria-hidden="true"></i> Mint</button><button aria-pressed="false">Dill</button></div></div>
+ <label class="own" for="dgo">Add your own ingredient</label><div class="custom"><input id="dgo" value="Mint" aria-invalid="true" aria-describedby="dge"><button>Add</button></div>
+ <p id="dge" class="error">This ingredient is already in this course.</p></article>
+</div>
+<h2>LocaleSwitcher</h2>
+<div class="switch"><button class="language" aria-label="Language: English" aria-expanded="false">English</button></div>
+<div class="grid">
+ <div class="switch"><button class="language" aria-label="Language: English" aria-expanded="true" aria-controls="d-en">English</button>
+ <div class="locales" role="radiogroup" id="d-en" aria-label="Language"><button class="focus" role="radio" aria-checked="true">English<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="de" aria-label="Sprache: Deutsch" aria-expanded="true" aria-controls="d-de">Deutsch</button>
+ <div class="locales" role="radiogroup" id="d-de" aria-label="Sprache"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" lang="de" aria-checked="true">Deutsch<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="fr" aria-label="Langue: Français" aria-expanded="true" aria-controls="d-fr">Français</button>
+ <div class="locales" role="radiogroup" id="d-fr" aria-label="Langue"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" lang="fr" aria-checked="true">Français<i class="check" aria-hidden="true"></i></button><button role="radio" tabindex="-1" lang="it" aria-checked="false">Italiano</button></div></div>
+ <div class="switch"><button class="language" lang="it" aria-label="Lingua: Italiano" aria-expanded="true" aria-controls="d-it">Italiano</button>
+ <div class="locales" role="radiogroup" id="d-it" aria-label="Lingua"><button role="radio" tabindex="-1" aria-checked="false">English</button><button role="radio" tabindex="-1" lang="de" aria-checked="false">Deutsch</button><button role="radio" tabindex="-1" lang="fr" aria-checked="false">Français</button><button role="radio" lang="it" aria-checked="true">Italiano<i class="check" aria-hidden="true"></i></button></div></div>
+</div>
+<h2>ShareLinkPanel</h2>
+<div class="grid panels">
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button>Copy link</button></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button><i class="check" aria-hidden="true"></i> Copied</button></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+ <aside><h3>Your challenge is ready.</h3><p>Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.</p>
+ <div class="url">https://pantry.example/c/river7moon3violet9quince4gold6pear8sage2</div><div aria-live="polite"><button>Copy link</button><p class="error">Copy failed. Select the link above and copy it manually.</p></div><p>Keep the link: it is the only way back to this challenge.</p></aside>
+</div>
+<aside class="samples own"><button lang="de">Link kopieren</button><button lang="de"><i class="check" aria-hidden="true"></i> Kopiert</button><button lang="fr">Copier le lien</button><button lang="fr"><i class="check" aria-hidden="true"></i> Copié</button></aside>
+</div></section>
+</html>

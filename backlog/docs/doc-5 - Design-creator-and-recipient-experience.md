@@ -3,7 +3,7 @@ id: doc-5
 title: 'Design: creator and recipient experience'
 type: specification
 created_date: '2026-12-13T17:46:13Z'
-updated_date: '2026-12-14T09:23:22Z'
+updated_date: '2026-12-14T13:17:23Z'
 ---
 ## Purpose
 
@@ -126,33 +126,11 @@ No screen needs a component outside the six that decision-1 names. Every present
 
 ## Design tokens
 
-Type, one modular scale with ratio 1.25, rounded to Tailwind steps:
+The visual language - colour roles in a light and a dark theme, illustration, typography, spacing, shape, elevation and the motion spec - is fixed in doc-6 (Visual language: tokens, themes and motion), which TASK-12 produced and the Product Owner accepted on 14 December 2026. The interface drafts build from doc-6 as the single source for every token and for motion; the provisional palette that stood here is withdrawn, together with its out-of-scope dark-mode line.
 
-- Body and every label: 16 px, line height 24 (text-base). Nothing smaller anywhere, so focus never zooms the page (doc-4).
-- Category names and field labels: 16 px semibold.
-- Course names and the panel heading: 20 px semibold, line height 28 (text-xl).
-- H1: 24 px bold on the phones, 30 px from 768 up.
+The acceptance thresholds this section set still bind doc-6, measured on the surfaces of each theme: body and label text at least 4.5:1, UI boundaries, focus rings and icons that carry state at least 3:1; doc-6 states the measured values. The rules this document keeps fixing: body text never below 16 px on phones (doc-4), tap targets at least 44 x 44 px, focus always a visible 2 px primary ring with a 2 px offset.
 
-Spacing, a 4 px unit, the scale 4, 8, 12, 16, 24, 32, 48: page padding 16 on phones and 24 from 768; 16 between cards on phones, 24 from 768; 16 inside a card; 8 between chips; controls at least 44 px tall (buttons 48, chips and switcher options 44); at least 8 px between neighbouring targets.
-
-Colour roles, Tailwind values, with the ratio each holds on the white surface:
-
-| Role | Value | Use | Ratio on surface |
-| --- | --- | --- | --- |
-| Surface | #ffffff | page and cards | - |
-| Surface subtle | #f5f5f5 | unselected chips; skeleton blocks are #e5e5e5, decorative placeholders | decorative |
-| Selected fill | #fff7ed | selected chips, active language option | decorative: meaning also carried by icon and state |
-| Text | #171717 | body, headings | 17.9:1 |
-| Text muted | #404040 | intro, notes, counts | 10.4:1 |
-| Primary | #c2410c | primary button fill, links, focus ring | 5.2:1 with white text; 5.2:1 as text |
-| Primary hover | #9a3412 | hover and active on primary buttons | 7.3:1 with white text |
-| Border UI | #737373 | input and chip boundaries, focusable edges | 4.7:1 |
-| Border subtle | #e5e5e5 | card edges, a container edge and not a control | decorative |
-| Error | #b91c1c | error text | 6.5:1 |
-| Success | #15803d | the Copied label and its check mark, both on the white surface | 5.0:1 |
-| Icon state | #171717 | the check mark on a selected chip; any other icon that carries state takes the role of the text it sits beside | 16.9:1 on the selected fill |
-
-Stated ratios, for acceptance: body and label text holds at least 4.5:1 against its background; UI boundaries, focus rings and icons that carry state hold at least 3:1. Every role above clears its ratio, including the two icons that carry state, the selected-chip check mark (Icon state) and the Copied check mark (Success), verified in the Storybook accessibility checks (doc-2). Dark mode is out of scope (TASK-2).
+The accepted design departs from four rules stated elsewhere in this document, each recorded and accepted on TASK-12: the LocaleSwitcher is a dropdown with closed and expanded states, replacing the four always-visible options of the header; the loading skeleton breathes gently while loading, replacing the no-animation rule, with theme-specific block colours replacing the fixed light grey; the challenge view carries decorative, non-semantic food illustrations, an addition to its layout; and cards, panels and menus round at 20 px on a small solid offset shadow, replacing the 8 px card corners and the flat elevation. Nothing else in this document changes: layout, wording, states and accessibility stand as written.
 
 ## Wording
 

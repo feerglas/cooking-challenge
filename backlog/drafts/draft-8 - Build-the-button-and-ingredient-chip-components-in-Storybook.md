@@ -4,7 +4,7 @@ title: Build the button and ingredient-chip components in Storybook
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-13T17:46:58Z'
+updated_date: '2026-12-14T12:50:04Z'
 labels:
   - frontend
 dependencies: []
@@ -13,6 +13,7 @@ documentation:
   - decision-1
   - doc-4
   - doc-5
+  - doc-6
 type: feature
 ---
 

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooking challenge · Not found and loading</title>
+<style>
+:root{
+ --brand:800 20px/28px system-ui,sans-serif;--ring:2px;--offset:2px;
+ --page:#fff5e5;--surface:#fffdf8;--subtle:#f8ecda;--selected:#ffda76;--ink:#352018;--muted:#695145;
+ --primary:#ab3516;--hover:#85280f;--on-primary:#ffffff;--ui:#866750;--line:#e6cdab;--error:#a51443;--success:#096245;
+ --card:20px;--skeleton:#e9d8c2;--pulse:2800ms;
+ --body:400 16px/24px system-ui,sans-serif;--label:600 16px/24px system-ui,sans-serif;--title:600 20px/28px system-ui,sans-serif;--heading:700 24px/32px system-ui,sans-serif;
+ --tight:-.035em;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;
+ --corner:8px;--pill:999px;--flat:none;--target:44px;--action:48px;--gutter:var(--s4);--cap:1024px;--measure:65ch;--block:144px;--bar:32px
+}
+.dark{
+ --page:#211817;--surface:#302321;--subtle:#43312c;--selected:#634414;--ink:#fff4df;--muted:#dfc7b5;
+ --primary:#ffab83;--hover:#ffc5a4;--on-primary:#381608;--ui:#b89980;--line:#594035;--error:#ff9db6;--success:#87e3b2;--skeleton:#493631
+}
+*{margin:0;box-sizing:border-box;min-width:0}
+section{background:var(--page);color:var(--ink);font:var(--body);overflow-wrap:anywhere;padding:var(--s4) var(--gutter) var(--s12)}
+.frame{max-width:var(--cap);margin:auto}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
+header{justify-content:space-between;padding-bottom:var(--s4);border-bottom:1px solid var(--line);margin-bottom:var(--s8)}
+.brand{font:var(--brand);letter-spacing:var(--tight);min-height:var(--target);padding-block:var(--s2)}
+em{color:var(--primary)}
+h1{font:var(--heading);letter-spacing:var(--tight)}
+p{color:var(--muted);max-width:var(--measure);margin:var(--s2) 0 var(--s6)}
+button{font:var(--label);background:var(--primary);color:var(--on-primary);border:1px solid transparent;border-radius:var(--pill);padding:var(--s2) var(--s4);min-height:var(--action);min-width:var(--target);max-width:100%;overflow-wrap:anywhere}
+button:not(.language):is(:hover,:active){background:var(--hover)}
+:focus-visible{outline:var(--ring) solid var(--primary);outline-offset:var(--offset)}
+.language{background:var(--surface);padding-inline:var(--s3);color:var(--ink);border-color:var(--ui)}
+.language::after{content:"";display:inline-block;width:var(--s2);height:var(--s2);margin-left:var(--s3);vertical-align:.18em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter);margin-top:var(--s6)}
+.bar,.grid div{background:var(--skeleton);height:var(--block);border-radius:var(--corner);box-shadow:var(--flat)}
+.grid div{border-radius:var(--card)}
+.bar{width:min(80%,18rem);height:var(--bar)}
+@keyframes skeleton-breathe{0%,100%{opacity:1}50%{opacity:.72}}
+@media(prefers-reduced-motion:no-preference){
+ [aria-busy=true] :is(.bar,.grid div){animation:skeleton-breathe var(--pulse) ease-in-out infinite}
+}
+.hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(min-width:768px){
+ :root{--gutter:var(--s6);--heading:700 30px/40px system-ui,sans-serif;--bar:40px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1280px){.challenge .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <h1>Challenge not found</h1><p>This link does not match any challenge. Check that you have the full link.</p>
+ <button>Create your own challenge</button>
+</div></section>
+<section class="dark"><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <h1>Challenge not found</h1><p>This link does not match any challenge. Check that you have the full link.</p>
+ <button>Create your own challenge</button>
+</div></section>
+<section aria-label="Create"><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <div aria-busy="true"><span class="hidden">Loading...</span><div class="bar"></div><div class="grid"><div></div><div></div><div></div></div></div>
+</div></section>
+<section class="dark" aria-label="Create"><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <div aria-busy="true"><span class="hidden">Loading...</span><div class="bar"></div><div class="grid"><div></div><div></div><div></div></div></div>
+</div></section>
+<section class="challenge" aria-label="Challenge"><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <div aria-busy="true"><span class="hidden">Loading...</span><div class="bar"></div><div class="grid"><div></div><div></div><div></div></div></div>
+</div></section>
+<section class="challenge dark" aria-label="Challenge"><div class="frame">
+ <header><span class="brand" role="link" tabindex="0">Cooking <em>challenge</em></span>
+ <button class="language" aria-label="Language: English" aria-expanded="false">English</button></header>
+ <div aria-busy="true"><span class="hidden">Loading...</span><div class="bar"></div><div class="grid"><div></div><div></div><div></div></div></div>
+</div></section>
+</html>

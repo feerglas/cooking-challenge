@@ -10,3 +10,8 @@ storybook-static
 
 # the backlog CLI writes and rewrites its own markdown; leave it alone
 backlog
+
+# standalone design references authored by the ui-designer role and inspected
+# as written; the developer never rewrites approved mockups, including
+# formatting. Application source stays checked.
+docs/design/
