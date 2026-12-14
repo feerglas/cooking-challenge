@@ -1,11 +1,11 @@
 ---
 id: TASK-18
 title: Provision Neon Postgres and a local database for development
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T16:24:46Z'
+updated_date: '2026-12-14T16:26:58Z'
 labels:
   - infrastructure
 dependencies:
@@ -15,6 +15,7 @@ documentation:
   - decision-1
   - decision-2
 type: chore
+ordinal: 14000
 ---
 
 ## Description
@@ -48,7 +49,7 @@ Order: after the Vercel ticket, because the app project holds the four variables
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
