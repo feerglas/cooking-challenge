@@ -1,11 +1,11 @@
 ---
 id: TASK-17
 title: Create the hosted remote and connect the Vercel projects
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T14:59:46Z'
+updated_date: '2026-12-14T15:00:38Z'
 labels:
   - infrastructure
   - process
@@ -16,6 +16,7 @@ documentation:
   - doc-3
   - decision-1
 type: chore
+ordinal: 13000
 ---
 
 ## Description
@@ -52,7 +53,7 @@ Order: after the scaffold and Storybook, so the first deployment has something t
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
