@@ -16,6 +16,13 @@
 // runtime a hosted build uses, and .npmrc makes that pin hard, so a build
 // attempted on another Node version fails instead of warning.
 //
+// TASK-18 adds the database facts: the compose db service pins the same
+// PostgreSQL 17 that Neon runs, keeps its data on a named volume, checks
+// readiness with pg_isready and publishes its port on loopback only, and
+// .env.example carries the four environment variables with the Compose
+// service name as the database host — localhost would not connect, since
+// every application command runs in a container (decision-2).
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -125,4 +132,97 @@ test("no pretest hook downloads browsers outside the wrapper", async () => {
     false,
     "the pretest hook is gone; the browser install lives in scripts/dev-tasks.sh",
   );
+});
+
+test("the compose db service pins Postgres 17 with a volume and a healthcheck", async () => {
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  const lines = compose.split("\n");
+  const start = lines.findIndex((line) => line === "  db:");
+  assert.ok(start !== -1, "compose.yaml has no db: service");
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) break;
+    block.push(line);
+  }
+  // decision-1 pins PostgreSQL 17 for Neon and the local image alike, so a
+  // drifted tag would make local development behave unlike the hosted
+  // database it is meant to rehearse.
+  assert.ok(
+    block.some((line) => line.trim() === "image: postgres:17-alpine"),
+    "the db service must pin postgres:17-alpine",
+  );
+  // A named volume keeps the data across container recreation, and a
+  // healthcheck makes `docker compose up -d db` prove readiness, not just
+  // that a process is running.
+  assert.ok(
+    block.some((line) => line.trim().startsWith("- db-data:")),
+    "the db service must keep its data on the named db-data volume",
+  );
+  assert.ok(
+    block.some((line) => line.trim() === "healthcheck:"),
+    "the db service must define a healthcheck",
+  );
+  assert.ok(
+    block.some((line) => line.includes("pg_isready")),
+    "the db healthcheck must use pg_isready",
+  );
+  // The port is published on loopback only, like the board: a database
+  // with a development password belongs to this machine, not the network.
+  assert.ok(
+    block.some((line) => line.trim() === '- "127.0.0.1:5432:5432"'),
+    "the db port must be published on 127.0.0.1 only",
+  );
+});
+
+test("compose declares the db-data volume the db service mounts", async () => {
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  // The db service mounts db-data, so the top-level volumes: key must
+  // declare it, or docker compose fails to start the service at all.
+  assert.ok(
+    compose.split("\n").some((line) => line === "  db-data:"),
+    "compose.yaml must declare the db-data volume",
+  );
+});
+
+test(".env.example carries the four variables with working local values", async () => {
+  const env = await readFile(join(ROOT, ".env.example"), "utf8");
+  const values = Object.fromEntries(
+    env
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line !== "" && !line.startsWith("#"))
+      .map((line) => {
+        const at = line.indexOf("=");
+        return [line.slice(0, at), line.slice(at + 1)];
+      }),
+  );
+  assert.deepEqual(Object.keys(values).sort(), [
+    "DATABASE_URL",
+    "DIRECT_URL",
+    "RATE_LIMIT_SALT",
+    "SITE_URL",
+  ]);
+  // The application reads these inside the dev container, where the
+  // database is reachable only under its Compose service name; a
+  // localhost value would connect nowhere.
+  for (const name of ["DATABASE_URL", "DIRECT_URL"]) {
+    assert.equal(
+      values[name],
+      "postgres://postgres:postgres@db:5432/cooking_challenge",
+      `${name} must point at the compose db service`,
+    );
+  }
+  assert.equal(values.SITE_URL, "http://localhost:3000");
+  // A committed salt is a placeholder by definition: the hosted secret
+  // lives only in Vercel.
+  assert.equal(values.RATE_LIMIT_SALT, "local-development-salt");
+});
+
+test(".env.local stays ignored while .env.example stays committed", async () => {
+  const gitignore = await readFile(join(ROOT, ".gitignore"), "utf8");
+  // Local values carry the real salt and connection strings; the ignore
+  // pattern plus its exception is what keeps them out of git while the
+  // template ships.
+  assert.ok(gitignore.includes(".env*"));
+  assert.ok(gitignore.includes("!.env.example"));
 });

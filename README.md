@@ -80,6 +80,18 @@ The Next.js application (decision-1, amended 14 December 2026: latest stable Nex
 
 Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `npm test` and `npm run build:dev` route the same way through `scripts/dev-tasks.sh`: outside the dev container the suite runs in a one-off container that exits with its result, and `build:dev` builds the image; inside, `npm test` installs the Playwright browser into the cache volume and runs Vitest directly — there is no pretest hook, so a host-side `npm test` downloads no browser — and `build:dev` reports that the image cannot build itself and fails. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
 
+### Database
+
+Development data lives in PostgreSQL 17 (decision-1): a local container here, Neon in Preview and Production.
+
+| What                     | How                                                            |
+| ------------------------ | -------------------------------------------------------------- |
+| Start the local database | `docker compose up -d db`                                      |
+| Check it became healthy  | `docker compose ps db`                                         |
+| Open a SQL shell         | `docker compose exec db psql -U postgres -d cooking_challenge` |
+
+Copy `.env.example` to `.env.local` (git-ignored) for the connection values. The database host is `db`, the Compose service name: the application runs in a container, where `localhost` would not reach it. The published port `127.0.0.1:5432` is for inspecting the database from this machine only. Preview and Production take their values from the Vercel app project — the Neon integration sets `DATABASE_URL` and `DIRECT_URL`, while `SITE_URL` and `RATE_LIMIT_SALT` are set by hand; the Storybook project carries none, being a static build.
+
 ### Dependencies and the settle window
 
 Every npm command in this repository carries a **three-day settle window**: only versions published more than three days ago resolve, so a compromised or broken release cannot reach the build on the day it ships.

@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-14T14:57:22Z'
+updated_date: '2026-12-14T15:11:08Z'
 title: 'Technology stack: Next.js, Postgres, Storybook and Vercel'
 id: decision-1
 date: '2026-12-11T15:29:48Z'
@@ -84,7 +84,9 @@ Exact versions are pinned in `package-lock.json` when the app is scaffolded; the
 | `SITE_URL` | Public origin used to build share links. Falls back to `VERCEL_PROJECT_PRODUCTION_URL` in Production and `VERCEL_URL` in Previews. |
 | `RATE_LIMIT_SALT` | Salt for hashing client IPs before they reach the rate-limit table. |
 
-Local values live in `.env.local` (git-ignored), with a committed `.env.example`: `DATABASE_URL=postgres://postgres:postgres@localhost:5432/cooking_challenge` and the same value for `DIRECT_URL`.
+Local values live in `.env.local` (git-ignored), with a committed `.env.example`: `DATABASE_URL=postgres://postgres:postgres@db:5432/cooking_challenge` and the same value for `DIRECT_URL`.
+
+Amended 14 December 2026, TASK-18: the committed example names `db`, the Compose service, where this record first sketched `localhost:5432`. Every application command runs in a container on the Compose network (decision-2), and `localhost` inside it does not reach the database, so the sketched value could not satisfy the ticket's demand for local values that work. The port stays published on `127.0.0.1:5432` for inspection from the machine itself. Everything else in this record stands.
 
 ### Database and migrations
 

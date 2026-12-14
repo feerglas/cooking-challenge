@@ -35,5 +35,31 @@ services:
     # `docker compose run --rm dev <cmd>` instead.
     command: ["sh", "-c", "node -v && tail -f /dev/null"]
 
+  # Local PostgreSQL for development (decision-1, TASK-18). Neon serves
+  # Preview and Production; this container serves every local run. The
+  # engine is pinned to 17 to match Neon. The application itself always
+  # runs in a container on the Compose network, so its connection strings
+  # name this service, db — see .env.example.
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # Matches the database name in .env.example.
+      POSTGRES_DB: cooking_challenge
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      # Published on this machine's loopback only, like the board above:
+      # for psql and SQL clients on this machine, never the network.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cooking_challenge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   playwright-browsers:
+  # Postgres data (the db service): survives container recreation.
+  db-data:
