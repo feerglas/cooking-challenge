@@ -11,9 +11,10 @@
 // returns — the browser install lives on the wrapper's in-container path,
 // so no environment outside the container downloads a browser.
 //
-// TASK-17 adds the engines fact: package.json pins the same Node version as
+// TASK-17 adds the engines facts: package.json pins the same Node version as
 // .nvmrc, so the manifest and the version file never disagree about the
-// runtime a hosted build uses.
+// runtime a hosted build uses, and .npmrc makes that pin hard, so a build
+// attempted on another Node version fails instead of warning.
 //
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
@@ -56,6 +57,18 @@ test(".npmrc enforces the three-day settle window", async () => {
   // Exactly one assignment: npm lets a later line in the same file override an
   // earlier one, so a second entry could silently change the window.
   assert.deepEqual(assignments, ["min-release-age=3"]);
+});
+
+test(".npmrc makes the engines.node pin hard", async () => {
+  const npmrc = await readFile(join(ROOT, ".npmrc"), "utf8");
+  const assignments = npmrc
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("engine-strict="));
+  // Exactly one assignment, true: without it npm treats engines.node as a
+  // warning, so an install or build attempted on another Node version would
+  // silently continue on the unpinned runtime.
+  assert.deepEqual(assignments, ["engine-strict=true"]);
 });
 
 test("dev and storybook scripts route through the dev-server wrapper", async () => {
