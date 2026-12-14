@@ -3,6 +3,9 @@
 // silent edit to either pinned file fails a check instead of passing review
 // unnoticed. No network, no clock: the files are the input.
 //
+// TASK-7 adds the dev-server facts: which npm scripts start the servers and
+// which marker tells the wrapper it is already inside the dev container.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -35,4 +38,37 @@ test(".npmrc enforces the three-day settle window", async () => {
   // Exactly one assignment: npm lets a later line in the same file override an
   // earlier one, so a second entry could silently change the window.
   assert.deepEqual(assignments, ["min-release-age=3"]);
+});
+
+test("dev and storybook scripts route through the dev-server wrapper", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  for (const name of ["dev", "storybook"]) {
+    assert.match(
+      pkg.scripts[name],
+      /scripts\/dev-server\.sh/,
+      `npm run ${name} must go through scripts/dev-server.sh`,
+    );
+  }
+});
+
+test("the compose dev service sets the container marker", async () => {
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  const lines = compose.split("\n");
+  const start = lines.findIndex((line) => line === "  dev:");
+  assert.ok(start !== -1, "compose.yaml has no dev: service");
+  // Collect the service block: it ends at the next non-blank line indented
+  // two spaces or fewer (another service or a top-level key such as
+  // volumes:).
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) break;
+    block.push(line);
+  }
+  // scripts/dev-server.sh starts the bare server command only when it finds
+  // this marker, so a dropped or renamed entry silently changes which
+  // environment npm run dev thinks it is in.
+  assert.ok(
+    block.some((line) => line.trim() === 'DEV_CONTAINER: "1"'),
+    "the dev service must set DEV_CONTAINER for scripts/dev-server.sh",
+  );
 });

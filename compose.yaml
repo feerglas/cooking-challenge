@@ -18,6 +18,12 @@ services:
       dockerfile: Dockerfile.dev
     image: dev-agents-dev:26.15.0
     working_dir: /workspace
+    # Marker for scripts/dev-server.sh (TASK-7): everything this service runs
+    # (up, exec, run) carries it, so the npm scripts know they are already
+    # inside the dev container and start the server command directly instead
+    # of nesting another one-off container.
+    environment:
+      DEV_CONTAINER: "1"
     volumes:
       - .:/workspace
       # Storybook's Vitest addon runs stories in a real browser; playwright

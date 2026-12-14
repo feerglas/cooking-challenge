@@ -68,16 +68,17 @@ The application's Node toolchain is pinned and containerized (decision-2 on the 
 
 The Next.js application (decision-1, amended 14 December 2026: latest stable Next.js 16 on the App Router, with next-intl for the four locales) lives at the repository root: `src/` for code, `messages/` for the catalogues, `/` redirects to `/en` and a chosen locale is remembered in a cookie. Every command runs in the dev container.
 
-| What                 | How                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| Install dependencies | `docker compose run --rm dev npm ci`                                                                    |
-| Dev server           | `docker compose run --rm -p 3000:3000 dev npm run dev -- -H 0.0.0.0`, then open <http://localhost:3000> |
-| Lint / types         | `docker compose run --rm dev npm run lint` · `npm run typecheck`                                        |
-| Unit tests           | `docker compose run --rm dev npm test` (Vitest)                                                         |
-| Production build     | `docker compose run --rm dev npm run build`                                                             |
-| Format               | `docker compose run --rm dev npm run format` (rewrite) · `npm run format:check` (fail)                  |
+| What                 | How                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| Install dependencies | `docker compose run --rm dev npm ci`                                                   |
+| Dev server           | `npm run dev`, then open <http://localhost:3000>                                       |
+| Storybook            | `npm run storybook`, then open <http://localhost:6006>                                 |
+| Lint / types         | `docker compose run --rm dev npm run lint` · `npm run typecheck`                       |
+| Unit tests           | `docker compose run --rm dev npm test` (Vitest)                                        |
+| Production build     | `docker compose run --rm dev npm run build`                                            |
+| Format               | `docker compose run --rm dev npm run format` (rewrite) · `npm run format:check` (fail) |
 
-The dev server binds localhost inside the container, so `-p 3000:3000` and `-H 0.0.0.0` publish it to your machine; drop both when you only curl it from inside. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
+Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
 
 ### Dependencies and the settle window
 

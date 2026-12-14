@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "sh scripts/dev-server.sh dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -13,7 +13,7 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "sh scripts/dev-server.sh storybook",
     "build-storybook": "storybook build"
   },
   "dependencies": {
