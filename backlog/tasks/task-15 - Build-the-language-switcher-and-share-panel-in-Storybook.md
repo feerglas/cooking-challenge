@@ -1,7 +1,7 @@
 ---
-id: DRAFT-13
+id: TASK-15
 title: Build the language switcher and share panel in Storybook
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
 updated_date: '2026-12-14T12:50:04Z'

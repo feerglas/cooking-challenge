@@ -1,16 +1,17 @@
 ---
 id: TASK-9
 title: Route npm test and the dev-image build through the container
-status: In Progress
+status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-14T12:05:13Z'
-updated_date: '2026-12-14T13:25:37Z'
+updated_date: '2026-12-14T13:30:13Z'
 labels: []
 dependencies: []
 documentation:
   - decision-2
 type: enhancement
+ordinal: 11000
 ---
 
 ## Description
@@ -44,7 +45,7 @@ Out of scope: lint, typecheck and build keep their current documented forms; com
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

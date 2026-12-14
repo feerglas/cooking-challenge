@@ -1,7 +1,7 @@
 ---
-id: DRAFT-4
+id: TASK-18
 title: Provision Neon Postgres and a local database for development
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T07:45:29Z'
 updated_date: '2026-12-13T10:14:23Z'

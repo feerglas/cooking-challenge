@@ -1,11 +1,11 @@
 ---
 id: TASK-11
 title: Spell out per-run spend authorization in the docs
-status: In Progress
+status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-14T12:25:16Z'
-updated_date: '2026-12-14T13:16:12Z'
+updated_date: '2026-12-14T13:27:43Z'
 labels:
   - process
   - small
@@ -16,6 +16,7 @@ references:
   - AGENTS.md
 priority: medium
 type: docs
+ordinal: 10000
 ---
 
 ## Description
@@ -47,7 +48,7 @@ Scope note: it touches AGENTS.md, hence the process label, and it is a wording c
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

@@ -1,17 +1,18 @@
 ---
 id: TASK-10
 title: Let the reviewer run the checks in the dev container
-status: In Progress
+status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-14T12:05:06Z'
-updated_date: '2026-12-14T13:12:33Z'
+updated_date: '2026-12-14T13:27:26Z'
 labels:
   - security
 dependencies: []
 documentation:
   - decision-2
 type: bug
+ordinal: 9000
 ---
 
 ## Description
@@ -44,7 +45,7 @@ The label security is deliberate: this widens the reviewer permissions, so the s
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

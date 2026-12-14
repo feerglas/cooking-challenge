@@ -1,9 +1,9 @@
 ---
-id: DRAFT-8
-title: Build the button and ingredient-chip components in Storybook
-status: Draft
+id: TASK-14
+title: Build the course card and ingredient picker in Storybook
+status: To Do
 assignee: []
-created_date: '2026-12-13T07:46:00Z'
+created_date: '2026-12-13T09:53:36Z'
 updated_date: '2026-12-14T12:50:04Z'
 labels:
   - frontend
@@ -20,20 +20,20 @@ type: feature
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-decision-1 names the base components, and the design proposal fixes what they look like. This is the first of three component tickets: the two form primitives the creator flow uses everywhere, built in Storybook before any page exists.
+The design proposal names the components, and decision-1 fixes the first set. This is the second component ticket: the two the creator uses to see a course and to choose its ingredients, built and reviewed in Storybook before the page exists.
 
 The components are presentational: data arrives through props, and neither fetches data or calls a server action, because Storybook cannot render async Server Components or provide server actions.
 
-Out of scope: CourseCard, IngredientPicker, LocaleSwitcher and ShareLinkPanel (the next two component tickets), the pages, and any data fetching.
+Out of scope: the pages, data fetching, and the components in the other two component tickets.
 
-Order: after the design proposal and Storybook. The creator flow needs this ticket.
+Order: after the design proposal and Storybook. The creator-flow ticket needs this one.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Button and IngredientChip exist in src/components with a colocated .stories.tsx
+- [ ] #1 CourseCard and IngredientPicker exist in src/components with a colocated .stories.tsx
 - [ ] #2 Every story imports its labels from messages/*.json, and no literal user-visible string appears in a component or story
-- [ ] #3 Stories cover the states the design proposal defines for these two components, including disabled and limit reached
+- [ ] #3 Stories cover the states the design proposal defines, including empty, selected and limit reached
 - [ ] #4 No story overflows horizontally at 360 px in German and French
 - [ ] #5 Neither component fetches data or calls a server action; data arrives through props only
 - [ ] #6 The approved design proposal is linked from Documentation
@@ -56,22 +56,11 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 
 <!-- COMMENTS:BEGIN -->
 author: @architect
-created: 2026-12-13T10:00:01Z
+created: 2026-12-13T10:00:12Z
 
 ---
 
 Verdict: pass
-
-1. [suggestion] DRAFT-1 AC #1 requires the design proposal to be linked from every interface ticket, and DRAFT-12 and DRAFT-13 carry that as an acceptance criterion; this draft does not. Add it, so doc-1 item 5 is visible on this ticket too.
-
----
-
-author: @developer
-created: 2026-12-13T10:05:18Z
-
----
-
-1. [suggestion] Fixed: AC #6 links the approved design proposal from Documentation.
 
 ---
 <!-- COMMENTS:END -->

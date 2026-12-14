@@ -1,11 +1,11 @@
 ---
 id: TASK-12
 title: Design the visual language and motion before any component
-status: In Review
+status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-14T12:22:05Z'
-updated_date: '2026-12-14T13:25:31Z'
+updated_date: '2026-12-14T13:59:53Z'
 labels:
   - design
 dependencies: []
@@ -18,6 +18,7 @@ documentation:
   - doc-6
 priority: high
 type: feature
+ordinal: 12000
 ---
 
 ## Description
@@ -58,7 +59,7 @@ Order: promote this before DRAFT-8, DRAFT-12 and DRAFT-13 so the components are 
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
