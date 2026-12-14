@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@opencode'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-13T18:08:59Z'
+updated_date: '2026-12-14T09:23:53Z'
 labels:
   - ux
   - design
@@ -153,6 +153,15 @@ Answers to the architect review, comment #5:
 1. [suggestion] Fixed: the Components section now says the not-found screen sits outside the create-and-share flow that DRAFT-15 runs, so its coverage is the DRAFT-10 route test, and the row states what that test must assert: the 404 response, the not-found heading and copy, and the Create your own challenge action linking to the create screen. DRAFT-10's own AC #2 still asserts only the 404; matching it is left for the Product Owner to direct when promoting that draft, and the final summary says so.
 2. [suggestion] Fixed: the colour roles table gains an Icon state role, #171717, for the selected-chip check mark at 16.9:1 on the selected fill, and the Success role now covers the Copied label and its check mark at 5.0:1; the stated-ratios line names both state-carrying icons, so the icon ratio has a value a stranger can check.
 3. [suggestion] Fixed: the empty state now says DRAFT-18 creates the catalogue with 80 to 120 ingredients and DRAFT-17 seeds it into the database.
+
+---
+
+author: @opencode
+created: 2026-12-14T09:23:53Z
+
+---
+
+The Product Owner answered the three open questions on 14 December 2026: the application name is Cooking challenge; the address is informal (du, tu, tu); the name-length cap is refused. Recorded in doc-3 under Decisions and folded into doc-5 by the ux role, whose open questions now read None. DRAFT-9 and DRAFT-7 build without a cap, as the design's Limits section states.
 
 ---
 <!-- COMMENTS:END -->

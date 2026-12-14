@@ -3,7 +3,7 @@ id: doc-5
 title: 'Design: creator and recipient experience'
 type: specification
 created_date: '2026-12-13T17:46:13Z'
-updated_date: '2026-12-13T18:06:19Z'
+updated_date: '2026-12-14T09:23:22Z'
 ---
 ## Purpose
 
@@ -41,7 +41,7 @@ Recipient: opens the link, reads the challenge in the resolved language, switche
 
 ## Layout
 
-Every screen has the same header: the application name on the left, linking to the create screen, and the LocaleSwitcher on the right. If the name is ever too long for the row, the row wraps and the switcher drops below the name; the name is never truncated. Cards have 8 px corners; chips and buttons are pill-shaped. Every H1 is 24 px on the two phone viewports and 30 px from 768 up.
+Every screen has the same header: the application name, Cooking challenge, on the left, linking to the create screen, and the LocaleSwitcher on the right. If the name is ever too long for the row, the row wraps and the switcher drops below the name; the name is never truncated. Cards have 8 px corners; chips and buttons are pill-shaped. Every H1 is 24 px on the two phone viewports and 30 px from 768 up.
 
 Create screen, at 360 px, top to bottom:
 
@@ -103,7 +103,7 @@ Limits, from doc-3 and decision-1:
 - Courses, 1 to 10. At 10: Add course disabled, note A challenge has at most 10 courses. At 0: submit refused with Add at least one course.
 - Ingredients per course, 1 to 5. At 5: the picker blocks new selections (limit note A course has at most 5 ingredients.), deselecting still works; below 1: the field error above on submit.
 - The same ingredient may repeat across courses. Within one course a duplicate is prevented: chips toggle, and a repeated custom ingredient gets This ingredient is already in this course.
-- The length of course names and custom ingredient names is not set by any accepted document: doc-3 fixes the counts of courses and ingredients, never the length of a name, and German compound ingredient names can run long. Open question 3 proposes 60 characters, enforced by the input alone so no character counter is needed; the cap stays open until the Product Owner answers, and the form and the schema (DRAFT-9, DRAFT-7) take the number from that answer. Whitespace-only names are refused as empty, as DRAFT-9 criterion 2 requires; custom names are trimmed on add.
+- Course names and custom ingredient names have no maximum length: the Product Owner refused a cap on 14 December 2026 (doc-3). The form (DRAFT-9) sets no maxlength on either input, the schema (DRAFT-7) stores both as text without a length limit, and no character counter exists. A long name wraps in the course card and in the read-only view; nothing truncates it. Whitespace-only names are refused as empty, as DRAFT-9 criterion 2 requires; custom names are trimmed on add.
 - Creation is rate limited, 10 per hour per client (decision-1); the refusal is the rate-limit message, and no row is written.
 
 Rules in every state: tap targets at least 44 x 44 px with at least 8 px to the nearest neighbour; nothing depends on hover; every control shows a visible focus ring; 200 per cent zoom wraps and loses nothing (doc-4). Colour never carries meaning alone: a selected chip is fill plus check mark plus pressed state, errors and Copied are text, the active language is fill plus checked state.
@@ -170,10 +170,10 @@ Main actions, in all four languages:
 | copyLink | Copy link | Link kopieren | Copier le lien | Copia il link |
 | copied | Copied | Kopiert | Copié | Copiato |
 | creating | Creating... | Wird erstellt... | Création en cours... | Creazione in corso... |
-| createOwn | Create your own challenge | Eigene Challenge erstellen | Créer votre propre défi | Crea la tua sfida |
+| createOwn | Create your own challenge | Eigene Challenge erstellen | Créer ton propre défi | Crea la tua sfida |
 | language | Language | Sprache | Langue | Lingua |
 
-Language names always appear in their own language: English, Deutsch, Français, Italiano. The register of each entry, so the two notes agree: the German labels are infinitives and stand in either register; the French labels are infinitives too, except createOwn, whose votre is the formal register; the Italian action labels, including createOwn (tua), are the informal imperative, the usual convention in Italian interfaces. Open question 2 settles the register, and only the French createOwn and the Italian labels can change with the answer. Remove {name} is one localized sentence around the ingredient name.
+Language names always appear in their own language: English, Deutsch, Français, Italiano. The address is informal, decided on 14 December 2026 (doc-3): German du, French tu, Italian tu. The German and French verb labels are infinitives, the standard button convention in both and valid in the informal register; the Italian action labels are the informal imperative; the French createOwn carries the informal possessive ton. The German, French and Italian sentences beyond the labels are translated informally from this English in the component tickets. Remove {name} is one localized sentence around the ingredient name.
 
 English copy for everything else, keys indicative:
 
@@ -183,7 +183,7 @@ English copy for everything else, keys indicative:
 - Not found: H1 Challenge not found. This link does not match any challenge. Check that you have the full link.
 - Loading, visually hidden: Loading... Load failures, one per screen: The ingredients could not be loaded. Please try again. (create screen), The challenge could not be loaded. Please try again. (challenge view).
 
-The application name in the header is not decided: open question 1. The working title Cooking challenge stands in this document until it is answered.
+The application name in the header is Cooking challenge, decided on 14 December 2026 (doc-3), the same in every language.
 
 ## Accessibility
 
@@ -196,6 +196,4 @@ The application name in the header is not decided: open question 1. The working 
 
 ## Open questions
 
-1. Application name. Every screen shows it in the header, and no name has been chosen. The working title Cooking challenge stands until the Product Owner decides; the header wraps, so any length works.
-2. Formal or informal address. English has no distinction, but German (Sie or du), French (vous or tu) and Italian (Lei or tu) do, and it touches every sentence message. Of the button labels, the German entries are infinitives and stand in either register; the French entries are infinitives too, except createOwn, whose votre is formal; the Italian entries are the informal imperative, the usual convention in Italian interfaces. The answer decides the French createOwn and the Italian labels, and the German, French and Italian sentences beyond the labels are translated in the component tickets once the Product Owner has chosen; those sentences stay open until then.
-3. Maximum length of course names and custom ingredient names. No accepted document sets one: doc-3 fixes the counts of courses and ingredients, never the length of a name, and German compound ingredient names can run long. This design proposes 60 characters, enforced by the input alone so no character counter is needed, but the number is for the Product Owner to choose, raise or refuse; the form and the schema (DRAFT-9, DRAFT-7) take it from the answer, and the cap stays open until then.
+None. The three this design carried were answered by the Product Owner on 14 December 2026 and are recorded in doc-3 under Decisions: the header name is Cooking challenge; the interface addresses the user informally in German, French and Italian (du, tu, tu); and neither course names nor custom ingredient names have a maximum length.
