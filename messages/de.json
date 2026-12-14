@@ -22,6 +22,18 @@
     "creating": "Wird erstellt...",
     "language": "Sprache",
     "removeIngredient": "{name} entfernen",
-    "courseLimitNote": "Eine Challenge hat höchstens 10 Gänge."
+    "courseLimitNote": "Eine Challenge hat höchstens 10 Gänge.",
+    "courseName": "Gangname",
+    "courseNamePlaceholder": "z. B. Hauptgang",
+    "courseLegend": "Gang {n}",
+    "count": "{n} von 5",
+    "searchIngredients": "Zutaten suchen",
+    "noIngredientMatches": "Keine Zutaten entsprechen deiner Suche.",
+    "addOwnIngredient": "Eigene Zutat hinzufügen",
+    "ownIngredientPlaceholder": "z. B. Räuchersalz",
+    "duplicateIngredient": "Diese Zutat ist in diesem Gang bereits enthalten.",
+    "ingredientLimitNote": "Ein Gang hat höchstens 5 Zutaten.",
+    "courseNameError": "Gib diesem Gang einen Namen.",
+    "courseIngredientError": "Wähle mindestens eine Zutat für diesen Gang."
   }
 }

@@ -1,10 +1,11 @@
 ---
 id: TASK-14
 title: Build the course card and ingredient picker in Storybook
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-14T12:50:04Z'
+updated_date: '2026-12-14T17:22:11Z'
 labels:
   - frontend
 dependencies: []
@@ -14,6 +15,7 @@ documentation:
   - doc-4
   - doc-5
   - doc-6
+  - decision-4
 type: feature
 ---
 
@@ -51,6 +53,25 @@ Order: after the design proposal and Storybook. The creator-flow ticket needs th
 - [ ] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Build presentational IngredientPicker: search input, one group per catalogue category with wrapping toggle chips, Add your own ingredient with input and secondary Add; at the course limit adds are blocked while removal keeps working; a duplicate custom ingredient is refused with the localized message; the catalogue arrives through props. Colocated IngredientPicker.css, cc-picker-enter under the reduced-motion guard (decision-4).
+2. Build presentational CourseCard: the editable fieldset with the visually hidden Course {n} legend, the name input with field errors, the count, selected chips as removable, the Add ingredients toggle with aria-expanded, the picker inside when open (open or closed arrives as a prop); the read-only article variant. Colocated CourseCard.css with cc-course-enter.
+3. Add the doc-5 wording keys to all four catalogues (informal du, tu, tu).
+4. Stories for every doc-5 state, fullscreen, using the shared viewport-walk helper; play functions assert states, handler wiring and overflow at all five widths in every locale project.
+5. Checks in the dev container: format:check, lint, typecheck, npm test, next build; fix what fails.
+6. Reviews on the stacked branch: reviewer, ux and security (the picker renders what the creator types); answer findings; one PR; In Review.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Definition of Ready checked 14 Dec 2026: all seven items pass - same accepted-design basis as TASK-13 (docs/design/components.html, inspection recorded in doc-6), TASK-2/TASK-5/TASK-12 Done, no open questions, no outline label; decision-4 added to Documentation because the colocated-CSS convention now governs this ticket too.
+
+Built on stacked branch task-14-course-card-and-ingredient-picker (on top of TASK-13). CourseCard: editable fieldset with the visually hidden Course {n} legend, name TextField with the field errors tied by aria-describedby, tabular count, selected chips as removable, the Add ingredients toggle with aria-expanded, the picker inside when open (open/closed a prop); read-only article variant for the challenge view; justAdded plays course-enter only for cards appended after first render, so nothing animates on page load (doc-6). IngredientPicker: search filters the prop catalogue, limit note + blocked chips at 5 while deselection keeps working, custom ingredient trimmed on add and refused in place when duplicate, Add disabled while empty. TextField is a new shared atom (the doc-6 input skin) with its own story, per decision-4 shared styles become component folders. New wording keys in all four catalogues, informal register. Test-run discovery: enter animations (opacity from 0) raced the visibility assertions, so the storybook projects now emulate reduced motion via the Playwright context - the guards are genuinely exercised and fresh mounts are visible at once. Checks in the dev container, all exit 0: format:check, lint (0 problems), typecheck, node --test scripts/ (30), npm test (117: node 5, 28 stories x 4 locales), next build.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

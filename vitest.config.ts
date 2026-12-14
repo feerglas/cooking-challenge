@@ -57,7 +57,14 @@ const storybookProject = async (locale: Locale) => {
       browser: {
         enabled: true,
         headless: true,
-        provider: playwright({}),
+        // Every doc-6 animation is guarded behind a no-preference media
+        // query (decision-4), so the automated runs emulate reduced
+        // motion: the guards are genuinely exercised, and freshly
+        // mounted cards are visible to the play functions at once
+        // instead of mid-enter-animation.
+        provider: playwright({
+          contextOptions: { reducedMotion: "reduce" },
+        }),
         instances: [
           {
             browser: "chromium" as const,

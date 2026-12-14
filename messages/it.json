@@ -22,6 +22,18 @@
     "creating": "Creazione in corso...",
     "language": "Lingua",
     "removeIngredient": "Rimuovi {name}",
-    "courseLimitNote": "Una sfida ha al massimo 10 portate."
+    "courseLimitNote": "Una sfida ha al massimo 10 portate.",
+    "courseName": "Nome della portata",
+    "courseNamePlaceholder": "es. portata principale",
+    "courseLegend": "Portata {n}",
+    "count": "{n} su 5",
+    "searchIngredients": "Cerca ingredienti",
+    "noIngredientMatches": "Nessun ingrediente corrisponde alla tua ricerca.",
+    "addOwnIngredient": "Aggiungi un tuo ingrediente",
+    "ownIngredientPlaceholder": "es. sale affumicato",
+    "duplicateIngredient": "Questo ingrediente è già in questa portata.",
+    "ingredientLimitNote": "Una portata ha al massimo 5 ingredienti.",
+    "courseNameError": "Dai un nome a questa portata.",
+    "courseIngredientError": "Scegli almeno un ingrediente per questa portata."
   }
 }

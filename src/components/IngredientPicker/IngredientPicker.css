@@ -1,0 +1,60 @@
+/*
+ * The ingredient picker region of doc-6 (TASK-14): a separated part of
+ * the course card, with labelled groups of wrapping chips and the
+ * custom-ingredient row. Colocated with the component per decision-4;
+ * tokens come from src/app/globals.css, the chips from
+ * src/components/IngredientChip/.
+ */
+.cc-picker {
+  margin-top: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.cc-picker-label,
+.cc-picker-heading {
+  display: block;
+  font: var(--label);
+}
+.cc-picker-label {
+  margin-top: var(--s4);
+}
+.cc-picker-label + input,
+.cc-picker-group {
+  margin-top: var(--s2);
+}
+.cc-picker form .cc-input {
+  flex: 1 1 9rem;
+  width: auto;
+}
+.cc-note {
+  color: var(--muted);
+  max-width: var(--measure);
+  margin-top: var(--s2);
+}
+.cc-error {
+  color: var(--error);
+  max-width: var(--measure);
+  margin-top: var(--s2);
+}
+
+/*
+ * picker-enter (doc-6): the region fades in and rises 4 px when the
+ * creator expands the picker. It plays only with no reduced-motion
+ * preference, and never delays the expansion itself.
+ */
+@keyframes cc-picker-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-anim-picker-enter {
+    animation: cc-picker-enter 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}

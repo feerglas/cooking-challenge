@@ -1,0 +1,167 @@
+import { useId } from "react";
+import { useTranslations } from "next-intl";
+
+import { Button } from "../Button/Button";
+import { IngredientChip } from "../IngredientChip/IngredientChip";
+import {
+  IngredientPicker,
+  type IngredientCatalogueGroup,
+} from "../IngredientPicker/IngredientPicker";
+import { TextField } from "../TextField/TextField";
+
+import "./CourseCard.css";
+
+export interface CourseCardProps {
+  /** The 1-based position of the course in the challenge. */
+  index: number;
+  /** The course's name, exactly as the creator typed it. */
+  name: string;
+  /** The course's ingredients, in the order they were chosen. */
+  ingredients: readonly string[];
+
+  // The editable card's controls; the read-only card takes none of them.
+
+  /** True on the challenge view: the course as the recipient reads it. */
+  readOnly?: boolean;
+  /** Editable: the picker's catalogue, grouped by category, via props. */
+  catalogue?: readonly IngredientCatalogueGroup[];
+  /** Editable: whether the picker is expanded; a prop, not card state. */
+  pickerOpen?: boolean;
+  /** Editable: the creator changed the course's name. */
+  onNameChange?: (name: string) => void;
+  /** Editable: remove this course from the challenge. */
+  onRemoveCourse?: () => void;
+  /** Editable: expand or collapse the ingredient picker. */
+  onTogglePicker?: () => void;
+  /** Editable: remove one selected ingredient from this course. */
+  onRemoveIngredient?: (name: string) => void;
+  /** Editable: toggle a catalogue ingredient in this course. */
+  onToggleIngredient?: (name: string) => void;
+  /** Editable: add an ingredient of the creator's own. */
+  onAddCustomIngredient?: (name: string) => void;
+  /** Editable: submit refused the course name (doc-5 field errors). */
+  nameError?: boolean;
+  /** Editable: submit refused the course's ingredient count. */
+  ingredientError?: boolean;
+  /** Editable: the card was appended after the first render (doc-6). */
+  justAdded?: boolean;
+}
+
+/**
+ * One course of the challenge (TASK-14): presentational, everything
+ * arrives through props. The editable card is a fieldset with the
+ * visually hidden Course {n} legend, so the repeated labels stay
+ * unambiguous; the read-only card is what the recipient reads on the
+ * challenge view.
+ */
+export function CourseCard({
+  index,
+  name,
+  ingredients,
+  readOnly = false,
+  catalogue,
+  pickerOpen = false,
+  onNameChange,
+  onRemoveCourse,
+  onTogglePicker,
+  onRemoveIngredient,
+  onToggleIngredient,
+  onAddCustomIngredient,
+  nameError = false,
+  ingredientError = false,
+  justAdded = false,
+}: CourseCardProps) {
+  const t = useTranslations("ui");
+
+  const nameId = useId();
+  const nameErrorId = useId();
+  const ingredientErrorId = useId();
+  const limitReached = ingredients.length >= 5;
+
+  // The read-only card (challenge view): the course's name as the card
+  // title, its ingredients as plain chips. The decorative illustration
+  // the accepted design adds here is TASK-16's, composed later.
+  if (readOnly) {
+    return (
+      <article className="cc-card">
+        <h2 className="cc-card-title">{name}</h2>
+        <div className="flex flex-wrap gap-2">
+          {ingredients.map((ingredient) => (
+            <IngredientChip
+              key={ingredient}
+              name={ingredient}
+              mode="readonly"
+            />
+          ))}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <fieldset
+      className={["cc-card", justAdded && "cc-anim-course-enter"]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <legend className="cc-card-legend">
+        {t("courseLegend", { n: index })}
+      </legend>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={nameId} className="cc-card-label">
+          {t("courseName")}
+        </label>
+        <Button variant="danger" onClick={onRemoveCourse}>
+          {t("removeCourse")}
+        </Button>
+      </div>
+      <TextField
+        id={nameId}
+        value={name}
+        placeholder={t("courseNamePlaceholder")}
+        aria-invalid={nameError || undefined}
+        aria-describedby={nameError ? nameErrorId : undefined}
+        onChange={(event) => onNameChange?.(event.target.value)}
+      />
+      {nameError && (
+        <p id={nameErrorId} className="cc-error">
+          {t("courseNameError")}
+        </p>
+      )}
+      <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
+      <div className="flex flex-wrap gap-2">
+        {ingredients.map((ingredient) => (
+          <IngredientChip
+            key={ingredient}
+            name={ingredient}
+            mode="removable"
+            onRemove={() => onRemoveIngredient?.(ingredient)}
+          />
+        ))}
+      </div>
+      {ingredientError && (
+        <p id={ingredientErrorId} className="cc-error">
+          {t("courseIngredientError")}
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        aria-expanded={pickerOpen}
+        aria-describedby={ingredientError ? ingredientErrorId : undefined}
+        onClick={onTogglePicker}
+      >
+        {t("addIngredients")}{" "}
+        <span aria-hidden="true">{pickerOpen ? "−" : "+"}</span>
+      </Button>
+      {pickerOpen && catalogue && (
+        <IngredientPicker
+          catalogue={catalogue}
+          selected={ingredients}
+          limitReached={limitReached}
+          onToggle={(name) => onToggleIngredient?.(name)}
+          onAddCustom={(name) => onAddCustomIngredient?.(name)}
+        />
+      )}
+    </fieldset>
+  );
+}
