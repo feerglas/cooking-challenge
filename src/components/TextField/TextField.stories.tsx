@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { expect, within } from "storybook/test";
 
 import { routing, type Locale } from "../../i18n/routing";
+import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import {
   expectNoOverflowAtEveryViewport,
   uiLabelsFor,
@@ -46,9 +47,7 @@ function NamedField({ invalid }: { invalid?: boolean }) {
         onChange={(event) => setValue(event.target.value)}
       />
       {invalid && (
-        <p id={errorId} className="cc-error">
-          {t("courseNameError")}
-        </p>
+        <ErrorMessage id={errorId}>{t("courseNameError")}</ErrorMessage>
       )}
     </div>
   );

@@ -37,10 +37,6 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.cc-error {
-  color: var(--error);
-  max-width: var(--measure);
-}
 
 /*
  * course-enter (doc-6): a card appended after the first render fades in

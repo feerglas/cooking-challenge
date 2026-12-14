@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "../Button/Button";
 import { IngredientChip } from "../IngredientChip/IngredientChip";
+import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { TextField } from "../TextField/TextField";
 
 import "./IngredientPicker.css";
@@ -143,9 +144,7 @@ export function IngredientPicker({
         </Button>
       </form>
       {duplicateCustom && (
-        <p id={duplicateId} className="cc-error">
-          {t("duplicateIngredient")}
-        </p>
+        <ErrorMessage id={duplicateId}>{t("duplicateIngredient")}</ErrorMessage>
       )}
     </div>
   );

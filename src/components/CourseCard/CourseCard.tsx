@@ -7,6 +7,7 @@ import {
   IngredientPicker,
   type IngredientCatalogueGroup,
 } from "../IngredientPicker/IngredientPicker";
+import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { TextField } from "../TextField/TextField";
 
 import "./CourseCard.css";
@@ -124,9 +125,7 @@ export function CourseCard({
         onChange={(event) => onNameChange?.(event.target.value)}
       />
       {nameError && (
-        <p id={nameErrorId} className="cc-error">
-          {t("courseNameError")}
-        </p>
+        <ErrorMessage id={nameErrorId}>{t("courseNameError")}</ErrorMessage>
       )}
       <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
       <div className="flex flex-wrap gap-2">
@@ -140,9 +139,9 @@ export function CourseCard({
         ))}
       </div>
       {ingredientError && (
-        <p id={ingredientErrorId} className="cc-error">
+        <ErrorMessage id={ingredientErrorId}>
           {t("courseIngredientError")}
-        </p>
+        </ErrorMessage>
       )}
       <Button
         variant="secondary"

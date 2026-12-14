@@ -31,9 +31,9 @@
   max-width: var(--measure);
   margin-top: var(--s2);
 }
-.cc-error {
-  color: var(--error);
-  max-width: var(--measure);
+/* The error atom carries its own skin (src/components/ErrorMessage/);
+   only its place in this region's flow is laid out here. */
+.cc-picker .cc-error {
   margin-top: var(--s2);
 }
 
