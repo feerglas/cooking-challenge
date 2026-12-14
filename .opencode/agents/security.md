@@ -1,7 +1,7 @@
 ---
 description: Security expert. Reviews a change for abuse, leaks and unsafe dependencies. Call it before Done on a ticket labelled security, or one that touches user input, share links, secrets, response headers, the database or dependencies.
 mode: all
-model: opencode-go/kimi-k3.1-pro
+model: opencode-go/kimi-k3.1-pro#high
 permissions:
   - action: edit
     resource: "*"
@@ -59,6 +59,6 @@ backlog task edit <id> --comment-author @security --comment $'Verdict: changes n
 For a draft, use `backlog draft edit` with the same options.
 
 - The first line is `Verdict: pass` or `Verdict: changes needed`. "Changes needed" means there is at least one blocker.
-- Number the findings, blockers first. Each finding says where (file and line), what an attacker could do, and what closes it, in one or two sentences.
+- Report every blocker, and at most three suggestions: the ones that matter most. Number the findings, blockers first. Each finding says where (file and line), what an attacker could do, and what closes it, in one or two sentences.
 - Report only what you have read evidence for. No praise and no summary of the ticket.
 - Reply to whoever called you with the verdict and the number of blockers and suggestions, nothing more.

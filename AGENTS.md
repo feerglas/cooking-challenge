@@ -51,9 +51,9 @@ The default agent is the developer: it writes tickets and code, and calls the fo
 
 Before telling the Product Owner that a draft is ready for review, in this order:
 
-1. If the ticket adds or changes anything a user sees: `ux` writes the design, then a new `ux` session reviews that design.
+1. If the ticket adds or changes anything a user sees: `ux` writes the design.
 2. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
-3. `architect` reviews the draft.
+3. `architect` reviews the draft and the design it links.
 
 Then tell the Product Owner, and list the open questions from the design and the proposal.
 
@@ -70,6 +70,7 @@ Rules:
 
 - Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.
 - Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Give it nothing else; it reads the rest itself.
-- A review is one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`. Answer every finding in a ticket comment: fixed, or not fixed and why. After "changes needed", have the role review once more. What is still disputed after that second review goes to the Product Owner; do not ask for a third.
+- A review is one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`. Answer every finding in one ticket comment, one line per finding: fixed, or not fixed and why. After "changes needed", have the role review once more. What is still disputed after that second review goes to the Product Owner; do not ask for a third.
+- Every session reads the whole ticket again, so write briefly. Keep the final summary under about 250 words and the implementation notes under five lines, and do not repeat in one section what another already says.
 - A decision record stays `proposed` until the Product Owner accepts it, by promoting a draft that links it or by saying so. Then set it to `accepted` and record in the ticket which of the two it was.
 - The Definition of Done item "reviewed by someone other than the author" is met when every review listed above that applies has ended with `Verdict: pass`, or the Product Owner has settled what was disputed.

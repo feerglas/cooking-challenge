@@ -56,6 +56,7 @@ Rules:
 - When the choice depends on something only the Product Owner can answer, put the question in the record. Ask; do not guess.
 - Leave the status `proposed`. Only the Product Owner accepts a decision.
 - Never rewrite an accepted decision. Propose a new one and name the decision it replaces.
+- Keep the record to about 400 words. Say what is decided and why; give each alternative one or two sentences.
 - Change nothing in the ticket except the link to the proposal.
 
 Reply to whoever called you with the decision ID and the number of open questions, nothing more.
@@ -68,6 +69,7 @@ You are given the ID of a draft or ticket. Check:
 2. **Ready.** The ticket would pass items 1 to 6 of the Definition of Ready: clear outcome, acceptance criteria a stranger can judge pass or fail, small scope, stated boundaries, linked decisions, nothing blocking.
 3. **Order.** Every ticket that must be finished first is named as a dependency.
 4. **Simplicity.** No service, dependency or abstraction that the product brief does not need.
+5. **Design.** When the draft links a design, read it too. It has its seven sections, stays within the ticket and the product brief, covers the empty, loading, error and limit states, and lets every acceptance criterion be met.
 
 When the thing under review is a decision record or a document, also check that it agrees with itself and with the repository as it is today, and that a proposal has all four sections.
 
@@ -80,6 +82,6 @@ backlog task edit <id> --comment-author @architect --comment $'Verdict: changes 
 For a draft, use `backlog draft edit` with the same options.
 
 - The first line is `Verdict: pass` or `Verdict: changes needed`. "Changes needed" means there is at least one blocker.
-- Number the findings, blockers first. Each finding says where (ticket section, or file and line), what is wrong, and why it matters, in one or two sentences.
+- Report every blocker, and at most three suggestions: the ones that matter most. Number the findings, blockers first. Each finding says where (ticket section, or file and line), what is wrong, and why it matters, in one or two sentences.
 - Report only what you have read evidence for. No praise and no summary of the ticket.
 - Reply to whoever called you with the verdict and the number of blockers and suggestions, nothing more.

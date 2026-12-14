@@ -1,7 +1,7 @@
 ---
 description: Code reviewer. Checks a finished change against its acceptance criteria, runs the tests and checks, and looks for defects. Call it before Done on every ticket that changes code.
 mode: all
-model: opencode-go/kimi-k3.1-pro
+model: opencode-go/kimi-k3.1-pro#high
 permissions:
   - action: edit
     resource: "*"
@@ -66,6 +66,6 @@ backlog task edit <id> --comment-author @reviewer --comment $'Verdict: changes n
 ```
 
 - The first line is `Verdict: pass` or `Verdict: changes needed`. "Changes needed" means there is at least one blocker.
-- Number the findings, blockers first. Each finding says where (file and line), what is wrong, and why it matters, in one or two sentences.
+- Report every blocker, and at most three suggestions: the ones that matter most. Number the findings, blockers first. Each finding says where (file and line), what is wrong, and why it matters, in one or two sentences.
 - Report only what you have read evidence for. No praise and no summary of the ticket.
 - Reply to whoever called you with the verdict and the number of blockers and suggestions, nothing more.
