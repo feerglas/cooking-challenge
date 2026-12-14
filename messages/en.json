@@ -1,0 +1,7 @@
+{
+  "HomePage": {
+    "title": "Cooking challenge",
+    "welcome": "Nothing to cook yet — this placeholder page confirms the scaffold is working. The challenge builder is coming.",
+    "switchLocale": "Switch locale"
+  }
+}

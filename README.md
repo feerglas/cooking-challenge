@@ -10,12 +10,12 @@ All three work on the files in this folder. The product itself is described in t
 
 ## Documentation
 
-| Document | What it covers |
-|---|---|
-| [Workflow](docs/workflow.md) | How a wish becomes working software, and what you do at each step |
-| [Quality gates](docs/quality-gates.md) | The board's columns and what a ticket must meet to move on |
-| [Team](docs/team.md) | The developer and the four roles: who writes and who reviews what |
-| [Setup](docs/setup.md) | How the board and the sandbox are built, the models, where things are stored, and how to rebuild or remove everything |
+| Document                               | What it covers                                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [Workflow](docs/workflow.md)           | How a wish becomes working software, and what you do at each step                                                     |
+| [Quality gates](docs/quality-gates.md) | The board's columns and what a ticket must meet to move on                                                            |
+| [Team](docs/team.md)                   | The developer and the four roles: who writes and who reviews what                                                     |
+| [Setup](docs/setup.md)                 | How the board and the sandbox are built, the models, where things are stored, and how to rebuild or remove everything |
 
 ## Daily use
 
@@ -25,27 +25,27 @@ Run all commands in this folder.
 
 Prerequisite: Docker is running (this machine uses OrbStack).
 
-| What | How |
-|---|---|
-| Start the board | `docker compose up -d` |
-| Open the board | <http://localhost:6420> |
-| Stop the board | `docker compose down` |
-| Check whether it is running | `docker compose ps` |
-| Read its log | `docker compose logs backlog` |
+| What                        | How                           |
+| --------------------------- | ----------------------------- |
+| Start the board             | `docker compose up -d`        |
+| Open the board              | <http://localhost:6420>       |
+| Stop the board              | `docker compose down`         |
+| Check whether it is running | `docker compose ps`           |
+| Read its log                | `docker compose logs backlog` |
 
 The board does not start by itself. After a reboot or a Docker restart, run `docker compose up -d` again.
 
 ### Agent
 
-| What | How |
-|---|---|
-| Talk to the agent | `sbx run --name cooking-challenge` |
-| Give it one task without the chat window | `sbx exec cooking-challenge opencode run --auto "your task"` |
-| Ask one role directly | `sbx exec cooking-challenge opencode run --auto --agent security "Review TASK-5"` |
-| Open a shell inside the sandbox | `sbx exec -it cooking-challenge bash` |
-| List sandboxes | `sbx ls` |
-| Stop the sandbox | `sbx stop cooking-challenge` |
-| See what it tried to reach on the network | `sbx policy log` |
+| What                                      | How                                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| Talk to the agent                         | `sbx run --name cooking-challenge`                                                |
+| Give it one task without the chat window  | `sbx exec cooking-challenge opencode run --auto "your task"`                      |
+| Ask one role directly                     | `sbx exec cooking-challenge opencode run --auto --agent security "Review TASK-5"` |
+| Open a shell inside the sandbox           | `sbx exec -it cooking-challenge bash`                                             |
+| List sandboxes                            | `sbx ls`                                                                          |
+| Stop the sandbox                          | `sbx stop cooking-challenge`                                                      |
+| See what it tried to reach on the network | `sbx policy log`                                                                  |
 
 `sbx run` opens opencode's chat window in the terminal. `--auto` lets the agent run commands without asking each time; it can only touch this folder and the inside of its sandbox.
 
@@ -57,12 +57,27 @@ The application's Node toolchain is pinned and containerized (decision-2 on the 
 - The `dev` Compose service builds that image (`Dockerfile.dev`), mounts this folder at `/workspace`, and stays running.
 - The host's Node is not trusted for application work: npm and node commands run inside the dev service, and outside this folder the asdf shim fails loudly because it finds no version file.
 
-| What | How |
-|---|---|
-| Build the dev image | `docker compose build dev` |
-| One-off command | `docker compose run --rm dev <cmd>` |
+| What                                  | How                                                              |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| Build the dev image                   | `docker compose build dev`                                       |
+| One-off command                       | `docker compose run --rm dev <cmd>`                              |
 | Keep it running for repeated commands | `docker compose up -d dev`, then `docker compose exec dev <cmd>` |
-| Check the Node pin | `docker compose run --rm dev node -v` → `v26.15.0` |
+| Check the Node pin                    | `docker compose run --rm dev node -v` → `v26.15.0`               |
+
+### Application
+
+The Next.js application (decision-1, amended 14 December 2026: latest stable Next.js 16 on the App Router, with next-intl for the four locales) lives at the repository root: `src/` for code, `messages/` for the catalogues, `/` redirects to `/en` and a chosen locale is remembered in a cookie. Every command runs in the dev container.
+
+| What                 | How                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| Install dependencies | `docker compose run --rm dev npm ci`                                                                    |
+| Dev server           | `docker compose run --rm -p 3000:3000 dev npm run dev -- -H 0.0.0.0`, then open <http://localhost:3000> |
+| Lint / types         | `docker compose run --rm dev npm run lint` · `npm run typecheck`                                        |
+| Unit tests           | `docker compose run --rm dev npm test` (Vitest)                                                         |
+| Production build     | `docker compose run --rm dev npm run build`                                                             |
+| Format               | `docker compose run --rm dev npm run format` (rewrite) · `npm run format:check` (fail)                  |
+
+The dev server binds localhost inside the container, so `-p 3000:3000` and `-H 0.0.0.0` publish it to your machine; drop both when you only curl it from inside. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
 
 ### Dependencies and the settle window
 

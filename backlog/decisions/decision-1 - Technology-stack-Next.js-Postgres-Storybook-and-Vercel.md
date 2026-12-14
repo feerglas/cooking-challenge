@@ -1,0 +1,188 @@
+---
+updated_date: '2026-12-14T09:59:01Z'
+title: 'Technology stack: Next.js, Postgres, Storybook and Vercel'
+id: decision-1
+date: '2026-12-11T15:29:48Z'
+status: accepted
+---
+## Context
+
+<!-- SECTION:CONTEXT:BEGIN -->
+A developer cannot start on cooking-challenge without knowing what to build it with. Nothing about the technology was decided, so no implementation ticket could pass the Definition of Ready (doc-1, item 5), and every build ticket would have had to invent a stack on the spot.
+
+The product brief (doc-3) and the Product Owner's answers of 11 December 2026 fix the constraints:
+
+- A web application, phone-first, also usable on a desktop.
+- A large ingredient catalogue ships with the application; the creator can add ingredients of their own.
+- No accounts and no sign-in, yet anyone may write, so abuse controls are needed.
+- A challenge is frozen once the link is sent.
+- Anyone with the link can open it; it does not expire; the URL is the only secret.
+- Courses: 1 to 10 per challenge, 1 to 5 ingredients each, the same ingredient may repeat across courses.
+- English, German, French and Italian from the first release, chosen by the user.
+
+The workspace adds two constraints: the application is written by an AI agent with the Product Owner reviewing, and the local tooling runs through Docker Compose beside the Backlog.md board.
+
+The Product Owner added two more constraints on 11 December 2026, after reviewing the first version of this record:
+
+- **Deploy to Vercel.**
+- **Build the front end component-first in Storybook**, so the base components are implemented and reviewed there before pages assemble them.
+
+Three stacks were compared in TASK-1 and the Product Owner chose Next.js with SQLite. Vercel then forced the storage change described below: a Vercel Function has no persistent disk, so the SQLite file could not survive the deployment decision.
+
+On 13 December 2026 the Product Owner confirmed English as the language a bare visit uses, and asked for the follow-up work to be filed as tickets. Neither changes the choice; both are recorded where they belong.
+
+Also on 13 December 2026 the Product Owner settled the development toolchain in decision-2: Node 26.15.0 pinned in `.nvmrc`, `asdf` inside a development-only container, a three-day settle window for npm packages and a format check. That supersedes the Node version in the table below and the statement that no application container exists; everything else in this record stands.
+
+On 14 December 2026 the Product Owner changed the pinned Next.js major: the latest stable, Next.js 16, replaces 15 in the table below and in the scaffold wording of the follow-up list, so the application starts on the current major and follows its conventions (its `proxy` file convention replaces `middleware`, and `eslint-config-next` moves to the same major). Whether Storybook's `@storybook/nextjs-vite` framework tracks the new major is checked by the Storybook ticket, not assumed here. Everything else in this record stands.
+<!-- SECTION:CONTEXT:END -->
+
+## Decision
+
+<!-- SECTION:DECISION:BEGIN -->
+cooking-challenge is one TypeScript Next.js application, deployed to Vercel, storing data in PostgreSQL, with its base components built and reviewed in Storybook.
+
+### Decision points
+
+| Decision point | Choice | Requirement from doc-3 that drives it |
+| --- | --- | --- |
+| Client / interface | Next.js (App Router) with React, Tailwind CSS and TypeScript, server-rendered, so a shared link paints before JavaScript runs. | A web application that must work well on a phone. Server rendering keeps the challenge readable on a phone and on a poor connection. |
+| Responsive behaviour | Mobile-first CSS: the layout is built from the smallest viewport up, and must be usable and look intentional at every viewport defined in doc-4 — 360×800, 390×844, 768×1024, 1280×800 and 1536×960 — in all four languages. Storybook presets, acceptance criteria and reviews use exactly those five, and no viewport may offer less than another. | The brief is phone-first, and a phone-first layout that degrades on a laptop is a defect. doc-4 turns "works everywhere" into something a reviewer can check instead of an opinion. |
+| Front-end workflow | Storybook is where the base components are built: framework `@storybook/nextjs-vite`, stories colocated as `src/components/**/*.stories.tsx`, the accessibility, viewport and docs addons, and every story rendered in all four locales at every viewport in doc-4. A page may only use a component that already has a story. The first components are Button, CourseCard, IngredientPicker, IngredientChip, LocaleSwitcher and ShareLinkPanel. | A phone-first interface in four languages. Components are reviewed in isolation at every viewport, in every locale, before a page hides a defect among other markup. |
+| Server / backend | The same Next.js process: server actions for writes, route handlers for reads and the share link, running as Vercel Functions on the Node.js runtime. No separate API service. | No account and no sign-in, yet the server must validate anonymous writes (ingredient limits, course limits, immutability). One process and one application deployment keep this simple. |
+| Data storage | PostgreSQL: Neon in Preview and Production through the Vercel Marketplace integration; the `postgres:17-alpine` container as a `db` service in Compose for local development and tests. Drizzle ORM and drizzle-kit for schema and migrations. Ingredient catalogue seeded from a versioned JSON file. | Vercel Functions have no persistent disk, so the SQLite file from the first draft cannot be deployed. Writable data (creator-added ingredients) plus immutable challenges need a real database, at single-user scale. |
+| Share link | The link carries a 128-bit random token (base32, at least 26 characters) generated with a CSPRNG. No recipient identity, no expiry, no revocation. `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` on challenge pages; no third-party assets and no application-level request logging of the full URL on those pages. | Anyone with the link, no expiry, the URL is the only secret. Noindex and no-referrer reduce accidental exposure on a public host. |
+| Abuse controls | Origin check on every write, plus a rate limiter that counts creations per salted IP hash in a Postgres table, because Vercel Functions share no memory between invocations. Initial limit 10 creations per hour per client, tunable by one constant. | Anyone may create without signing in, so anonymous creation needs a throttle that works across instances. |
+| Internationalisation | next-intl. Locale in the path (`/en`, `/de`, `/fr`, `/it`) with a cookie remembering the choice; a bare visit redirects to English, as the Product Owner decided on 13 December 2026. Message catalogues are JSON under `messages/`. The same provider decorates every Storybook story. | English, German, French and Italian from the start, chosen by the user; the whole interface is translated. |
+| Testing | Vitest for units and server actions; stories executed through Storybook's Vitest addon; Playwright for the create-and-share flow; lint, format and type checks; accessibility checks on every story. | The Definition of Done (doc-2) requires automated tests, lint, format, type checks and build to pass. |
+| Hosting / deployment | Vercel, one project for the app and a second static project for Storybook. `main` deploys to Production, pull requests get Preview deployments, and environment variables hold the database URLs, the public site URL and the rate-limit salt. Compose keeps the board and gains a local database; there is no application container in production, while decision-2 adds a development-only container that pins the Node version. | The Product Owner named Vercel. One hosted target, previews per change, and no server to administer for a personal application. |
+
+### Versions
+
+Exact versions are pinned in `package-lock.json` when the app is scaffolded; the record names the generation so a developer starts on the same one.
+
+| Thing | Version |
+| --- | --- |
+| Node.js (Vercel runtime, local tooling and the development container) | 26.15.0, pinned in `.nvmrc` (decision-2) |
+| Next.js | 16, App Router (amended 14 December 2026 from 15: the latest stable major) |
+| React | 19 |
+| Tailwind CSS | 4 |
+| Storybook | latest stable when scaffolded; `@storybook/nextjs-vite` is the framework (introduced in Storybook 9). Not Storybook 8, which has no Vite+Next framework. |
+| next-intl | current major at scaffold time |
+| Drizzle ORM / drizzle-kit | current major at scaffold time |
+| Postgres driver | npm package `postgres` (postgres-js), used through `drizzle-orm/postgres-js` |
+| PostgreSQL | 17 (Neon and the local image) |
+| Tests | Vitest for units, Playwright for the flow |
+
+### Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Pooled connection (`...-pooler...:6543`) used by the app at runtime. |
+| `DIRECT_URL` | Unpooled connection (`:5432`) used only by drizzle-kit for migrations. |
+| `SITE_URL` | Public origin used to build share links. Falls back to `VERCEL_PROJECT_PRODUCTION_URL` in Production and `VERCEL_URL` in Previews. |
+| `RATE_LIMIT_SALT` | Salt for hashing client IPs before they reach the rate-limit table. |
+
+Local values live in `.env.local` (git-ignored), with a committed `.env.example`: `DATABASE_URL=postgres://postgres:postgres@localhost:5432/cooking_challenge` and the same value for `DIRECT_URL`.
+
+### Database and migrations
+
+- schema and config live in `drizzle.config.ts` and `src/db/`, migrations in `drizzle/` committed to the repository.
+- `npm run db:migrate` runs `drizzle-kit migrate` against `DIRECT_URL`. It is run deliberately by a developer before promoting a release — never during a Vercel build, and never concurrently.
+- The sandbox has its network closed by default, so migrations and Neon provisioning run from the Product Owner's machine or from CI, not from an agent session unless the host is allowed.
+- Postgres is reached from Vercel over Neon's pooler, so postgres-js must be configured with `prepare: false`; the migrations connection uses the direct URL and keeps prepared statements.
+- Preview deployments share one Neon branch called `preview`; Production uses the `main` branch. Previews never touch production data, and a migration is applied to `preview` first.
+
+### Rate limiting and share link
+
+- Client IP comes from the first entry of `x-forwarded-for`, which Vercel sets and overwrites; `x-real-ip` is the fallback in local development.
+- The stored key is `sha256(RATE_LIMIT_SALT || ip)`, so the table holds no readable addresses and cannot be reversed by enumerating the IPv4 space.
+- Rows are purged lazily: each insert of a new window deletes rows older than the window, so no cron job is needed. A Vercel Cron job remains an option if the table grows.
+- Limit: 10 creations per hour per key, one constant in one module.
+- The token lives in the path (`/c/<token>`). Vercel's own request logs therefore contain the token; this is recorded as an accepted residual risk, not hidden.
+
+### Storybook constraints
+
+- `@storybook/nextjs-vite` cannot render async Server Components or provide server actions. Presentational components carry the stories; Server Components that compose them are covered by Playwright instead.
+- The next-intl decorator needs `NextIntlClientProvider` plus a mocked `next/navigation` (`useRouter`, `usePathname`, `useParams`), because there is no app router in Storybook.
+- The Vitest addon needs its own project entry in `vitest.config.ts`; stories are then run by the same `npm test` as the rest.
+- Tailwind is loaded once in `.storybook/preview.tsx` by importing the global stylesheet, and the viewport addon carries one preset per viewport in doc-4 (360×800, 390×844, 768×1024, 1280×800, 1536×960), named as they are there.
+
+### What this means in practice
+
+- One language (TypeScript), one application deployment, plus a static Storybook project.
+- New interface work follows a fixed order: story first, in every locale at every viewport in doc-4, then the page that composes it. Review happens in Storybook, not in the finished page.
+- Numeral challenge ids are never exposed. The share token is separate from the id, so a challenge cannot be found by guessing or by walking through ids in order.
+- Freezing a challenge means the only write path to it is creation: no update or delete action exists for a sent challenge, and nothing else in the application writes to that table.
+- The ingredient catalogue ships as `data/ingredients.json`, grouped by category, and is loaded by a seed script that upserts by a stable slug, so creator-added ingredients are never deleted by a reseed.
+<!-- SECTION:DECISION:END -->
+
+## Consequences
+
+<!-- SECTION:CONSEQUENCES:BEGIN -->
+### Product answers this decision relies on
+
+Each of the eight answers recorded in doc-3 (Decisions, 11 December 2026) is used, none is treated as open:
+
+| Answer in doc-3 | Where this decision uses it |
+| --- | --- |
+| Web application, phone-first | Server-side rendering, mobile-first styling, and stories rendered at every viewport in doc-4. |
+| Shipped catalogue plus creator additions | Seeded JSON catalogue plus writable ingredient rows in Postgres. |
+| No account, anyone may create | No authentication; origin checks and a salted-hash rate limiter on writes. |
+| Frozen once the link is sent | No update path exists for a sent challenge. |
+| Anyone with the link, no expiry | Random share token, no identity or expiry logic, plus noindex so public hosts do not index challenge pages. |
+| 1 to 10 courses per challenge | Validated in the server action and the schema. |
+| Same ingredient in several courses | Schema keys ingredients per course, so repetition is allowed. |
+| English, German, French, Italian | next-intl with four catalogues, also decorating every story. |
+
+### Trade-offs accepted
+
+- **A hosted database replaces a file.** Neon is a network dependency that SQLite was not, and its free tier suspends idle databases, so the first query after a quiet period can take a noticeable moment. Accepted for the Vercel deployment the Product Owner chose; the challenge page is kept to few queries and this is measured under the open risks.
+- **The platform sees the token.** Vercel records request paths in its own logs, and the token is in the path. The application logs nothing itself and sets no-referrer and noindex, but the host retains the path for its retention window. Accepted as a residual risk; moving the token into a query string or an indirection would not remove it from platform logs either.
+- **Two database environments, one engine.** Local development uses a Postgres container, hosted environments use Neon. The engine, driver and schema are shared, so drift is limited to connection strings, but nobody runs production-shaped data locally.
+- **Migrations are manual.** Vercel builds do not migrate the schema, so a release requires a deliberate step with `DIRECT_URL`. Forgetting it surfaces as a runtime error rather than a failed deploy.
+- **Serverless shapes the abuse controls.** There is no shared memory, so the rate limiter is a database counter with a lazy purge, costing a write per creation. A cache would add another vendor.
+- **Vercel's free tier has terms and limits.** Hobby is free but non-commercial, with function and bandwidth caps. Fine for a personal application; a commercial turn means a paid plan, and that is a decision for later.
+- **Storybook is a second build surface.** Its dependencies, config and stories must be maintained, or the stories rot and mislead. In exchange, base components are built and reviewed in isolation at every viewport in all four languages before any page exists, which is where this product's quality actually lives. Reviewing five viewports instead of one multiplies the stories to look at, and the trade is accepted because the alternative is finding the desktop break on the day the link is shared.
+- **Two Vercel projects.** The app and its Storybook are deployed separately, so the published Storybook can lag `main`. It is a review tool, not a product surface.
+- **Heavy dependencies.** Next.js plus Storybook is a large `node_modules`. Versions are pinned in the lockfile and upgraded deliberately, because the App Router and Storybook both change between majors.
+
+### Follow-up work this makes necessary
+
+- Create a hosted remote for this repository (GitHub), because it is local-only today with no remote, and Vercel deploys from git: nothing can be deployed until that exists. Then create the two Vercel projects and connect both to the remote.
+- Provision Neon through the Vercel Marketplace with the `preview` and `main` branches, add the `db` service to `compose.yaml`, commit `.env.example`, and set the database variables in the app project; the Storybook project is a static build and needs none.
+- Commission a design proposal before any component is built, so the component and page tickets have a design rather than inventing one each (DRAFT-1).
+- Scaffold the Next.js application (Next 16, React 19, Tailwind 4, Node from `.nvmrc`), with `drizzle.config.ts`, the `drizzle/` migrations directory, `npm run db:migrate`, the ingredient seed script, and the `format` / `format:check` scripts the Definition of Done requires.
+- Set up Storybook with `@storybook/nextjs-vite`, the accessibility, viewport and docs addons, the Tailwind preview, the next-intl and mocked-router decorator, and its project entry in `vitest.config.ts`.
+- Build the first base components with stories before any page is written.
+- Set the response headers (`Referrer-Policy`, `X-Robots-Tag`), implement the share token, the origin check and the salted-hash rate limiter, with tests.
+- Add GitHub Actions CI: lint, format, type check, unit tests, stories and Playwright against a Postgres service container.
+- Update `README.md` (Compose now has a `db` service; "Not set up yet" no longer lists the stack) and `AGENTS.md` with the stack, how to run the app, Storybook and migrations.
+- Keep `docker/backlog` as it is; do not add a production application container. The development-only container, the Node pin and the npm settle window are decision-2.
+
+All of the above, together with the design proposal and the toolchain work from decision-2, was filed as drafts on 13 December 2026, in promotion order. The board carries the current set; this list is the record of what the decision requires.
+
+### Open risks
+
+- **No remote means no deployment yet.** The repository has no git remote, so the git-based Vercel deployment described above cannot start until one exists. The stack does not change; the work is a remote plus project wiring, and it must happen before any ticket claims to be deployable.
+- **Cold starts on both layers.** Neon's free tier suspends idle databases and Vercel Functions start cold; together, the first open of a shared link after a quiet period may feel slow, which directly contradicts the phone-first requirement. Measure on the first Preview deployment; if it is bad, the options are a paid Neon plan or a warm instance, not a different stack.
+- **Vercel Hobby terms.** The free tier is non-commercial. If cooking-challenge ever accepts money or advertising, the plan changes. Nothing in the stack depends on the plan.
+- **Analytics stay a technical default.** None are planned, which is why challenge pages forbid third-party assets. If the Product Owner ever wants product analytics, that rule is revisited rather than quietly broken. The default interface language is no longer open: English was confirmed on 13 December 2026, so this is not an unanswered product question.
+- **A 10-per-hour creation cap is a guess.** It is one tunable constant, set high enough for personal use and low enough to blunt scripted abuse. Real traffic, if any, will show whether it is right.
+- **Storybook maintenance and drift.** The component-first rule only pays off if stories stay current and the published Storybook matches `main`; otherwise it misleads the review it exists to support.
+- **Shared links are public by design.** The token is the only secret, on a host reachable from the internet. Noindex and no-referrer reduce accidental exposure but do not remove it; anyone who receives a link can forward it, which the Product Owner accepted.
+<!-- SECTION:CONSEQUENCES:END -->
+
+## Alternatives
+
+<!-- SECTION:ALTERNATIVES:BEGIN -->
+1. **SvelteKit 2 with Svelte 5.** Rejected for ecosystem and agent familiarity: it produces smaller bundles and better phone performance, but it has a clearly smaller community and thinner representation in agent training than React, and this project leans on an agent writing the code with one human reviewing. The performance gain does not pay for the extra review burden.
+2. **Django 5 with templates.** Rejected as a second language for a small application. It has the strongest translation toolchain (gettext `.po` files a translator can work on offline) and CSRF protection and form validation for free, but it splits the code between Python and JavaScript and offers HTML templates rather than components. Its decisive advantage, a Django admin screen to curate the ingredient catalogue, is not needed: the catalogue is a reviewed JSON file in git.
+3. **A static site with client-side storage.** Rejected: a shared challenge has to be readable by someone else, which needs a server and persisted anonymous writes.
+4. **SQLite in a container on a VPS.** This was the first choice, paired with Docker Compose. Rejected after the Product Owner chose Vercel: Vercel Functions have no persistent disk, so a file database cannot be deployed there, and keeping it would mean giving up the deployment target instead.
+5. **Turso or libSQL, keeping SQLite's model on Vercel.** Rejected: it works with Vercel, but the queries here are trivial CRUD, so SQLite's model buys nothing, and it adds a second vendor beside the one Vercel already bundles. Neon through the Vercel Marketplace is the curated path with better Drizzle support.
+6. **Firebase or Supabase as the backend.** Rejected: a whole backend platform for a handful of tables, and both lock the data into a vendor more tightly than a plain Postgres connection does.
+7. **Chromatic or another hosted Storybook review service.** Rejected: Storybook as a second static Vercel project gives the same review of components and stories on every pull request without a further account or bill.
+8. **Ruby on Rails.** Rejected: weaker internationalisation tooling than Django's gettext and less agent familiarity than Next.js, with no advantage over either on the brief.
+9. **A separate API service plus a single-page front end.** Rejected: two deployables, two build pipelines and duplicated routing for an application this small, and the brief asks for a read-only view that server rendering already provides.
+<!-- SECTION:ALTERNATIVES:END -->
+

@@ -1,1 +1,17 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# misc
+*.tsbuildinfo
+
+# local env files: everything Next.js could load, except the committed example
+.env*
+!.env.example
+
+# macOS
 .DS_Store

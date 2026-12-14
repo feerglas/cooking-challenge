@@ -42,18 +42,18 @@ This folder is a local git repository on branch `main` with no remote, so nothin
 
 ## Where things are stored
 
-| Path | Contents |
-|---|---|
-| `backlog/config.yml` | Board settings: columns, port, Definition of Done checklist |
-| `backlog/docs/` | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
-| `backlog/drafts/` | Draft tickets that are still being refined |
-| `backlog/tasks/` | Tickets on the board |
-| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/` | Decision records, milestones and archived records |
-| `README.md`, `docs/` | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/` |
-| `AGENTS.md` | Instructions that AI agents read at the start of a session |
-| `.opencode/agents/` | The roles, one file each: what the role writes and checks, and what it may do |
-| `opencode.json` | opencode settings for this project: the default model |
-| `compose.yaml`, `docker/backlog/Dockerfile`, `Dockerfile.dev`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window |
+| Path                                                                              | Contents                                                                                                             |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `backlog/config.yml`                                                              | Board settings: columns, port, Definition of Done checklist                                                          |
+| `backlog/docs/`                                                                   | Documents: Definition of Ready (`doc-1`), Definition of Done (`doc-2`), product brief (`doc-3`), viewports (`doc-4`) |
+| `backlog/drafts/`                                                                 | Draft tickets that are still being refined                                                                           |
+| `backlog/tasks/`                                                                  | Tickets on the board                                                                                                 |
+| `backlog/decisions/`, `backlog/milestones/`, `backlog/archive/`                   | Decision records, milestones and archived records                                                                    |
+| `README.md`, `docs/`                                                              | This documentation: daily use in the README; workflow, quality gates, team and setup in `docs/`                      |
+| `AGENTS.md`                                                                       | Instructions that AI agents read at the start of a session                                                           |
+| `.opencode/agents/`                                                               | The roles, one file each: what the role writes and checks, and what it may do                                        |
+| `opencode.json`                                                                   | opencode settings for this project: the default model                                                                |
+| `compose.yaml`, `docker/backlog/Dockerfile`, `Dockerfile.dev`, `.nvmrc`, `.npmrc` | Compose services and their images (the board and the dev container), the Node pin, and the dependency settle window  |
 
 Change tickets, documents, decisions and milestones through the board or the `backlog` command, not by editing their files by hand; that keeps IDs and links consistent.
 
