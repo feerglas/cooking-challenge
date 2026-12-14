@@ -44,6 +44,35 @@
       "de": "Deutsch",
       "fr": "Français",
       "it": "Italiano"
+    },
+    "illustration": "Illustration",
+    "illustrationAuto": "Automatique",
+    "illustrationHelper": "Nous choisirons une figurine une fois, quand tu créeras le défi.",
+    "characterNames": {
+      "tomato": "Tomate qui s'incline",
+      "mushroom": "Champignon qui danse",
+      "pear": "Poire en lunettes de soleil",
+      "basil": "Basilic qui salue",
+      "pot": "Marmite qui mijote",
+      "lemon": "Citron qui saute",
+      "toast": "Tartine au béret de beurre",
+      "carrot": "Carotte en patins à roulettes",
+      "peas": "Petits pois qui chantent",
+      "egg": "Œuf endormi",
+      "berry": "Fraise avec un cerceau",
+      "dumpling": "Boulette avec des cuillères",
+      "cherries": "Cerises qui se toquent",
+      "pancakes": "Pancakes avec une cerise",
+      "avocado": "Avocat qui fait un câlin",
+      "kettle": "Bouilloire qui siffle",
+      "croissant": "Croissant volant",
+      "broccoli": "Brocoli costaud",
+      "melon": "Pastèque matelote",
+      "bowl": "Saladier de fruits qui jongle",
+      "garlic": "Ail en écharpe",
+      "taco": "Taco avec des maracas",
+      "apple": "Pomme qui lit",
+      "cupcake": "Cupcake de fête"
     }
   }
 }

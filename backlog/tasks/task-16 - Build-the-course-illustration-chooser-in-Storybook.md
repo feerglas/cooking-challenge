@@ -1,10 +1,11 @@
 ---
 id: TASK-16
 title: Build the course illustration chooser in Storybook
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-14T13:31:16Z'
-updated_date: '2026-12-14T14:22:33Z'
+updated_date: '2026-12-14T20:30:23Z'
 labels:
   - frontend
 dependencies: []
@@ -15,6 +16,7 @@ documentation:
   - doc-5
   - doc-6
   - decision-3
+  - decision-4
 type: feature
 ---
 
@@ -60,6 +62,27 @@ Order: after the illustration design acceptance recorded on DRAFT-9; before the 
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Generate the twenty-four character components from the accepted mockup: one .tsx file each in src/illustrations/ (self-contained paths, every use inlined, no element ids, stable 160x100 viewBox, aria-hidden, cc- classes), plus the artwork folder's own illustration.css (pen stroke, fills, washes, sizes).
+2. roster.ts: the typed id list importing no artwork (single source for the write validation, the Auto pick, chooser options and stories), with the accepted wash sequence; registry.ts mapping ids to components.
+3. CourseIllustration: the character rendering - thumb (64, pill), panel (112) and full (144) sizes with the scene washes.
+4. CourseIllustrationChooser: the fieldset disclosure after the ingredient controls - Illustration label, Auto option with no thumbnail and the helper sentence, radiogroup of the roster with 44 px options and no hover dependence, the picked character's thumbnail and name on the trigger; the roster and the current choice arrive through props.
+5. Add the wording to all four catalogues: illustration, auto, the helper sentence and the twenty-four character names as option labels (informal register; the mockup's own German and French samples reused).
+6. Tests: the registry matches the folder and holds exactly twenty-four ids including the six approved; the markup test proves inline svg, no img, no external artwork URL, and no duplicate element ids when one character renders twice.
+7. Record the accepted design in doc-6 (roster incl. the six approved, chooser states and copy, the thumbnail token) and add --thumb to the token layer.
+8. Checks in the dev container; reviews (reviewer, ux; security not applicable - no user input, links, secrets or dependencies); answer findings; one PR; In Review.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Definition of Ready checked 14 Dec 2026: all seven items pass - the accepted illustration design is docs/design/course-illustrations.html with its inspection recorded on DRAFT-9 (comments 14 and 15) across six individually Product Owner-authorized runs, verdict pass at all five doc-4 viewports in both themes; decision-3 (artwork architecture) and decision-4 (CSS convention) accepted; the outline label removed after the acceptance; no open questions. The scope is the largest of the four component tickets by design: the artwork layer is twenty-four files by the Product Owner's own instruction.
+
+Built on stacked branch task-16-course-illustration-chooser (on TASK-15). The twenty-four characters were generated from the accepted mockup by a one-off script run in the dev container (kept outside the repo): every <use> inlined (spark, smile, weight, maraca with transforms preserved), colour classes renamed to the cc- vocabulary, var() presentation attributes converted to style objects - one .tsx file per character in src/illustrations/, no element ids, stable 160x100 viewBox, aria-hidden, all reviewed as ordinary source. illustration.css carries the artwork skin (pen, fills, washes, 64px pill thumb / 112px panel / 144px full). roster.ts is the single typed id source importing no artwork, with the accepted wash sequence; registry.ts maps ids to components. CourseIllustration renders a character at the three accepted sizes (Roster story renders the whole sheet from the roster); CourseIllustrationChooser is the fieldset disclosure - Auto default with no thumbnail and the helper sentence, 25-option radiogroup with 44px targets, roving tab stop with arrows/Home/End, Escape and outside-tap close, focus returned to the trigger after a pick. Copy and the twenty-four names landed in all four catalogues, the mockup's own German and French samples kept. --thumb 64px added to the token layer; doc-6 records the accepted design (roster table with washes, chooser states and copy, thumbnail token). Checks in the dev container, all exit 0: format:check, lint (0 problems), typecheck, node --test scripts/ (30), npm test (184: node 12 - incl. the registry and markup tests - 43 stories x 4 locales), next build.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

@@ -3,15 +3,14 @@ id: doc-6
 title: 'Visual language: tokens, themes and motion'
 type: specification
 created_date: '2026-12-14T12:48:44Z'
-updated_date: '2026-12-14T13:14:29Z'
+updated_date: '2026-12-14T20:30:14Z'
 ---
-## Purpose
 
 This document fixes the visual language of cooking-challenge: colour roles, illustration, typography, spacing, shape, elevation and motion, in a light and a dark theme. It comes from TASK-12 and the mockups under docs/design/, which the ui-designer wrote, revised under the Product Owner steer of 14 December 2026, and inspected at all five doc-4 viewports in both themes. On acceptance it replaces the Design tokens section of doc-5; the layout, wording, states and accessibility rules of doc-5 stay unchanged, and the interface drafts (DRAFT-8, DRAFT-9, DRAFT-10, DRAFT-12, DRAFT-13) build from this document. Every departure from a rule of doc-5 is listed on TASK-12 for the Product Owner to accept or refuse.
 
 ## Direction
 
-Warm, inviting and playful, in a food register. A cream canvas, tomato primary, golden selections and herb-green confirmations, with rounded cards that sit on a small solid offset shadow. The dark theme is espresso: deep brown surfaces, a peach primary that inverts the primary button to a light fill with dark text. The challenge view carries hand-drawn food characters - a bowing tomato, a dancing mushroom, a pear in sunglasses, a waving basil plant, a pot tossing its lid, a skipping lemon - larger for the recipient than for the creator. Motion stays restrained: five named animations, none decorative-only.
+Warm, inviting and playful, in a food register. A cream canvas, tomato primary, golden selections and herb-green confirmations, with rounded cards that sit on a small solid offset shadow. The dark theme is espresso: deep brown surfaces, a peach primary that inverts the primary button to a light fill with dark text. The challenge view carries hand-drawn food characters - a bowing tomato, a dancing mushroom, a pear in sunglasses, a waving basil plant, a pot tossing its lid, a skipping lemon - larger for the recipient than for the creator; the chooser design of 14 December 2026 grew the six to the twenty-four recorded in the course-illustrations section below. Motion stays restrained: five named animations, none decorative-only.
 
 ## Colour roles
 
@@ -45,6 +44,39 @@ The challenge-view characters are decorative, `aria-hidden`, and carry no meanin
 | `--wash-a`, `--wash-b`, `--wash-c` | light #ffdfcb, #dcf1d3, #fff0b8; dark #61382d, #344b39, #594326 (scene backgrounds) |
 
 The characters keep their colours across themes; only the scene washes darken. In the dark theme the shared pen sits low against the dark washes (about 1.5:1, decorative, no requirement); the ui-designer confirmed from native-resolution crops that the characters stay recognizable, their fills carrying the figures.
+
+## The course illustrations and their chooser
+
+Recorded by TASK-16 from the design the Product Owner accepted on DRAFT-9 on 14 December 2026: docs/design/course-illustrations.html, inspected across six individually authorized runs at all five doc-4 viewports in both themes, final verdict pass. The Direction paragraph's six characters grew to the roster of twenty-four below, exactly as the character sheet orders them; ids are permanent, so exchanging a character means new artwork under the same id, and an id is never removed, because stored challenges render their stored id for as long as links live. The artwork is one typed React SVG component per id in the central folder src/illustrations/, self-contained and rendered inline (decision-3).
+
+| # | id | Name | Wash |
+| --- | --- | --- | --- |
+| 1 | tomato | Bowing tomato | a |
+| 2 | mushroom | Dancing mushroom | b |
+| 3 | pear | Pear in sunglasses | c |
+| 4 | basil | Waving basil | a |
+| 5 | pot | Simmering pot | b |
+| 6 | lemon | Skipping lemon | c |
+| 7 | toast | Toast in a butter beret | b |
+| 8 | carrot | Skating carrot | c |
+| 9 | peas | Singing peas | a |
+| 10 | egg | Sleepy egg | b |
+| 11 | berry | Hula-hooping strawberry | c |
+| 12 | dumpling | Dumpling with spoons | a |
+| 13 | cherries | High-fiving cherries | c |
+| 14 | pancakes | Pancakes with a cherry | a |
+| 15 | avocado | Avocado hug | b |
+| 16 | kettle | Whistling kettle | c |
+| 17 | croissant | Flying croissant | a |
+| 18 | broccoli | Strong broccoli | b |
+| 19 | melon | Watermelon sailor | a |
+| 20 | bowl | Juggling fruit bowl | b |
+| 21 | garlic | Garlic in a scarf | c |
+| 22 | taco | Taco with maracas | a |
+| 23 | apple | Reading apple | b |
+| 24 | cupcake | Party cupcake | c |
+
+The wash follows the roster position in the chooser and on the sheet; the challenge view cycles washes by the course's position instead, as its own accepted layout does. The chooser inside the course fieldset, after the ingredient controls: a labelled disclosure whose trigger carries the current choice - Auto by default with no thumbnail, because the pick happens at the creation write, or the picked character's 64px pill-rounded thumbnail (`--thumb`) and name. The helper sentence under the trigger: We'll pick a character once, when you create the challenge. The expanded menu is a radiogroup of Auto plus the roster on the card's available width in normal flow (not the language menu's 12rem): 44px options, the checked one in the selected fill with the primary edge and the ink check, arrows and Home/End moving the roving tab stop, Escape and an outside tap closing, nothing opening on hover. The copy - Illustration, Auto, the helper sentence - and the names, which double as the option labels, live in messages/*.json; the German and French reference samples of the mockup were kept, Erdbeere mit Hula-Hoop-Reifen and Tartine au béret de beurre.
 
 ## Contrast, measured
 
@@ -111,7 +143,7 @@ Counts use tabular numerals.
 
 ## Spacing
 
-A 4px unit: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s6` 24, `--s8` 32, `--s12` 48. Page padding (`--gutter`) 16 on phones, 24 from 768; the same values space the grids. 16 inside a card, 8 between chips. Controls: chips and menu options at least 44px (`--target`), buttons 48px (`--action`), at least 8px to the nearest neighbour. Content caps at 1024px (`--cap`); prose stops at 65 characters (`--measure`). The dropdown menu is `--menu` 12rem, constrained to the available width. Illustrations cap at `--sketch` 144px for the recipient and `--small-sketch` 112px beside the just-created panel. Skeleton: `--block` 144px card placeholders, `--bar` 32px heading bar, 40px from 768.
+A 4px unit: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s6` 24, `--s8` 32, `--s12` 48. Page padding (`--gutter`) 16 on phones, 24 from 768; the same values space the grids. 16 inside a card, 8 between chips. Controls: chips and menu options at least 44px (`--target`), buttons 48px (`--action`), at least 8px to the nearest neighbour. Content caps at 1024px (`--cap`); prose stops at 65 characters (`--measure`). The dropdown menu is `--menu` 12rem, constrained to the available width. Illustrations cap at `--sketch` 144px for the recipient and `--small-sketch` 112px beside the just-created panel, `--thumb` 64px pill-rounded thumbnails in the chooser. Skeleton: `--block` 144px card placeholders, `--bar` 32px heading bar, 40px from 768.
 
 ## Shape, elevation, focus
 

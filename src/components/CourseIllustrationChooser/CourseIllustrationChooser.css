@@ -1,0 +1,91 @@
+/*
+ * The illustration chooser of the accepted design (TASK-16): a
+ * ui-edged disclosure in the course fieldset whose expanded options
+ * fill the card's available width in normal flow - the roster grid, not
+ * the language menu's 12 rem. Every option is a 44 px radio; the checked
+ * one takes the selected fill with the primary edge and the ink check;
+ * nothing opens on hover. Colocated with the component per decision-4;
+ * tokens come from src/app/globals.css, the artwork skin from
+ * src/illustrations/illustration.css, the check glyph from
+ * src/components/Check/.
+ */
+.cc-chooser {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+}
+.cc-chooser-label {
+  display: block;
+  font: var(--label);
+}
+.cc-chooser-trigger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  text-align: left;
+  font: var(--label);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ui);
+  border-radius: var(--pill);
+  padding: 0 var(--s3);
+  min-height: var(--action);
+  margin-top: var(--s2);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cc-chooser-chevron {
+  flex: none;
+  display: inline-block;
+  width: var(--s2);
+  height: var(--s2);
+  margin: 0 var(--s1) var(--s1);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.cc-chooser-trigger[aria-expanded="true"] .cc-chooser-chevron {
+  transform: rotate(225deg);
+  margin: var(--s1) 0 0;
+}
+.cc-chooser-helper {
+  color: var(--muted);
+  max-width: var(--measure);
+  margin-top: var(--s2);
+}
+.cc-chooser-options {
+  display: grid;
+  gap: var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--ui);
+  border-radius: var(--card);
+  box-shadow: var(--lift);
+  padding: var(--s2);
+  margin-top: var(--s2);
+}
+.cc-chooser-option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  text-align: left;
+  font: var(--body);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  padding: var(--s2) var(--s3);
+  min-height: var(--target);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cc-chooser-option[aria-checked="true"] {
+  background: var(--selected);
+  border-color: var(--primary);
+  color: var(--ink);
+  font: var(--label);
+}
+.cc-chooser-check {
+  margin-left: auto;
+}
