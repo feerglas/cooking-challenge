@@ -4,7 +4,7 @@ title: Let a creator build a challenge
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T13:59:06Z'
+updated_date: '2026-12-14T14:19:49Z'
 labels:
   - frontend
 dependencies: []
@@ -14,6 +14,7 @@ documentation:
   - doc-4
   - doc-5
   - doc-6
+  - decision-3
 type: feature
 ---
 
@@ -45,7 +46,7 @@ Order: after the schema ticket, the seed, the four component tickets (TASK-13, T
 - [ ] #8 The approved design for the creator flow is linked from Documentation
 - [ ] #9 A creator can set the illustration of each course to one character from the shipped roster, or leave it on Auto, the default
 - [ ] #10 The creation write stores one concrete character id per course; a course left on Auto gets its character picked in that same write, and no later code path changes any stored illustration
-- [ ] #11 The shipped roster offers at least twenty-four characters including the six approved in doc-6, and the final roster is the one accepted with the chooser mockups
+- [ ] #11 The shipped roster is exactly the twenty-four characters the Product Owner accepted with the chooser mockups, including the six approved in doc-6
 - [ ] #12 The chooser is a labelled component with a Storybook story, inside the course fieldset, with 44 px targets and no hover dependence
 <!-- AC:END -->
 

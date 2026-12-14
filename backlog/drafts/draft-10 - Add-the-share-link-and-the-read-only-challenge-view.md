@@ -4,7 +4,7 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T13:58:35Z'
+updated_date: '2026-12-14T14:13:55Z'
 labels:
   - security
   - frontend
@@ -15,6 +15,7 @@ documentation:
   - doc-4
   - doc-5
   - doc-6
+  - decision-3
 type: feature
 ---
 
