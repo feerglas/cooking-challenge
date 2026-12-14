@@ -21,7 +21,7 @@ How the board, the dev container and the agent sandbox are built. For starting a
 
 ## UI Designer
 
-`ui-designer` is a subagent, not the chat default. It uses `opencode/gpt-6.3-astra` on [OpenCode Console](https://opencode.ai/docs/console/models/) **outside Go**. Both creation and inspection can spend credits. The developer must confirm your spending authorization for the draft first. This is a workflow rule, not a billing cap. Never buy credits, enable auto-recharge or substitute another model on behalf of the Product Owner.
+`ui-designer` is a subagent, not the chat default. It uses `opencode/gpt-6.3-astra` on [OpenCode Console](https://opencode.ai/docs/console/models/) **outside Go**. Both creation and inspection can spend credits. Every `ui-designer` run — creating mockups, revising them and inspecting renders alike — needs your authorization for that run: the developer asks first, you say yes for that one run, and only then does it start. No earlier yes and no blanket approval covers a later run, a draft or a ticket. This is a workflow rule, not a billing cap. Never buy credits, enable auto-recharge or substitute another model on behalf of the Product Owner.
 
 **Offline check.** Run from the project root inside the sandbox (`sbx exec -it cooking-challenge bash`). Use the `dev` container with dependencies and Playwright Chromium installed as for Storybook. On a fresh container, run `docker compose run --rm dev npm run pretest` once to populate the browser cache before going offline.
 
@@ -32,7 +32,7 @@ docker compose run --rm -T dev node --test scripts/preview-design.test.mjs
 
 The first checks the resolved model, mode and sample operations against OpenCode's permission rules. It does not make tool calls as Astra or verify paid access. The second renders a disposable, non-product fixture and checks the PNG dimensions and that changing the background changes each image. Neither needs inference.
 
-**Live check, only with separate authorization.** Confirm `opencode models` lists the exact Console ID and that you have credits. In a new developer chat, ask for a visual mockup on a full draft with linked UX and explicitly authorize creation and inspection for that draft. Verify the subagent used the Console ID. The designer reads the draft and UX files directly and writes standalone HTML with inline CSS under `docs/design/`. The developer checks for static, self-contained markup and renders each file, for example:
+**Live check, only with separate authorization.** Confirm `opencode models` lists the exact Console ID and that you have credits. In a new developer chat, ask for a visual mockup on a full draft with linked UX, and authorize each run individually as it comes: your yes for the creation run first, then your yes for every inspection run — including re-inspections after revisions — before that run starts. Verify the subagent used the Console ID. The designer reads the draft and UX files directly and writes standalone HTML with inline CSS under `docs/design/`. The developer checks for static, self-contained markup and renders each file, for example:
 
 ```bash
 docker compose run --rm -T dev node scripts/preview-design.mjs docs/design/example.html
