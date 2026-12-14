@@ -86,16 +86,26 @@ export const Expanded: Story = {
     });
     await expect(active.querySelector(".cc-check")).toBeInTheDocument();
 
-    // Opening landed focus on the checked option; the arrow moves.
+    // Opening landed focus on the checked option; the arrows advance
+    // the roving tab stop, and the check stays where it was.
     await expect(active).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}");
-    const next =
+    const after =
       routing.locales[
         (routing.locales.indexOf(locale) + 1) % routing.locales.length
       ];
     await expect(
-      canvas.getByRole("radio", { name: labels.languageNames[next] }),
+      canvas.getByRole("radio", { name: labels.languageNames[after] }),
     ).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    const afterTwo =
+      routing.locales[
+        (routing.locales.indexOf(locale) + 2) % routing.locales.length
+      ];
+    await expect(
+      canvas.getByRole("radio", { name: labels.languageNames[afterTwo] }),
+    ).toHaveFocus();
+    await expect(active).toHaveAttribute("aria-checked", "true");
 
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
@@ -133,6 +143,50 @@ export const Switches: Story = {
         }),
       ).toHaveAttribute("aria-expanded", "false");
     }
+
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// The keyboard-entered focus-visible state of doc-5: tabbing reaches
+// the disclosure, Enter opens it, focus lands on the checked option with
+// the visible ring, and the arrows walk the roving tab stop around.
+export const FocusVisible: Story = {
+  render: () => (
+    <div className="p-4">
+      <LocaleSwitcher />
+    </div>
+  ),
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const locale = (globals.locale as Locale) ?? routing.defaultLocale;
+    const labels = uiLabelsFor(locale);
+
+    // Tab lands on the disclosure, Enter opens it: focus-visible.
+    const disclosure = canvas.getByRole("button", {
+      name: `${labels.language}: ${labels.languageNames[locale]}`,
+    });
+    await userEvent.tab();
+    await expect(disclosure).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    const checked = canvas.getByRole("radio", {
+      name: labels.languageNames[locale],
+    });
+    await expect(checked).toHaveFocus();
+    await expect(checked).toHaveAttribute("aria-checked", "true");
+
+    // The arrows walk the roving tab stop the full way around and back.
+    for (let step = 1; step <= routing.locales.length; step += 1) {
+      await userEvent.keyboard("{ArrowDown}");
+      const expected =
+        routing.locales[
+          (routing.locales.indexOf(locale) + step) % routing.locales.length
+        ];
+      await expect(
+        canvas.getByRole("radio", { name: labels.languageNames[expected] }),
+      ).toHaveFocus();
+    }
+    await expect(checked).toHaveFocus();
 
     await expectNoOverflowAtEveryViewport(canvasElement);
   },

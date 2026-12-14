@@ -32,30 +32,44 @@ export function LocaleSwitcher() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const optionsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  // The roving tab stop: null whenever the menu is closed, so the
+  // checked option holds it by default; keyboard and focus events move
+  // it while the menu is open, and closing hands it back.
+  const [rovingIndex, setRovingIndex] = useState<number | null>(null);
+  const checkedIndex = routing.locales.indexOf(locale);
+  const activeIndex = rovingIndex ?? checkedIndex;
 
-  // Opening the menu lands focus on the checked option, the disclosure
-  // pattern: the arrows then move between options from there.
+  // Opening the menu lands focus on the roving option, the disclosure
+  // pattern; the effect only focuses, never sets state.
   useEffect(() => {
     if (open) {
-      optionsRef.current[routing.locales.indexOf(locale)]?.focus();
+      optionsRef.current[activeIndex]?.focus();
     }
-  }, [open, locale]);
+  }, [open, activeIndex]);
 
   const switchTo = (target: Locale) => {
+    setRovingIndex(null);
     setOpen(false);
     router.push(pathname, { locale: target });
   };
 
-  // The radiogroup keyboard pattern: arrows and Home/End move between
-  // the options, since only the checked one joins the tab order.
+  const toggle = () => {
+    if (open) {
+      setRovingIndex(null);
+    }
+    setOpen(!open);
+  };
+
+  // The radiogroup keyboard pattern: arrows and Home/End move the roving
+  // tab stop from wherever it stands, since only that option joins the
+  // tab order.
   const onKeyDown = (event: KeyboardEvent) => {
     const order = routing.locales;
-    const active = order.indexOf(locale);
     let next: number | null = null;
     if (event.key === "ArrowDown") {
-      next = (active + 1) % order.length;
+      next = (activeIndex + 1) % order.length;
     } else if (event.key === "ArrowUp") {
-      next = (active - 1 + order.length) % order.length;
+      next = (activeIndex - 1 + order.length) % order.length;
     } else if (event.key === "Home") {
       next = 0;
     } else if (event.key === "End") {
@@ -63,6 +77,7 @@ export function LocaleSwitcher() {
     }
     if (next !== null) {
       event.preventDefault();
+      setRovingIndex(next);
       optionsRef.current[next]?.focus();
     }
   };
@@ -75,7 +90,7 @@ export function LocaleSwitcher() {
         aria-label={`${t("language")}: ${tName(locale)}`}
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
         {tName(locale)}
         <span className="cc-switch-chevron" aria-hidden="true" />
@@ -89,7 +104,7 @@ export function LocaleSwitcher() {
           onKeyDown={onKeyDown}
         >
           {routing.locales.map((option, index) => {
-            const active = option === locale;
+            const checked = option === locale;
             return (
               <button
                 key={option}
@@ -99,13 +114,14 @@ export function LocaleSwitcher() {
                 type="button"
                 role="radio"
                 lang={option}
-                aria-checked={active}
-                tabIndex={active ? 0 : -1}
+                aria-checked={checked}
+                tabIndex={index === activeIndex ? 0 : -1}
                 className="cc-switch-option"
+                onFocus={() => setRovingIndex(index)}
                 onClick={() => switchTo(option)}
               >
                 {tName(option)}
-                {active && <Check />}
+                {checked && <Check />}
               </button>
             );
           })}
