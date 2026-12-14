@@ -60,7 +60,7 @@ export function CourseIllustration({
         .filter(Boolean)
         .join(" ")}
     >
-      <Art className={size === "panel" ? "cc-art-panel" : null} />
+      <Art className={size === "panel" ? "cc-art-panel" : undefined} />
     </div>
   );
 }
