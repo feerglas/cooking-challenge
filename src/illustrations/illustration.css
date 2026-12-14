@@ -16,11 +16,20 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
-  border-radius: calc(var(--card) - var(--s2));
 }
 .cc-art-panel {
   width: min(100%, var(--small-sketch));
 }
+/*
+ * The scene wash paints the block around a character, not the
+ * character: a container that fills the surrounding box, rounded to
+ * the card's inner corner (doc-6, .scene of the accepted mockups).
+ */
+.cc-scene {
+  border-radius: calc(var(--card) - var(--s2));
+}
+/* The one exception is the chooser's thumbnail, where the accepted
+ * mockup paints the wash directly on the compact svg, pill-rounded. */
 .cc-art-thumb {
   width: var(--thumb);
   flex: none;

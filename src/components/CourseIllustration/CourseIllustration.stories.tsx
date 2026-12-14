@@ -21,14 +21,18 @@ type Story = StoryObj<typeof meta>;
 // The character sheet of the accepted design, rendered from the roster
 // so what the Product Owner compares against
 // docs/design/course-illustrations.html is exactly what ships: every
-// character once, on its own wash, under its catalogue name.
+// character once on its own wash, in the sheet's own card chrome, under
+// its catalogue name.
 function RosterSheet() {
   const tName = useTranslations("ui.characterNames");
 
   return (
     <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-3 xl:grid-cols-4">
       {CHARACTER_IDS.map((id) => (
-        <figure key={id} className="flex flex-col gap-2">
+        <figure
+          key={id}
+          className="flex flex-col gap-3 rounded-[var(--card)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--lift)]"
+        >
           <CourseIllustration id={id} />
           <figcaption className="text-center font-semibold">
             {tName(id)}

@@ -82,6 +82,11 @@ export const AutoExpanded: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(options[0]).toHaveFocus();
 
+    // The state acceptance criterion 4 was written for: the full
+    // twenty-five-option menu with the longest German and French names,
+    // measured while it is open.
+    await expectNoOverflowAtEveryViewport(canvasElement);
+
     // Escape closes the menu back onto the disclosure.
     await userEvent.keyboard("{Escape}");
     const trigger = canvas.getByRole("button", {
@@ -177,6 +182,9 @@ export const PickedExpanded: Story = {
     });
     await expect(picked).toHaveAttribute("aria-checked", "true");
     await expect(picked.querySelector(".cc-check")).toBeInTheDocument();
+
+    // Overflow judged while the menu is open, the widest state.
+    await expectNoOverflowAtEveryViewport(canvasElement);
 
     await userEvent.click(
       canvas.getByRole("radio", { name: labels.characterNames.melon }),

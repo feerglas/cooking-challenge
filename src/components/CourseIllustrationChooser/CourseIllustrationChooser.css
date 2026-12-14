@@ -14,6 +14,17 @@
   border-top: 1px solid var(--line);
   padding-top: var(--s4);
 }
+/* The closed chooser sits on the accepted space-between row: the
+ * Illustration label on the left, the compact trigger pill on the
+ * right. */
+.cc-chooser-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  justify-content: space-between;
+  font: var(--label);
+}
 .cc-chooser-label {
   display: block;
   font: var(--label);
@@ -31,7 +42,6 @@
   border-radius: var(--pill);
   padding: 0 var(--s3);
   min-height: var(--action);
-  margin-top: var(--s2);
   max-width: 100%;
   overflow-wrap: anywhere;
 }

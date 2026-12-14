@@ -1,5 +1,3 @@
-import type { ComponentPropsWithoutRef } from "react";
-
 import { ILLUSTRATION_REGISTRY } from "../../illustrations/registry";
 import {
   washFor,
@@ -14,10 +12,7 @@ import {
  */
 export type IllustrationSize = "thumb" | "panel" | "full";
 
-export interface CourseIllustrationProps extends Omit<
-  ComponentPropsWithoutRef<"svg">,
-  "children"
-> {
+export interface CourseIllustrationProps {
   /** The stored or chosen roster id; it arrives as a prop, never fetched. */
   id: CharacterId;
   /**
@@ -29,28 +24,43 @@ export interface CourseIllustrationProps extends Omit<
   wash?: SceneWash;
   /** See {@link IllustrationSize}; the recipient's full sketch is the default. */
   size?: IllustrationSize;
+  className?: string;
 }
 
 /**
  * One character rendered wherever the accepted design draws it
  * (TASK-16): decorative, presentational, the component from the
  * central registry. The artwork itself lives one file per character in
- * src/illustrations/ (decision-3).
+ * src/illustrations/ (decision-3). The scene wash paints the block
+ * around the character - except on the chooser's thumbnail, where the
+ * accepted mockup paints the compact svg itself.
  */
 export function CourseIllustration({
   id,
   wash,
   size = "full",
   className,
-  ...rest
 }: CourseIllustrationProps) {
   const Art = ILLUSTRATION_REGISTRY[id];
+  const sceneWash = wash ?? washFor(id);
 
-  const classes = [
-    size === "full" ? null : `cc-art-${size}`,
-    wash ? `cc-wash-${wash}` : `cc-wash-${washFor(id)}`,
-    className,
-  ].filter(Boolean);
+  if (size === "thumb") {
+    return (
+      <Art
+        className={["cc-art-thumb", `cc-wash-${sceneWash}`, className]
+          .filter(Boolean)
+          .join(" ")}
+      />
+    );
+  }
 
-  return <Art className={classes.join(" ")} {...rest} />;
+  return (
+    <div
+      className={["cc-scene", `cc-wash-${sceneWash}`, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <Art className={size === "panel" ? "cc-art-panel" : null} />
+    </div>
+  );
 }

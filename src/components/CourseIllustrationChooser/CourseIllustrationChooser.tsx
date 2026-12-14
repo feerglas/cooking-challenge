@@ -125,34 +125,42 @@ export function CourseIllustrationChooser({
       className={["cc-chooser", className].filter(Boolean).join(" ")}
       ref={rootRef}
     >
-      <span id={labelId} className="cc-chooser-label">
-        {t("illustration")}
-      </span>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="cc-chooser-trigger"
-        aria-labelledby={`${labelId} ${valueId}`}
-        aria-describedby={helperId}
-        aria-expanded={open}
-        aria-controls={optionsId}
-        onClick={() => {
-          if (open) {
-            setRovingIndex(null);
-          }
-          setOpen(!open);
-        }}
-      >
-        {value === "auto" ? (
-          <span id={valueId}>{t("illustrationAuto")}</span>
-        ) : (
-          <>
-            <CourseIllustration id={value} wash={washFor(value)} size="thumb" />
-            <span id={valueId}>{tName(value)}</span>
-          </>
-        )}
-        <span className="cc-chooser-chevron" aria-hidden="true" />
-      </button>
+      {/* The closed chooser on the accepted space-between row: label
+          left, compact trigger right. */}
+      <div className="cc-chooser-field">
+        <span id={labelId} className="cc-chooser-label">
+          {t("illustration")}
+        </span>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="cc-chooser-trigger"
+          aria-labelledby={`${labelId} ${valueId}`}
+          aria-describedby={helperId}
+          aria-expanded={open}
+          aria-controls={open ? optionsId : undefined}
+          onClick={() => {
+            if (open) {
+              setRovingIndex(null);
+            }
+            setOpen(!open);
+          }}
+        >
+          {value === "auto" ? (
+            <span id={valueId}>{t("illustrationAuto")}</span>
+          ) : (
+            <>
+              <CourseIllustration
+                id={value}
+                wash={washFor(value)}
+                size="thumb"
+              />
+              <span id={valueId}>{tName(value)}</span>
+            </>
+          )}
+          <span className="cc-chooser-chevron" aria-hidden="true" />
+        </button>
+      </div>
       <p id={helperId} className="cc-chooser-helper">
         {t("illustrationHelper")}
       </p>
@@ -175,6 +183,7 @@ export function CourseIllustrationChooser({
                 type="button"
                 role="radio"
                 aria-checked={checked}
+                aria-describedby={option === "auto" ? helperId : undefined}
                 tabIndex={index === activeIndex ? 0 : -1}
                 className="cc-chooser-option"
                 onFocus={() => setRovingIndex(index)}
