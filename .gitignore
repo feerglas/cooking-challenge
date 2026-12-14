@@ -9,6 +9,9 @@ next-env.d.ts
 # storybook
 /storybook-static/
 
+# Local Playwright renders for UI Designer handoffs
+/.design-previews/
+
 # misc
 *.tsbuildinfo
 

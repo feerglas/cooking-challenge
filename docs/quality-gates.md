@@ -4,6 +4,8 @@ The board has four columns: To Do, In Progress, In Review and Done. Work flows t
 
 New tickets start as drafts. The Product Owner approves a ticket by promoting its draft to To Do on the board.
 
+When [visual design is required](workflow.md#visual-design), the developer must link the mockup and opening instructions and record image inspection at the five doc-4 widths. Missing or blocked work is not ready. Promotion accepts the linked visual. `ux` checks the implementation against it from source; you compare the actual page or story before accepting the result. A Playwright render alone is not visual inspection.
+
 | Move                    | Gate                                                     | Read it with                     |
 | ----------------------- | -------------------------------------------------------- | -------------------------------- |
 | To Do → In Progress     | Definition of Ready                                      | `backlog doc view doc-1 --plain` |

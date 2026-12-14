@@ -22,5 +22,5 @@ definition_of_done:
   - "Reviewed by someone other than the author; findings resolved"
   - "No secrets or credentials added; new dependencies justified in the ticket"
   - "Affected documentation and decision records updated"
-  - "Final summary written, with the evidence for each acceptance criterion and how to try the result; leftover work filed as new tickets"
+  - "Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets"
   - "Accepted by the Product Owner"

@@ -32,7 +32,7 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 
 1. **Request.** When the Product Owner asks for a feature, an improvement or a fix, write a draft ticket first (type `feature`, `enhancement` or `bug`). Ask about anything unclear instead of guessing. Change no code without a ticket that is "In Progress".
 2. **Specification.** The draft's description and acceptance criteria are the specification. Add the design and the proposal where the Team section requires them, have the draft reviewed, then tell the Product Owner it is ready. Do this only for the drafts next in order, so that at most three wait for the Product Owner at a time. Write later work as outlines: a draft with a title, a short description and the label `outline`, without design or review. Remove the label when you complete its specification.
-3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the design and the proposals linked from it. From then on, change its description and acceptance criteria only when the Product Owner says so.
+3. **Acceptance.** The Product Owner accepts a ticket by promoting its draft to "To Do". That also accepts the linked UX specification, visual mockups and proposals. From then on, change its description, acceptance criteria or approved visuals only when the Product Owner says so.
 4. **Work.** When asked to work without a ticket being named, take the "To Do" ticket with the highest priority, then the lowest ID, whose dependencies are all "Done". Check it against the Definition of Ready, set it to "In Progress" with yourself as assignee, and build it. One ticket per session.
 5. **Finish.** Write the final summary. It has three parts: what changed; the evidence, meaning the test or check that proves each acceptance criterion and the result of every check command as you ran it, with "not run" and the reason for any you could not run; and how the Product Owner can try the result, meaning the command that starts it, the page or story to open, and what to do and expect there. Then get the reviews the Team section requires, tick the Definition of Done items that are true, and commit the work to the local repository with the ticket ID in the message. Never add a remote or push unless an accepted ticket says so. Then move the ticket to "In Review" and tell the Product Owner it is waiting for acceptance and how to try it; they move it to "Done".
 6. **Learn.** When a review needs a second round, or the Product Owner sends a ticket back, add a ticket comment that starts with `Lesson:` and says in one sentence what would have prevented it. When the Product Owner asks for a retrospective, read the `Lesson:` comments and the review findings of the tickets finished since the last one, and write one draft labelled `process` that proposes changes to this file, the role files or the quality gates. Change none of them without that ticket.
@@ -48,20 +48,23 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 
 ## Team
 
-The default agent is the developer: it writes tickets and code, and calls the four roles in `.opencode/agents/` as subagents. No role can change code.
+The default agent is the developer: it writes tickets and code, and calls the five roles in `.opencode/agents/` as subagents. Only the developer changes application code.
 
 Before telling the Product Owner that a draft is ready for review, in this order:
 
-1. If the ticket adds or changes anything a user sees: `ux` writes the design.
-2. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
-3. `architect` reviews the draft and the design it links.
+1. For user-visible changes or an explicit visual request, `ux` writes or links the functional design.
+2. For a new screen, redesign, new visual pattern (including components without a precedent), theme or explicit visual request, call `ui-designer` for the mockup. Never for outlines; skip routine reuse, minor fixes and backend work unless explicitly requested. A required visual rules out `small`.
+3. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
+4. `architect` reviews the draft and its linked designs, including the visual handoff when required.
+
+**Visual handoff.** Follow [the preview instructions](docs/setup.md#ui-designer). `ui-designer` uses paid Console Astra outside Go. Confirm PO spend authorization before invoking it; never buy credits or substitute a model. Only this role writes mockup HTML under `docs/design/`. It has no shell: the developer handles all Backlog commands, including the overview, on its behalf. As developer, render every revision in `dev` and send all five PNG paths per file back to the designer for image inspection, not a review verdict. Link the final HTML paths, opening instructions and inspection result on the draft. Missing authorization, access, credits, mockup, renders or inspection: record the blocker and stop before readiness. Keep approved references stable across promotion.
 
 Then tell the Product Owner, and list the open questions from the design and the proposal.
 
 Before moving a ticket to "In Review", each one that applies:
 
 - `reviewer` reviews every ticket that changes code.
-- `ux` reviews what was built, when the ticket adds or changes anything a user sees.
+- `ux` reviews what was built against the linked UX and approved visuals when the ticket adds or changes anything a user sees. Include the mockup and matching page or story in the final summary for the Product Owner to compare visually.
 - `security` reviews, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies.
 - `architect` reviews, when the result of the ticket is a decision record or a document.
 
@@ -70,7 +73,7 @@ Small changes: a draft may carry the label `small` when it is a fix or a wording
 Rules:
 
 - Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.
-- Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Give it nothing else; it reads the rest itself.
+- Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Only the visual handoff also supplies file paths (draft, UX, mockups and renders); the role reads the rest itself.
 - A review is one comment on the ticket that starts with `Verdict: pass` or `Verdict: changes needed`. Answer every finding in one ticket comment, one line per finding: fixed, or not fixed and why. After "changes needed", have the role review once more. What is still disputed after that second review goes to the Product Owner; do not ask for a third.
 - Every session reads the whole ticket again, so write briefly. Keep the final summary under about 250 words and the implementation notes under five lines, and do not repeat in one section what another already says.
 - A decision record stays `proposed` until the Product Owner accepts it, by promoting a draft that links it or by saying so. Then set it to `accepted` and record in the ticket which of the two it was.

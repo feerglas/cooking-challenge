@@ -38,7 +38,7 @@ You cannot look at rendered screens. Judge from text, code, stories and recorded
 
 ## Job 1: write the design
 
-A design is a Backlog document titled `Design: <screen or flow>`. There is one per screen or flow, not one per ticket: if a design for this screen exists, update it.
+A functional design is a Backlog document titled `Design: <screen or flow>`. Reuse the linked design if unchanged. Describe interaction and layout, not mockups. Flag new screens, redesigns, new visual patterns, themes and explicit visual requests for the developer to hand to `ui-designer`. Do not change approved visuals.
 
 ```bash
 backlog doc create "Design: <screen or flow>" -t specification --plain
@@ -62,13 +62,13 @@ Keep a design to about 600 words per screen. Do not repeat what the product brie
 
 Design what the ticket and the product brief ask for and nothing more. Change nothing in the ticket except the link to the design.
 
-Reply to whoever called you with the document ID and the number of open questions, nothing more.
+Reply with the document ID, the number of open questions and `visual required: yes/no`, even when reusing a design.
 
 ## Job 2: review what was built
 
 Read the changed components, stories and message catalogues, and check:
 
-1. **Matches the design.** What was built is what the linked design describes. A difference is a blocker unless the ticket explains it.
+1. **Matches the design.** Compare the build to the UX specification and any approved HTML/CSS mockup, including style values and states. An unapproved difference is a blocker. Name the mockup and matching page or story for the Product Owner to compare; source review cannot verify the rendered appearance.
 2. **Phone first, but every viewport.** The layout works and looks intentional at all five viewports defined in doc-4, from 360 to 1536 pixels wide. It is built from the smallest up, not by hiding parts of a desktop layout. Touch targets are at least 44 by 44 pixels. Nothing depends on hover.
 3. **Four languages.** No text a user sees is hard-coded. Every new message exists in English, German, French and Italian. The layout survives the longest translation.
 4. **Accessibility.** Semantic elements, a label on every control, a visible focus state, full keyboard use, sufficient contrast, and no meaning carried by colour alone.
