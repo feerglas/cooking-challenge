@@ -1,11 +1,11 @@
 ---
 id: TASK-5
 title: Set up Storybook for the Next.js application
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:30Z'
-updated_date: '2026-12-14T10:45:39Z'
+updated_date: '2026-12-14T11:44:20Z'
 labels:
   - frontend
 dependencies: []
@@ -14,6 +14,7 @@ documentation:
   - decision-1
   - doc-4
 type: feature
+ordinal: 5000
 ---
 
 ## Description
@@ -49,7 +50,7 @@ Order: after the scaffold, before any component.
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

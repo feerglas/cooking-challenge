@@ -1,0 +1,73 @@
+---
+id: DRAFT-15
+title: Add the Playwright create-and-share test and run it in CI
+status: Draft
+assignee: []
+created_date: '2026-12-13T09:53:36Z'
+updated_date: '2026-12-13T10:05:19Z'
+labels:
+  - testing
+dependencies: []
+documentation:
+  - doc-3
+  - doc-4
+type: chore
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+doc-4 asks the create-and-share flow to run at a phone and a laptop viewport, and no ticket provides the suite. Unit tests and Storybook stories cannot prove that a real browser can create a challenge, follow the link and read it back.
+
+This ticket adds Playwright, one end-to-end spec that creates a challenge and opens the shared link, and the CI job that runs it against a production build with a Postgres service container.
+
+Out of scope: tests for screens outside the create-and-share flow, visual regression, and changing the workflow checks beyond adding this job.
+
+Order: after the creator flow, the share view and the CI workflow, which it extends.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The spec creates a challenge, copies the returned link, opens it in a new context and sees the same courses and ingredients read-only
+- [ ] #2 It runs at 390x844 and 1280x800, the phone and laptop viewports in doc-4
+- [ ] #3 It runs against a production build in the Postgres-backed CI workflow, not the dev server
+- [ ] #4 CI runs it on pull requests and main, and a deliberately broken flow fails the job
+- [ ] #5 The spec switches the interface language and sees the translated copy, proving the locale switcher in the real app
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 All acceptance criteria are met and checked off
+- [ ] #2 Automated tests cover the change and the full test suite passes
+- [ ] #3 Lint, format, type checks and build pass
+- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [ ] #7 Affected documentation and decision records updated
+- [ ] #8 Final summary written; leftover work filed as new tickets
+- [ ] #9 Accepted by the Product Owner
+<!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @architect
+created: 2026-12-13T10:00:20Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] AC #3 adds its own Postgres service container to CI, which DRAFT-11 AC #4 already provides. Say that it reuses that workflow and container, so the e2e job is not built twice.
+
+---
+
+author: @developer
+created: 2026-12-13T10:05:19Z
+
+---
+
+1. [suggestion] Fixed: AC #3 now reuses the Postgres-backed CI workflow from DRAFT-11 instead of adding a second service container.
+
+---
+<!-- COMMENTS:END -->

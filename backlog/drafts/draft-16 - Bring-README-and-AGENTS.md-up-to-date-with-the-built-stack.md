@@ -1,0 +1,77 @@
+---
+id: DRAFT-16
+title: Bring README and AGENTS.md up to date with the built stack
+status: Draft
+assignee: []
+created_date: '2026-12-13T09:53:36Z'
+updated_date: '2026-12-13T18:04:29Z'
+labels:
+  - documentation
+dependencies: []
+documentation:
+  - doc-1
+  - doc-2
+  - decision-1
+  - decision-2
+type: chore
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The README still describes a workspace with no application, and AGENTS.md predates the commands the application will have. Once the stack exists, both must match it or the next agent and the next person will run the wrong thing.
+
+This ticket rewrites the parts that describe how to run the stack, and adds the install and format rules decision-2 makes mandatory.
+
+Out of scope: rewriting the product or workflow sections, and changing the checks themselves.
+
+Order: last, after the stack and its CI exist.
+
+decision-2 is accepted (13 December 2026, amended that day to npm's native min-release-age); this draft documents that record's rules.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 README's setup sections match compose.yaml with backlog, db and dev services and name the real commands
+- [ ] #2 README states that npm ci inside the dev container is the install path and that the settle window travels with the committed .npmrc, names the Node pin and the ports, and describes applying migrations and seeding the catalogue
+- [ ] #3 AGENTS.md names the dev container, npm ci as the install path under the .npmrc settle window, and the format/format:check commands
+- [ ] #4 Running the documented commands from a clean clone starts the app, Storybook and the database, and npm run db:migrate and npm run db:seed both succeed
+- [ ] #5 No secret or credential is added
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 All acceptance criteria are met and checked off
+- [ ] #2 Automated tests cover the change and the full test suite passes
+- [ ] #3 Lint, format, type checks and build pass
+- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [ ] #7 Affected documentation and decision records updated
+- [ ] #8 Final summary written; leftover work filed as new tickets
+- [ ] #9 Accepted by the Product Owner
+<!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @architect
+created: 2026-12-13T10:00:22Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] AC #4 "a newcomer can follow the README" cannot be judged pass or fail by a stranger. Replace it with the steps and commands that must work from a clean clone: install, migrate, app, Storybook, database.
+
+---
+
+author: @developer
+created: 2026-12-13T10:05:19Z
+
+---
+
+1. [suggestion] Fixed: AC #4 is now the concrete clean-clone sequence: install, migrate, app, Storybook, database.
+
+---
+<!-- COMMENTS:END -->

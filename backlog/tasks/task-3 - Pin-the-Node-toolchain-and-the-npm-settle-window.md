@@ -1,11 +1,11 @@
 ---
 id: TASK-3
 title: Pin the Node toolchain and the npm settle window
-status: In Progress
+status: Done
 assignee:
   - '@opencode'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-13T18:11:06Z'
+updated_date: '2026-12-14T09:21:24Z'
 labels:
   - toolchain
   - infrastructure
@@ -14,6 +14,7 @@ documentation:
   - decision-1
   - decision-2
 type: chore
+ordinal: 2000
 ---
 
 ## Description
@@ -46,13 +47,13 @@ On 13 December 2026, with the ticket in progress, the Product Owner changed the 
 <!-- DOD:BEGIN -->
 - [x] #1 All acceptance criteria are met and checked off
 - [x] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -69,50 +70,7 @@ On 13 December 2026, with the ticket in progress, the Product Owner changed the 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Refactor per Product Owner instruction, 13 December 2026 (mid-ticket): the settle window moves from a wrapper script (install-deps.sh + computed --before + post-install registry verification) to npm's native min-release-age=3 in a committed .npmrc.
-
-Verified live in the dev container on npm 11.21.3 (bundled with Node 26.15.0):
-- npm config get min-release-age prints 3 from a project .npmrc.
-- Fresh resolution under a 2000-day window picked ms@2.1.3, published 2020-12-08 (2196 days): the newest settled version, correct.
-- Fresh resolution under a 3650-day window failed with ETARGET and installed nothing: the loud refusal.
-- npm ci and a no-op npm install under a 3650-day window kept the existing lockfile content: lockfile installs trust the lockfile and do not re-check ages. The lockfile is the enforcement point, as decision-2 already said; recorded there as an amended consequence and open risk.
-
-Deleted before commit, so nothing of the wrapper design remains in the tree: scripts/install-deps.sh, scripts/lib/settle-window.mjs, scripts/lib/verify-install.mjs, scripts/lib/settle-window.test.mjs, scripts/fixtures/publish-dates.json. No npm dependencies were added at any point; the tests use node:test only.
-
-Documentation updated beyond README (DoD #7): docs/setup.md now describes both compose services instead of one, names Dockerfile.dev/.nvmrc/.npmrc in the file table, says the dev container is defined (not proposed), drops Node from the "Not set up yet" list, and removes dev-agents-dev:26.15.0 in "Removing everything".
-
-Evidence transcripts, recorded verbatim against the final image dev-agents-dev:26.15.0 (rebuilt after the review fixes; all commands run inside the dev service on 13 December 2026):
-
-$ docker compose run --rm dev node -v
-v26.15.0
-
-$ docker compose run --rm dev asdf current nodejs
-Name            Version         Source            Installed
-nodejs          26.15.0         /workspace/.nvmrc true
-
-plugin commit, pinned 779c8dc84b3bdab38c2c80622d315c2c3267f74b -> rev-parse HEAD: 779c8dc84b3bdab38c2c80622d315c2c3267f74b
-node-build commit, pinned 3bddc03646fea2d06ce726ddf705a8ba15092e0a -> rev-parse HEAD: 3bddc03646fea2d06ce726ddf705a8ba15092e0a
-ASDF_NODEJS_SKIP_NODEBUILD_UPDATE=1
-
-$ docker compose run --rm dev npm config get min-release-age
-3
-
-$ docker compose run --rm dev node --test scripts/
-ok .nvmrc pins exactly Node 26.15.0
-ok no second version file exists beside .nvmrc
-ok .npmrc enforces the three-day settle window
-# tests 3, pass 3, fail 0
-
-AC #5, live in the dev container, package ms from registry.npmjs.org, candidates 2.0.0 (2017, 3498 days old), 2.1.2 (2019, 2747 days), 2.1.3 (2020, 2196 days), range ^2.0.0, scratch dir with the pin and one .npmrc line per case:
-- min-release-age=3650, npm install -> "npm error code ETARGET", exit non-zero, nothing installed: every candidate is inside the window and npm refuses instead of taking something newer.
-- min-release-age=2300, npm install -> resolved ms@2.1.2: the NEWER candidate 2.1.3 is inside the window and refused; the newest settled candidate wins.
-- min-release-age=2000, npm install -> resolved ms@2.1.3: newest overall and settled.
-
-Checks that exist for this change and pass: docker compose build dev (image built), docker compose config -q (compose.yaml valid), docker compose run --rm dev node --test scripts/ (3/3). npm run lint/typecheck/build/format:check: not run; they do not exist yet (no package.json before the scaffold), and decision-2's follow-up list assigns the format scripts to DRAFT-5 and CI to DRAFT-11. No test, lint rule or threshold that exists was weakened or skipped.
-
-Round-2 security fix verified (13 December 2026): the image was rebuilt without asdf plugin add. The plugin and node-build directories are created by fetching only the pinned commits (git init, remote add, fetch --depth 1 origin <sha>, checkout FETCH_HEAD, rev-parse assert), so no upstream hook can execute before the pin is in place. Transcript against the rebuilt image: node -v -> v26.15.0; asdf current nodejs -> 26.15.0 from /workspace/.nvmrc; plugin rev-parse HEAD -> 779c8dc84b3bdab38c2c80622d315c2c3267f74b; node-build rev-parse HEAD -> 3bddc03646fea2d06ce726ddf705a8ba15092e0a; asdf plugin list --urls -> nodejs https://github.com/asdf-vm/asdf-nodejs.git (read from the origin remote; the plugin add had written no metadata files); node --test scripts/ -> 3/3 pass.
-
-Also corrected after the round-2 reviews: my first Alternatives amendment had pasted decision-1's stack list into decision-2 by mistake; the record now carries its own six alternatives with only #4 reworded, and the Context pointer names the TASK-3 review comments (which quote the old mechanism) instead of a git history that was never committed.
+Per the Product Owner's instruction of 13 December 2026 the settle window is npm's native min-release-age=3 in .npmrc; the install-deps.sh wrapper design was deleted before commit.\nEvidence transcripts: consolidated in the evidence comment of 14 December 2026.\nNo npm dependencies were added; the tests use node:test only.\nThe Product Owner settled DoD #3 and DoD #5 on 14 December 2026.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -316,44 +274,34 @@ Answer to the architect round-2 review (comment #14):
 1. Fixed: decision-2's Alternatives are restored to the record's own six items, with only #4 carrying the amended pnpm/yarn wording; the stack alternatives that my first amendment pasted there by mistake are gone.\n2. Fixed: the Context parenthetical now says the superseded mechanism is quoted in the review comments on TASK-3, which is true, instead of claiming a git history the record was never part of.
 
 ---
+
+author: @developer
+created: 2026-12-14T09:20:08Z
+
+---
+
+14 December 2026: the Product Owner accepted everything on this ticket, settling the two open Definition of Done items — #3 (the checks that exist pass; the four npm scripts arrive with DRAFT-5 and DRAFT-11) and #5 (the two-round reviews ended with every finding fixed or answered, evidence below).
+
+Evidence transcripts, consolidated (13 December 2026, all inside the dev service):
+- node -v -> v26.15.0
+- asdf current nodejs -> nodejs 26.15.0, source /workspace/.nvmrc; no .tool-versions exists
+- asdf plugin list --urls -> nodejs https://github.com/asdf-vm/asdf-nodejs.git; plugin rev-parse HEAD -> 779c8dc84b3bdab38c2c80622d315c2c3267f74b; node-build rev-parse HEAD -> 3bddc03646fea2d06ce726ddf705a8ba15092e0a; ASDF_NODEJS_SKIP_NODEBUILD_UPDATE=1
+- npm config get min-release-age -> 3
+- node --test scripts/ -> 3/3 pass: .nvmrc pins exactly 26.15.0; no second version file; exactly one min-release-age=3 assignment
+- AC #5 with ms@^2.0.0 (registry.npmjs.org; candidates 2.0.0 2017, 2.1.2 2019, 2.1.3 2020): min-release-age=3650 -> npm error code ETARGET, exit non-zero, nothing installed; =2300 -> resolved ms@2.1.2, the newer 2.1.3 refused as too fresh; =2000 -> resolved ms@2.1.3, newest and settled
+- docker compose build dev succeeded; docker compose config -q valid
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-What changed
+**What changed** — .nvmrc pins Node 26.15.0. Dockerfile.dev builds the dev-only image: debian:bookworm-slim pinned by digest, asdf v0.20.2 from its checksum-verified release, the asdf-nodejs plugin and node-build fetched directly at pinned commits (no `asdf plugin add`; no unpinned hook executes), legacy_version_file reading .nvmrc, and a build check that fails if `node -v` disagrees. compose.yaml adds the dev service, which prints its Node version on start and stays running. The settle window is npm's own: .npmrc sets min-release-age=3, so every npm command in this repo resolves only versions published over three days ago; the wrapper-script design was deleted before commit per the Product Owner's instruction, decision-2 amended, DRAFT-5/11/16 aligned. scripts/toolchain.test.mjs guards the pins offline; README and docs/setup.md document it all. Committed as d84ec09.
 
-The repository pins its Node toolchain and enforces a three-day dependency settle window. .nvmrc contains exactly 26.15.0. Dockerfile.dev builds a development-only image from debian:bookworm-slim pinned by digest, installs asdf v0.20.2 from its checksum-verified release, and places the asdf-nodejs plugin and the node-build snapshot at pinned commits by fetching those commits directly — never through `asdf plugin add`, whose post-plugin-add hook would run unpinned upstream code as root — with ASDF_NODEJS_SKIP_NODEBUILD_UPDATE=1 so installs never auto-update node-build. The image reads the version through asdf legacy_version_file and fails the build if node -v ever disagrees with .nvmrc. compose.yaml gains a dev service that builds the image, mounts the repository at /workspace, prints its Node version on start and stays running.
+**Evidence** (transcripts in the evidence comment) — AC1/AC2: `node -v` → v26.15.0; `asdf current` → 26.15.0 from /workspace/.nvmrc; no .tool-versions. AC3: `npm config get min-release-age` → 3. AC4: `node --test scripts/` → 3/3. AC5, ms@^2.0.0 (2.0.0 2017, 2.1.2 2019, 2.1.3 2020): a 3650-day window → ETARGET, non-zero exit; 2300-day → ms@2.1.2, the newer 2.1.3 refused; 2000-day → ms@2.1.3. AC6: README names the pin, container, window and npm ci as the install path.
 
-The settle window is npm's own setting: the committed .npmrc sets min-release-age=3, so every npm command in this repository — dev container, CI, the Vercel build — resolves only versions published more than three days ago. There is no wrapper script: per the Product Owner's instruction of 13 December 2026, the install-deps.sh design was deleted before commit, decision-2 was amended to record the native mechanism, and the three drafts that still mandated the wrapper were aligned. scripts/toolchain.test.mjs guards the pins with no network and no clock; README and docs/setup.md describe the container, the window and the commands.
+**Checks** — image built, compose config valid, tests 3/3. npm test/lint/typecheck/build/format:check: not run; no package.json before the scaffold (DRAFT-5/DRAFT-11 own them). DoD #3/#5 settled by the Product Owner, 14 December 2026.
 
-Evidence, per acceptance criterion
-
-- AC1: .nvmrc contains exactly "26.15.0" and docker compose run --rm dev node -v printed v26.15.0 (transcript in the implementation notes).
-- AC2: docker compose run --rm dev asdf current nodejs printed version 26.15.0 with source /workspace/.nvmrc, and no .tool-versions exists (asserted by the test).
-- AC3: .npmrc sets min-release-age=3 and docker compose run --rm dev npm config get min-release-age printed 3.
-- AC4: docker compose run --rm dev node --test scripts/ passed 3/3: the pin, the absence of a second version file, and exactly one window assignment.
-- AC5: live in the dev container with ms@^2.0.0 (candidates 2.0.0 from 2017, 2.1.2 from 2019, 2.1.3 from 2020): a 3650-day window produced npm error code ETARGET and a non-zero exit with nothing installed; a 2300-day window refused the newer 2.1.3 and resolved 2.1.2, the newest settled candidate; a 2000-day window resolved 2.1.3. Transcripts in the notes.
-- AC6: README documents the pin, the dev container commands and the window, states the window travels with the committed .npmrc wherever npm runs in this repo, and documents npm ci inside the dev container as the install command; docs/setup.md was corrected where it still described one compose service or a merely proposed container.
-
-Checks as run
-
-- docker compose build dev: image dev-agents-dev:26.15.0 built, including the pinned plugin and node-build commits.
-- docker compose config -q: compose.yaml valid.
-- docker compose run --rm dev node --test scripts/: pass 3, fail 0.
-- npm test, npm run lint, npm run typecheck, npm run build, npm run format:check: not run — none of these commands exists yet, because there is no package.json before the scaffold; decision-2's follow-up work assigns the format scripts to DRAFT-5 and CI to DRAFT-11. No test, lint rule or threshold that exists was weakened or skipped.
-
-Definition of Done items left for the Product Owner
-
-- DoD #3 (lint, format, type checks and build pass) is left unchecked: the commands do not exist before the scaffold, so the item cannot honestly be ticked for this ticket. The checks that do exist for this change pass: the image builds, compose validates, and the test suite is green. The Product Owner settles whether that satisfies the item here or whether it belongs to the scaffold ticket by nature.
-- DoD #5 (reviewed by someone other than the author; findings resolved) is left unchecked: every finding from the reviewer, security and architect reviews is fixed or answered on the ticket, and the security round-2 fix (fetching the pinned plugin commits without running plugin add) is verified by the rebuilt image's transcript, but the second-round verdicts were "changes needed" rather than "pass", so per the workflow the remaining judgement is the Product Owner's.
-
-How to try it
-
-- docker compose build dev, then docker compose run --rm dev node -v (expect v26.15.0) and docker compose run --rm dev npm config get min-release-age (expect 3).
-- Run the checks: docker compose run --rm dev node --test scripts/ (expect 3 passing).
-- Watch the window refuse something fresh: inside the dev container, in a scratch dir with a package.json depending on any package and an .npmrc whose min-release-age is larger than the package's age, npm install fails with ETARGET.
-- The board behaves as before; the dev service now also starts with docker compose up -d and prints its Node version.
-
-Leftover work: none new. DRAFT-5 (scaffold, engines.node and the format scripts) and DRAFT-11 (CI) already carry the amended mechanism.
+**Try it** — `docker compose build dev`; `docker compose run --rm dev node -v` (v26.15.0); `docker compose run --rm dev npm config get min-release-age` (3); `docker compose run --rm dev node --test scripts/` (3 passing).
 <!-- SECTION:FINAL_SUMMARY:END -->

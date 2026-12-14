@@ -1,11 +1,11 @@
 ---
 id: TASK-2
 title: Design the creator and recipient experience before any component
-status: In Review
+status: Done
 assignee:
   - '@opencode'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T09:23:53Z'
+updated_date: '2026-12-14T09:29:05Z'
 labels:
   - ux
   - design
@@ -16,6 +16,7 @@ documentation:
   - doc-4
   - doc-5
 type: feature
+ordinal: 3000
 ---
 
 ## Description

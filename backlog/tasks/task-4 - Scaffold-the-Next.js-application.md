@@ -1,11 +1,11 @@
 ---
 id: TASK-4
 title: Scaffold the Next.js application
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T10:05:19Z'
+updated_date: '2026-12-14T10:07:16Z'
 labels:
   - scaffold
 dependencies: []
@@ -15,6 +15,7 @@ documentation:
   - decision-2
   - doc-4
 type: feature
+ordinal: 4000
 ---
 
 ## Description
@@ -47,11 +48,11 @@ decision-2 is accepted (13 December 2026, amended that day to npm's native min-r
 - [x] #2 Automated tests cover the change and the full test suite passes
 - [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
