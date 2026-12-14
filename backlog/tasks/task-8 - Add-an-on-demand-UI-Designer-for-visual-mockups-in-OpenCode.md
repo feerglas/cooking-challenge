@@ -1,11 +1,11 @@
 ---
 id: TASK-8
 title: Add an on-demand UI Designer for visual mockups in OpenCode
-status: In Progress
+status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-14T11:38:45Z'
-updated_date: '2026-12-14T11:54:26Z'
+updated_date: '2026-12-14T11:58:44Z'
 labels:
   - process
   - agents
@@ -20,6 +20,7 @@ documentation:
   - doc-2
   - doc-4
 type: enhancement
+ordinal: 8000
 ---
 
 ## Description
@@ -49,7 +50,7 @@ The Product Owner needs to see new visual choices before approving implementatio
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with the evidence for each acceptance criterion and how to try the result; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

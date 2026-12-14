@@ -1,15 +1,16 @@
 ---
 id: TASK-6
 title: Move the dev Dockerfile to docker/dev/Dockerfile
-status: In Progress
+status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-14T11:22:02Z'
-updated_date: '2026-12-14T11:53:43Z'
+updated_date: '2026-12-14T11:58:43Z'
 labels:
   - small
 dependencies: []
 type: chore
+ordinal: 7000
 ---
 
 ## Description
@@ -43,7 +44,7 @@ Coordinate with DRAFT-19 if both are promoted: both touch the dev service in com
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with the evidence for each acceptance criterion and how to try the result; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
