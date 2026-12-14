@@ -1,11 +1,11 @@
 ---
 id: TASK-17
 title: Create the hosted remote and connect the Vercel projects
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T14:59:23Z'
+updated_date: '2026-12-14T14:59:46Z'
 labels:
   - infrastructure
   - process
