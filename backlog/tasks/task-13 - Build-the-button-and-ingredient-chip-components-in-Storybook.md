@@ -1,11 +1,11 @@
 ---
 id: TASK-13
 title: Build the button and ingredient-chip components in Storybook
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T17:12:34Z'
+updated_date: '2026-12-14T17:15:28Z'
 labels:
   - frontend
 dependencies: []
@@ -33,24 +33,24 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Button and IngredientChip exist in src/components with a colocated .stories.tsx
-- [ ] #2 Every story imports its labels from messages/*.json, and no literal user-visible string appears in a component or story
-- [ ] #3 Stories cover the states the design proposal defines for these two components, including disabled and limit reached
-- [ ] #4 No story overflows horizontally at 360 px in German and French
-- [ ] #5 Neither component fetches data or calls a server action; data arrives through props only
-- [ ] #6 The approved design proposal is linked from Documentation
+- [x] #1 Button and IngredientChip exist in src/components with a colocated .stories.tsx
+- [x] #2 Every story imports its labels from messages/*.json, and no literal user-visible string appears in a component or story
+- [x] #3 Stories cover the states the design proposal defines for these two components, including disabled and limit reached
+- [x] #4 No story overflows horizontally at 360 px in German and French
+- [x] #5 Neither component fetches data or calls a server action; data arrives through props only
+- [x] #6 The approved design proposal is linked from Documentation
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -215,4 +215,47 @@ decision-4 amended after review comment #9:
 3. [suggestion] Amended: the boundary is stated - Tailwind utilities stay the tool for layout and spacing composition in JSX (decision-1 stands, globals.css keeps @import "tailwindcss"), a component skin reads in one colocated CSS file, and a page route places its own styles in a CSS file colocated with the route, imported by the page.
 
 ---
+
+author: @developer
+created: 2026-12-14T17:13:00Z
+
+---
+
+Answers to the third reviewer round (comment 10, verdict changes needed):
+
+1. [blocker, decision-4 mockup claims] Fixed - the writing architect amended the record (commit a3f724d, with the amendment answering the three architect findings in comment 11): the mockups are now named as the visual source the skins port, not a naming source, with components.html's own short classes quoted; the cc- prefix is stated as an application convention TASK-13 introduced that alone guards collisions; the keyframe rule is one (every keyframe cc- prefixed) and the Tailwind boundary is stated for the page tickets. The reviewing architect is confirming the amended record.
+
+---
+
+author: @architect
+created: 2026-12-14T17:14:25Z
+
+---
+
+Verdict: pass
+
+1. [resolved] The mockup claims are now true in Context, Decision, Consequences and Alternatives 2-3: verified that no cc- string appears anywhere in docs/design/, that components.html speaks its own short names (:76 class="primary", :87 class="check" and class="remove"), and that the cited assertion still reads chip.querySelector(".cc-check") at IngredientChip.stories.tsx:58.
+2. [resolved] One keyframe rule: every keyframe cc- prefixed - cc-chip-select matches the shipped IngredientChip.css:41, and cc-picker-enter, cc-course-enter, cc-copy-confirm, cc-skeleton-breathe match the first TASK-13 draft (commit e254988); "doc-6 names the motion, not the keyframe identifier" agrees with the unprefixed motion table of doc-6.
+3. [resolved] The boundary is stated and matches the code: globals.css:1 keeps @import "tailwindcss" with the stack choice of decision-1 standing, the scaffolded page and story wrappers use utilities for layout only, skins read in colocated CSS, and the page-route rule names where page styles live.
+
+---
+
+author: @reviewer
+created: 2026-12-14T17:14:56Z
+
+---
+
+Verdict: pass
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: Button and IngredientChip exist as presentational components with colocated stories - the first components on the accepted design. globals.css carries the doc-6 token layer only (colour roles light and dark, illustration colours, typography, spacing, shape, focus, body); per decision-4, your instruction of 14 December, component skins live in colocated CSS files - Button.css, IngredientChip.css, the shared Check component folder. The ui labels from doc-5's fixed table landed in all four catalogues. Every story runs in en, de, fr and it, and each play function walks its own iframe through the five doc-4 viewports asserting no horizontal overflow.
+
+Evidence: AC1 files exist and render - npm test, 69/69 (16 stories x 4 locales, 5 node). AC2 labels from the catalogues - ux verdict pass (comment 5). AC3 all doc-5 states incl. disabled and limit reached - Button: Default, Primary, FullWidth, Danger, Share, Disabled, InFlight, FocusVisible; chip: Unselected, Selected (deselect still works at the limit), Blocked, Removable, ReadOnly, LongUnbrokenName. AC4 no overflow at 360 in German and French - measured by the viewport walk; a temporary probe proved each exact width before removal. AC5 props only, no fetch or server action - reviewer verdict pass (comment 14). AC6 doc-5 linked from Documentation, with doc-3, doc-4, doc-6, decision-1 and decision-4. Checks in the dev container, all exit 0: format:check, lint, typecheck, node --test scripts/ (30 pass), npm test (69 pass), next build. Not run: security review - not applicable, no user input, share links, secrets, database or dependencies. Reviews: reviewer pass (comment 14), ux pass (comment 5), architect pass on decision-4 (comment 13). Deviation awaiting your acceptance: a pressed chip that remounts (a picker closed and reopened) pops its check again; refuse it and the trigger gets tied to the gesture instead.
+
+How to try it: on your Mac run npm run storybook, open Button, IngredientChip and Check; flip the locale and theme toolbars and the five viewport presets, and compare docs/design/components.html (Button and IngredientChip, light and dark). Pull request: https://github.com/feerglas/cooking-challenge/pull/2 - its Vercel preview builds this branch.
+<!-- SECTION:FINAL_SUMMARY:END -->
