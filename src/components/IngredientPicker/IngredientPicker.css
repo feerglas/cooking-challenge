@@ -15,16 +15,24 @@
   display: block;
   font: var(--label);
 }
-.cc-picker-label {
-  margin-top: var(--s4);
-}
-.cc-picker-label + input,
-.cc-picker-group {
+/* The search label sits flush after the region's top padding; only the
+   Add-your-own label stands 16 px above the custom row. */
+.cc-picker-label + .cc-input,
+.cc-picker-custom {
   margin-top: var(--s2);
 }
-.cc-picker form .cc-input {
+.cc-picker-custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.cc-picker-custom .cc-input {
   flex: 1 1 9rem;
   width: auto;
+}
+.cc-picker-group,
+.cc-picker-own {
+  margin-top: var(--s4);
 }
 .cc-note {
   color: var(--muted);

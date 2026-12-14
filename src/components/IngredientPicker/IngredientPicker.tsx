@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "../Button/Button";
@@ -71,15 +71,17 @@ export function IngredientPicker({
     : catalogue;
 
   // A typed ingredient is trimmed on add (doc-5), and one that already
-  // sits in this course is refused here, in place. At the course limit
-  // no new ingredient can be added at all: the custom Add is disabled
-  // and submission returns early, while deselection keeps working.
+  // sits in this course is refused here, in place, whatever spelling it
+  // carries: the recipient must never read one ingredient twice in two
+  // spellings. At the course limit no new ingredient can be added at
+  // all: the custom Add is disabled and submission returns early,
+  // while deselection keeps working.
   const trimmedCustom = custom.trim();
   const duplicateCustom =
-    trimmedCustom.length > 0 && selected.includes(trimmedCustom);
+    trimmedCustom.length > 0 &&
+    selected.some((name) => name.toLowerCase() === trimmedCustom.toLowerCase());
 
-  const submitCustom = (event: FormEvent) => {
-    event.preventDefault();
+  const submitCustom = () => {
     if (limitReached || trimmedCustom.length === 0 || duplicateCustom) {
       return;
     }
@@ -123,10 +125,12 @@ export function IngredientPicker({
       {groups.length === 0 && (
         <p className="cc-note">{t("noIngredientMatches")}</p>
       )}
-      <label htmlFor={customId} className="cc-picker-label">
+      <label htmlFor={customId} className="cc-picker-label cc-picker-own">
         {t("addOwnIngredient")}
       </label>
-      <form className="flex flex-wrap gap-2" onSubmit={submitCustom}>
+      {/* A plain row, never a form: the create screen is itself a form
+          (doc-5), and a nested one would be dropped from the markup. */}
+      <div className="cc-picker-custom">
         <TextField
           id={customId}
           value={custom}
@@ -136,13 +140,14 @@ export function IngredientPicker({
           onChange={(event) => setCustom(event.target.value)}
         />
         <Button
-          type="submit"
+          type="button"
           variant="secondary"
           disabled={limitReached || trimmedCustom.length === 0}
+          onClick={submitCustom}
         >
           {t("add")}
         </Button>
-      </form>
+      </div>
       {duplicateCustom && (
         <ErrorMessage id={duplicateId}>{t("duplicateIngredient")}</ErrorMessage>
       )}

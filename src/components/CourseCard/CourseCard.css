@@ -2,8 +2,10 @@
  * The course card of doc-6 (TASK-14): a surface panel with 20 px
  * corners on the small solid offset shadow, as every mockup shows it -
  * a fieldset while the creator edits it, an article on the challenge
- * view. Colocated with the component per decision-4; tokens come from
- * src/app/globals.css.
+ * view. The vertical rhythm is the mockups' own: 8 px from the label
+ * row to the name input, 16 px down to the count, 8 px to the chips,
+ * 16 px to the Add ingredients toggle. Colocated with the component per
+ * decision-4; tokens come from src/app/globals.css.
  */
 .cc-card {
   padding: var(--s4);
@@ -11,10 +13,6 @@
   border: 1px solid var(--line);
   border-radius: var(--card);
   box-shadow: var(--lift);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  align-items: flex-start;
   max-width: 100%;
 }
 .cc-card-legend {
@@ -23,6 +21,9 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+.cc-card-row {
+  margin-bottom: var(--s2);
 }
 .cc-card-label {
   display: block;
@@ -34,8 +35,23 @@
   overflow-wrap: anywhere;
 }
 .cc-card-count {
+  margin-top: var(--s4);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+.cc-card-chips {
+  margin-top: var(--s2);
+}
+/* The error atom carries its own skin (src/components/ErrorMessage/);
+   only its place in the card's flow is laid out here. */
+.cc-card .cc-error {
+  margin-top: var(--s2);
+}
+.cc-card-toggle {
+  margin-top: var(--s4);
+}
+.cc-card-readonly .cc-card-chips {
+  margin-top: var(--s4);
 }
 
 /*

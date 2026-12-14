@@ -84,9 +84,9 @@ export function CourseCard({
   // the accepted design adds here is TASK-16's, composed later.
   if (readOnly) {
     return (
-      <article className="cc-card">
+      <article className="cc-card cc-card-readonly">
         <h2 className="cc-card-title">{name}</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="cc-card-chips flex flex-wrap gap-2">
           {ingredients.map((ingredient) => (
             <IngredientChip
               key={ingredient}
@@ -108,7 +108,7 @@ export function CourseCard({
       <legend className="cc-card-legend">
         {t("courseLegend", { n: index })}
       </legend>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="cc-card-row flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={nameId} className="cc-card-label">
           {t("courseName")}
         </label>
@@ -128,7 +128,7 @@ export function CourseCard({
         <ErrorMessage id={nameErrorId}>{t("courseNameError")}</ErrorMessage>
       )}
       <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="cc-card-chips flex flex-wrap gap-2">
         {ingredients.map((ingredient) => (
           <IngredientChip
             key={ingredient}
@@ -145,6 +145,7 @@ export function CourseCard({
       )}
       <Button
         variant="secondary"
+        className="cc-card-toggle"
         aria-expanded={pickerOpen}
         aria-describedby={ingredientError ? ingredientErrorId : undefined}
         onClick={onTogglePicker}

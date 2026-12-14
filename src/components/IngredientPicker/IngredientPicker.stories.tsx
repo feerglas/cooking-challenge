@@ -188,6 +188,13 @@ export const DuplicateCustom: Story = {
     await expect(canvas.getByText(labels.duplicateIngredient)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: labels.add }));
     await expect(args.onAddCustom).not.toHaveBeenCalled();
+    // Any spelling of a held ingredient is refused: a course holding
+    // Mint never accepts mint on top of it.
+    await userEvent.clear(custom);
+    await userEvent.type(custom, "mint");
+    await expect(canvas.getByText(labels.duplicateIngredient)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: labels.add }));
+    await expect(args.onAddCustom).not.toHaveBeenCalled();
     // A new ingredient is trimmed and handed to the course.
     await userEvent.clear(custom);
     await userEvent.type(custom, " smoked salt ");
