@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-14T09:59:01Z'
+updated_date: '2026-12-14T14:57:22Z'
 title: 'Technology stack: Next.js, Postgres, Storybook and Vercel'
 id: decision-1
 date: '2026-12-11T15:29:48Z'
@@ -34,6 +34,8 @@ On 13 December 2026 the Product Owner confirmed English as the language a bare v
 Also on 13 December 2026 the Product Owner settled the development toolchain in decision-2: Node 26.15.0 pinned in `.nvmrc`, `asdf` inside a development-only container, a three-day settle window for npm packages and a format check. That supersedes the Node version in the table below and the statement that no application container exists; everything else in this record stands.
 
 On 14 December 2026 the Product Owner changed the pinned Next.js major: the latest stable, Next.js 16, replaces 15 in the table below and in the scaffold wording of the follow-up list, so the application starts on the current major and follows its conventions (its `proxy` file convention replaces `middleware`, and `eslint-config-next` moves to the same major). Whether Storybook's `@storybook/nextjs-vite` framework tracks the new major is checked by the Storybook ticket, not assumed here. Everything else in this record stands.
+
+On 14 December 2026 TASK-17 created the hosted remote and wired the hosting: `origin` is github.com/feerglas/cooking-challenge with `main` pushed, the two Vercel projects are `cooking-challenge` (default Next.js build) and `cooking-challenge-storybook` (`npm run build-storybook`, output `storybook-static`), both connected to the repository with preview deployments on pull requests. Vercel selects only the Node major from the pins, so the hosted builds run Node 26.x; the exact patch is enforced by `engine-strict=true` in `.npmrc` (TASK-17), which fails any install or build attempted on another version. The open risk below that no remote exists is resolved, and the first follow-up item is satisfied. Everything else in this record stands.
 <!-- SECTION:CONTEXT:END -->
 
 ## Decision

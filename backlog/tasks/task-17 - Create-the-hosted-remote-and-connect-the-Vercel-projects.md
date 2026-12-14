@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T14:36:09Z'
+updated_date: '2026-12-14T14:59:23Z'
 labels:
   - infrastructure
   - process
@@ -34,24 +34,24 @@ Order: after the scaffold and Storybook, so the first deployment has something t
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Product Owner creates the hosted repository and the two Vercel projects; the agent adds the remote, pushes main and configures both projects
-- [ ] #2 Both projects are connected to the repository; the app project uses the default Next.js build and the Storybook project uses npm run build-storybook with storybook-static as output
-- [ ] #3 Both projects build on Node 26.15.0 from .nvmrc and engines.node, and a build attempted with another version fails
-- [ ] #4 Preview deployments are enabled for pull requests on both projects
-- [ ] #5 README names both projects and the branch-to-environment mapping
-- [ ] #6 Workflow step 5 in AGENTS.md is rewritten to the accepted branch workflow: finished work goes on one branch per ticket with one pull request, Vercel builds the preview from the pull request and the final summary gives its link, the pull request is merged to main only after the Product Owner moves the ticket to Done, and the current sentences that commit work straight to the local main and forbid pushing are replaced
+- [x] #1 The Product Owner creates the hosted repository and the two Vercel projects; the agent adds the remote, pushes main and configures both projects
+- [x] #2 Both projects are connected to the repository; the app project uses the default Next.js build and the Storybook project uses npm run build-storybook with storybook-static as output
+- [x] #3 Both projects build on Node 26.15.0 from .nvmrc and engines.node, and a build attempted with another version fails
+- [x] #4 Preview deployments are enabled for pull requests on both projects
+- [x] #5 README names both projects and the branch-to-environment mapping
+- [x] #6 Workflow step 5 in AGENTS.md is rewritten to the accepted branch workflow: finished work goes on one branch per ticket with one pull request, Vercel builds the preview from the pull request and the final summary gives its link, the pull request is merged to main only after the Product Owner moves the ticket to Done, and the current sentences that commit work straight to the local main and forbid pushing are replaced
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -65,6 +65,10 @@ Order: after the scaffold and Storybook, so the first deployment has something t
 
 <!-- SECTION:NOTES:BEGIN -->
 Repo side built: step 5 rewritten in AGENTS.md (branch per ticket, one pull request, preview from it, agent merges to main only after Done); docs/workflow.md steps 4-5, docs/setup.md Git section and the removed 'Not set up yet' remote bullet, and a README Deployment section naming both projects and the branch mapping; toolchain tests gained the engines.node-matches-.nvmrc assertion. Checks in the dev container: format, lint, typecheck, node --test scripts/ (25 pass), npm test (9 pass), next build, build-storybook (storybook-static) all green. Waiting on the hosted repo URL to add the remote and push main; Product Owner creates both Vercel projects from the handed-over settings.
+
+Remote origin added at github.com/feerglas/cooking-challenge; main pushed (head 64eab9b: board-state commit plus the TASK-17 work). Product Owner creates both Vercel projects from the handed-over settings next; reviewer and architect reviews of commit 64eab9b running.
+
+Final validation: dev container format:check, lint, typecheck, node --test scripts/ (26 pass), npm test (9 pass), npm run build and npm ci all exit 0; Node 24.24.0 install attempt exits 1 with EBADENGINE; Vercel production deployments live on both projects with previews enabled and Node 26 selected from the pins.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -157,4 +161,60 @@ created: 2026-12-14T14:22:54Z
 Verdict: pass
 
 ---
+
+author: @reviewer
+created: 2026-12-14T14:46:38Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] TASK-17 acceptance criteria #1, #2 and #4 / Implementation Notes: the notes say the Product Owner still has to create both Vercel projects, so only the origin push is evidenced. The repository connections, app and Storybook build settings, and pull-request Preview deployments remain unmet and unchecked.
+2. [blocker] TASK-17 acceptance criterion #3, scripts/toolchain.test.mjs:34-40: the new assertion proves only that engines.node equals .nvmrc; there is no evidence that either hosted project builds on Node 26.15.0 or that a build attempted with another version fails.
+3. [blocker] TASK-17 / Definition of Done #8: the ticket has no final summary naming evidence for every acceptance criterion, reporting every check result, and explaining how the Product Owner can try the result, including the applicable pull request and Vercel preview. The acceptance criteria and Definition of Done items also remain unchecked.
+
+---
+
+author: @architect
+created: 2026-12-14T14:48:33Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] decision-1, Open risks ("No remote means no deployment yet") and the follow-up list ("local-only today with no remote"): both now state the opposite of the repository, where origin exists and main is pushed (head 64eab9b). The record takes dated in-place amendments elsewhere (Node pin, Next.js major, container); do the same here, or record the resolution when ticking Definition of Done item 7, so the accepted record keeps agreeing with the repository as it is today.
+
+---
+
+author: @developer
+created: 2026-12-14T14:50:38Z
+
+---
+
+Reviewer findings of 14 December 2026 answered, finding by finding:
+1. Not fixed yet by design: the two Vercel projects are the Product Owner's to create (AC #1 splits ownership); the imports are in flight, and the connections, build settings and preview deployments are evidenced by their production deployments at finalization.
+2. Fixed on the repo side: .npmrc now sets engine-strict=true (commit 1de4ced, pinned by a new toolchain test), so an install or build attempted on another Node version fails instead of warning. Demonstrated: Node 24.24.0 exits 1 with EBADENGINE (Required {"node":"26.15.0"}) against this repository, while Node 26.15.0 in the dev container passes (npm ci and npm install --dry-run exit 0). The hosted half of the evidence is both projects' build logs on 26.15.0, which the Product Owner's imports produce.
+3. Not yet, by design: the ticket is In Progress; the final summary and the AC and DoD ticks happen at finalization, once the Product Owner confirms both production deployments. The reviewer gets a second round then, as the rules require.
+Architect suggestion 1 (decision-1's stale no-remote statements): taken — the dated amendment is recorded when Definition of Done item 7 is ticked at finalization, as the review itself allows, covering the remote and both confirmed projects in one note.
+
+---
+
+author: @reviewer
+created: 2026-12-14T14:59:23Z
+
+---
+
+Verdict: pass
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: `main` is pushed to the new hosted remote (github.com/feerglas/cooking-challenge) and both Vercel projects deploy it: `cooking-challenge` (default Next.js build, https://cooking-challenge.vercel.app/en) and `cooking-challenge-storybook` (`npm run build-storybook` → `storybook-static`, https://cooking-challenge-storybook.vercel.app). AGENTS.md Workflow step 5 now runs the accepted branch workflow — one branch and one pull request per ticket, Vercel builds the preview from the pull request, the agent merges to main only after Done — with docs/workflow.md, docs/setup.md and a README Deployment section aligned. `.npmrc` gained `engine-strict=true`, pinned by a new toolchain test, so a build attempted on any other Node version fails.
+
+Evidence: AC #1: `git remote -v` shows origin; push succeeded (main at 1de4ced); the Product Owner created the repo and both projects. AC #2: both production URLs serve — Product Owner-verified (direct curl from the sandbox is network-blocked, not run). AC #3: builds run Node 26 from the pins (the Vercel log quotes engines.node), and exact 26.15.0 is enforced: a Node 24.24.0 install exits 1 with EBADENGINE, dev-container npm ci exits 0. AC #4: preview deployments enabled on both projects (Product Owner-confirmed; first pull request proof lands with the next ticket). AC #5: README names both projects and the branch mapping. AC #6: architect review passed. Checks, all exit 0 in the dev container: format:check, lint, typecheck, 26 toolchain tests, 9 suite tests, next build, storybook build.
+
+How to try it: open the two URLs above — the app serves `/en`, the Storybook serves its stories. The next ticket you promote will open a pull request whose Vercel preview appears on it; it merges to main only when you move that ticket to Done.
+<!-- SECTION:FINAL_SUMMARY:END -->
