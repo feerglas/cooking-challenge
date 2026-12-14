@@ -32,6 +32,8 @@ export function LocaleSwitcher() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const optionsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const disclosureRef = useRef<HTMLButtonElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   // The roving tab stop: null whenever the menu is closed, so the
   // checked option holds it by default; keyboard and focus events move
   // it while the menu is open, and closing hands it back.
@@ -47,9 +49,33 @@ export function LocaleSwitcher() {
     }
   }, [open, activeIndex]);
 
-  const switchTo = (target: Locale) => {
+  // A tap outside the switcher closes the menu: on a phone the open
+  // menu pushes the page down, so a reader who opens it by accident
+  // must not have to reach back up to the header to close it.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setRovingIndex(null);
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  const close = () => {
     setRovingIndex(null);
     setOpen(false);
+    // Keep the keyboard user in the header instead of dropping them on
+    // the page body (the ux round of 14 December 2026).
+    disclosureRef.current?.focus();
+  };
+
+  const switchTo = (target: Locale) => {
+    close();
     router.push(pathname, { locale: target });
   };
 
@@ -62,8 +88,13 @@ export function LocaleSwitcher() {
 
   // The radiogroup keyboard pattern: arrows and Home/End move the roving
   // tab stop from wherever it stands, since only that option joins the
-  // tab order.
+  // tab order. Escape closes the menu back onto the disclosure.
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
     const order = routing.locales;
     let next: number | null = null;
     if (event.key === "ArrowDown") {
@@ -83,8 +114,9 @@ export function LocaleSwitcher() {
   };
 
   return (
-    <div className="cc-switch">
+    <div className="cc-switch" ref={rootRef}>
       <button
+        ref={disclosureRef}
         type="button"
         className="cc-switch-button"
         aria-label={`${t("language")}: ${tName(locale)}`}

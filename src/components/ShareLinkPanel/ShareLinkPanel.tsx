@@ -48,7 +48,7 @@ export function ShareLinkPanel({ link }: ShareLinkPanelProps) {
       <p className="cc-panel-text">{t("shareBody")}</p>
       <div className="cc-panel-url">{link}</div>
       {/* The feedback line is announced, not only shown (doc-5). */}
-      <div aria-live="polite" className="flex flex-col gap-2">
+      <div aria-live="polite">
         <Button variant="share" fullWidth onClick={copy}>
           {copyState === "copied" ? (
             <>

@@ -20,7 +20,7 @@
   border: 1px solid var(--ui);
   border-radius: var(--pill);
   padding: var(--s2) var(--s3);
-  min-height: var(--target);
+  min-height: var(--action);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -53,7 +53,7 @@
   color: var(--ink);
   background: var(--surface);
   border: 1px solid transparent;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   padding: var(--s2) var(--s3);
   min-height: var(--target);
   text-align: left;

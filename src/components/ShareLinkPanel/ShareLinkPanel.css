@@ -13,9 +13,6 @@
   border: 1px solid var(--success);
   border-radius: var(--card);
   box-shadow: var(--lift);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
   max-width: 100%;
 }
 .cc-panel-heading {
@@ -24,14 +21,23 @@
 .cc-panel-text {
   color: var(--muted);
   max-width: var(--measure);
+  margin-top: var(--s2);
 }
+/* The approved rhythm sets the link apart: 16 px above it, 12 px
+   under it, the one block the creator must read and select. */
 .cc-panel-url {
   overflow-wrap: anywhere;
   background: var(--page);
   border: 1px solid var(--ui);
   border-radius: var(--corner);
   padding: var(--s3);
+  margin: var(--s4) 0 var(--s3);
   user-select: all;
+}
+/* The error atom carries its own skin (src/components/ErrorMessage/);
+   only its place in the panel's flow is laid out here. */
+.cc-panel .cc-error {
+  margin-top: var(--s2);
 }
 
 /*

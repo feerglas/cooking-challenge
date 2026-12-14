@@ -54,6 +54,8 @@ export const Expanded: Story = {
   render: () => (
     <div className="p-4">
       <LocaleSwitcher />
+      {/* Click target for the outside-tap assertion below. */}
+      <div data-testid="outside" className="h-16" />
     </div>
   ),
   async play({ canvasElement, globals, userEvent }) {
@@ -107,6 +109,19 @@ export const Expanded: Story = {
     ).toHaveFocus();
     await expect(active).toHaveAttribute("aria-checked", "true");
 
+    // Escape closes the menu and hands focus back to the disclosure.
+    await userEvent.keyboard("{Escape}");
+    const disclosure = canvas.getByRole("button", {
+      name: `${labels.language}: ${labels.languageNames[locale]}`,
+    });
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(disclosure).toHaveFocus();
+
+    // A tap outside the switcher closes the menu as well.
+    await userEvent.click(disclosure);
+    await userEvent.click(canvas.getByTestId("outside"));
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
@@ -136,12 +151,13 @@ export const Switches: Story = {
         canvas.getByRole("radio", { name: labels.languageNames[option] }),
       );
       await expect(getRouter().push).toHaveBeenCalledWith(`/${option}`);
-      // The menu closes again over the header until it is wanted.
-      await expect(
-        canvas.getByRole("button", {
-          name: `${labels.language}: ${labels.languageNames[locale]}`,
-        }),
-      ).toHaveAttribute("aria-expanded", "false");
+      // The menu closes again over the header until it is wanted, and
+      // the reader who switched stays on the disclosure, not the body.
+      const disclosure = canvas.getByRole("button", {
+        name: `${labels.language}: ${labels.languageNames[locale]}`,
+      });
+      await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+      await expect(disclosure).toHaveFocus();
     }
 
     await expectNoOverflowAtEveryViewport(canvasElement);
