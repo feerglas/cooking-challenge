@@ -3,5 +3,11 @@
     "title": "Cooking challenge",
     "welcome": "Ancora niente da cucinare — questa pagina segnaposto conferma che lo scheletro funziona. Il creatore di sfide arriva presto.",
     "switchLocale": "Cambia lingua"
+  },
+  "Example": {
+    "heading": "Storybook è configurato",
+    "body": "Questo componente di esempio dimostra che traduzioni, i cinque viewport e la navigazione Next.js simulata funzionano prima che esista un componente reale.",
+    "pathnameLabel": "Percorso",
+    "localeLabel": "Lingua"
   }
 }

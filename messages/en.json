@@ -3,5 +3,11 @@
     "title": "Cooking challenge",
     "welcome": "Nothing to cook yet — this placeholder page confirms the scaffold is working. The challenge builder is coming.",
     "switchLocale": "Switch locale"
+  },
+  "Example": {
+    "heading": "Storybook is set up",
+    "body": "This fixture proves that translations, the five viewports and the mocked Next.js navigation work before any real component exists.",
+    "pathnameLabel": "Pathname",
+    "localeLabel": "Locale"
   }
 }

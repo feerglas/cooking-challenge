@@ -1,0 +1,107 @@
+import "../src/app/globals.css";
+
+import { useParams, usePathname } from "@storybook/nextjs-vite/navigation.mock";
+import type { Decorator, Preview } from "@storybook/react";
+import { NextIntlClientProvider } from "next-intl";
+
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import it from "../messages/it.json";
+import { routing, type Locale } from "../src/i18n/routing";
+
+// Every catalogue is available to the decorator, so the locale toolbar can
+// switch any story between the four languages without reloading (decision-1).
+const messages = { de, en, fr, it } as const;
+
+const localeNames: Record<Locale, string> = {
+  de: "Deutsch",
+  en: "English",
+  fr: "Français",
+  it: "Italiano",
+};
+
+// decision-1: every story is wrapped in NextIntlClientProvider, and the
+// next/navigation hooks the stories call are the nextjs-vite framework's
+// mocks, because there is no app router in Storybook. The decorator keeps
+// those mocks in step with the locale selected in the toolbar.
+const withIntl: Decorator = (Story, context) => {
+  const locale = (context.globals.locale as Locale) ?? routing.defaultLocale;
+
+  usePathname.mockImplementation(() => `/${locale}`);
+  useParams.mockImplementation(() => ({ locale }));
+
+  return (
+    <NextIntlClientProvider locale={locale} messages={messages[locale]}>
+      <Story />
+    </NextIntlClientProvider>
+  );
+};
+
+const preview: Preview = {
+  globalTypes: {
+    locale: {
+      description:
+        "Interface locale for every story (decision-1: en, de, fr, it).",
+      toolbar: {
+        icon: "globe",
+        items: routing.locales.map((locale) => ({
+          value: locale,
+          title: localeNames[locale],
+          right: locale,
+        })),
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    locale: routing.defaultLocale,
+    // Open every story at the doc-4 base case: mobile-first review starts
+    // at the narrowest width, and the automated a11y check runs there too.
+    // The viewport toolbar still switches to any preset.
+    viewport: { value: "small-phone" },
+  },
+  parameters: {
+    // One preset per viewport in doc-4, named as the document names them.
+    // Storybook 11 ships what used to be the viewport addon as a core
+    // feature, so the presets live here instead of in an addons entry.
+    viewport: {
+      options: {
+        "small-phone": {
+          name: "Small phone",
+          styles: { width: "360px", height: "800px" },
+          type: "mobile",
+        },
+        phone: {
+          name: "Phone",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+        "tablet-portrait": {
+          name: "Tablet portrait",
+          styles: { width: "768px", height: "1024px" },
+          type: "tablet",
+        },
+        laptop: {
+          name: "Laptop",
+          styles: { width: "1280px", height: "800px" },
+          type: "desktop",
+        },
+        "wide-desktop": {
+          name: "Wide desktop",
+          styles: { width: "1536px", height: "960px" },
+          type: "desktop",
+        },
+      },
+    },
+    // Lets the framework mount the App Router providers and activate the
+    // next/navigation mocks for stories that call usePathname/useParams.
+    nextjs: { appDirectory: true },
+    // Accessibility violations fail the story tests instead of warning
+    // (doc-2 item 4 requires accessibility checks to pass).
+    a11y: { test: "error" },
+  },
+  decorators: [withIntl],
+};
+
+export default preview;

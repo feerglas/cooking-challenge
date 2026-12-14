@@ -20,7 +20,14 @@ services:
     working_dir: /workspace
     volumes:
       - .:/workspace
+      # Storybook's Vitest addon runs stories in a real browser; playwright
+      # downloads its chromium build here, and a named volume keeps that
+      # multi-hundred-megabyte download across container recreations.
+      - playwright-browsers:/root/.cache/ms-playwright
     # Prints the pinned version on start, then stays up for
     # `docker compose exec dev ...`; one-off commands use
     # `docker compose run --rm dev <cmd>` instead.
     command: ["sh", "-c", "node -v && tail -f /dev/null"]
+
+volumes:
+  playwright-browsers:
