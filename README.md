@@ -59,7 +59,7 @@ The application's Node toolchain is pinned and containerized (decision-2 on the 
 
 | What                                  | How                                                              |
 | ------------------------------------- | ---------------------------------------------------------------- |
-| Build the dev image                   | `docker compose build dev`                                       |
+| Build the dev image                   | `npm run build:dev` (wraps `docker compose build dev`)           |
 | One-off command                       | `docker compose run --rm dev <cmd>`                              |
 | Keep it running for repeated commands | `docker compose up -d dev`, then `docker compose exec dev <cmd>` |
 | Check the Node pin                    | `docker compose run --rm dev node -v` → `v26.15.0`               |
@@ -74,11 +74,11 @@ The Next.js application (decision-1, amended 14 December 2026: latest stable Nex
 | Dev server           | `npm run dev`, then open <http://localhost:3000>                                       |
 | Storybook            | `npm run storybook`, then open <http://localhost:6006>                                 |
 | Lint / types         | `docker compose run --rm dev npm run lint` · `npm run typecheck`                       |
-| Unit tests           | `docker compose run --rm dev npm test` (Vitest)                                        |
+| Unit tests           | `npm test` (Vitest, runs in the dev container)                                         |
 | Production build     | `docker compose run --rm dev npm run build`                                            |
 | Format               | `docker compose run --rm dev npm run format` (rewrite) · `npm run format:check` (fail) |
 
-Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
+Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `npm test` and `npm run build:dev` route the same way through `scripts/dev-tasks.sh`: outside the dev container the suite runs in a one-off container that exits with its result, and `build:dev` builds the image; inside, `npm test` installs the Playwright browser into the cache volume and runs Vitest directly — there is no pretest hook, so a host-side `npm test` downloads no browser — and `build:dev` reports that the image cannot build itself and fails. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
 
 ### Dependencies and the settle window
 

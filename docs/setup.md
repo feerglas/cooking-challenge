@@ -23,7 +23,7 @@ How the board, the dev container and the agent sandbox are built. For starting a
 
 `ui-designer` is a subagent, not the chat default. It uses `opencode/gpt-6.3-astra` on [OpenCode Console](https://opencode.ai/docs/console/models/) **outside Go**. Both creation and inspection can spend credits. Every `ui-designer` run — creating mockups, revising them and inspecting renders alike — needs your authorization for that run: the developer asks first, you say yes for that one run, and only then does it start. No earlier yes and no blanket approval covers a later run, a draft or a ticket. This is a workflow rule, not a billing cap. Never buy credits, enable auto-recharge or substitute another model on behalf of the Product Owner.
 
-**Offline check.** Run from the project root inside the sandbox (`sbx exec -it cooking-challenge bash`). Use the `dev` container with dependencies and Playwright Chromium installed as for Storybook. On a fresh container, run `docker compose run --rm dev npm run pretest` once to populate the browser cache before going offline.
+**Offline check.** Run from the project root inside the sandbox (`sbx exec -it cooking-challenge bash`). Use the `dev` container with dependencies and Playwright Chromium installed as for Storybook. On a fresh container, run `docker compose run --rm dev npx playwright install chromium` once to populate the browser cache before going offline.
 
 ```bash
 opencode debug agents | docker compose run --rm -T dev node scripts/check-ui-designer.mjs

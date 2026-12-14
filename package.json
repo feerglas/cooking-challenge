@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "sh scripts/dev-server.sh dev",
     "build": "next build",
+    "build:dev": "sh scripts/dev-tasks.sh build:dev",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "pretest": "playwright install chromium",
-    "test": "vitest run",
+    "test": "sh scripts/dev-tasks.sh test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "storybook": "sh scripts/dev-server.sh storybook",

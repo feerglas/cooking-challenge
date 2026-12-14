@@ -6,6 +6,11 @@
 // TASK-7 adds the dev-server facts: which npm scripts start the servers and
 // which marker tells the wrapper it is already inside the dev container.
 //
+// TASK-9 adds the dev-tasks facts: which npm scripts run the suite and the
+// image build through scripts/dev-tasks.sh, and that no pretest hook ever
+// returns — the browser install lives on the wrapper's in-container path,
+// so no environment outside the container downloads a browser.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -70,5 +75,28 @@ test("the compose dev service sets the container marker", async () => {
   assert.ok(
     block.some((line) => line.trim() === 'DEV_CONTAINER: "1"'),
     "the dev service must set DEV_CONTAINER for scripts/dev-server.sh",
+  );
+});
+
+test("test and build:dev scripts route through the dev-tasks wrapper", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  for (const name of ["test", "build:dev"]) {
+    assert.match(
+      pkg.scripts[name],
+      /scripts\/dev-tasks\.sh/,
+      `npm run ${name} must go through scripts/dev-tasks.sh`,
+    );
+  }
+});
+
+test("no pretest hook downloads browsers outside the wrapper", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // scripts/dev-tasks.sh runs `playwright install chromium` only on its
+  // in-container path; a reintroduced pretest hook would download a
+  // browser into whatever environment calls npm test, host included.
+  assert.equal(
+    "pretest" in pkg.scripts,
+    false,
+    "the pretest hook is gone; the browser install lives in scripts/dev-tasks.sh",
   );
 });
