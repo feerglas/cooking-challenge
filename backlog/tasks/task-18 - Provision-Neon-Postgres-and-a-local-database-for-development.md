@@ -1,11 +1,11 @@
 ---
 id: TASK-18
 title: Provision Neon Postgres and a local database for development
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-14T15:17:04Z'
+updated_date: '2026-12-14T16:24:46Z'
 labels:
   - infrastructure
 dependencies:
@@ -31,23 +31,23 @@ Order: after the Vercel ticket, because the app project holds the four variables
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 docker compose up -d db starts a Postgres 17 service named db with a named volume and a healthcheck
-- [ ] #2 docker compose exec db psql connects and a trivial query succeeds
-- [ ] #3 .env.example lists DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT with local values that work, and is committed
-- [ ] #4 Neon has a main branch and a preview branch; Production uses the main URLs and Preview the preview URLs, the app's DATABASE_URL is the pooled connection and DIRECT_URL the direct one
-- [ ] #5 The app project carries the four variables; the Storybook project needs none, because it is a static build
+- [x] #1 docker compose up -d db starts a Postgres 17 service named db with a named volume and a healthcheck
+- [x] #2 docker compose exec db psql connects and a trivial query succeeds
+- [x] #3 .env.example lists DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT with local values that work, and is committed
+- [x] #4 Neon has a main branch and a preview branch; Production uses the main URLs and Preview the preview URLs, the app's DATABASE_URL is the pooled connection and DIRECT_URL the direct one
+- [x] #5 The app project carries the four variables; the Storybook project needs none, because it is a static build
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -67,6 +67,12 @@ Order: after the Vercel ticket, because the app project holds the four variables
 
 <!-- SECTION:NOTES:BEGIN -->
 Repo half built on branch task-18-provision-neon-postgres-and-a-local-db (PR #1): db service up (healthy) on the named volume db-data; docker compose exec db psql runs SELECT 1; from the dev container db:5432 is reachable while localhost:5432 is ECONNREFUSED, so .env.example uses db as the host. Checks in the dev container, all exit 0: format:check, lint, typecheck, node --test scripts/ (30 pass, 4 new), npm test (9 pass), next build. Awaiting the Product Owner's Neon evidence for AC #4-#5.
+
+Neon project cooking-challenge-db created by the Product Owner via the Vercel Marketplace; the app project's variables added by them. Awaiting their branch/mapping confirmation for AC #4-#5.
+
+Project connection page defaults to per-deployment branches; decision-1 needs fixed branches (main for Production, one shared preview for Preview). DIRECT_URL is not created by the integration and must be added by hand from each branch's direct string; verification happens through a local vercel env pull, shapes only, no values shared.
+
+No new dependencies: Vercel suggested installing @neondatabase/serverless at creation; rejected per decision-1's pinned driver (postgres-js through drizzle-orm/postgres-js).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -166,4 +172,23 @@ Architect finding answered, 14 December 2026 (comment #8):
 1. [suggestion] Fixed: decision-2 added to the Documentation list — the containerized toolchain it records is why the local database host is db, not localhost, and the decision-1 amendment names it; DoR item 5 now links every decision the ticket depends on, not only names it in the plan.
 
 ---
+
+author: @developer
+created: 2026-12-14T16:24:46Z
+
+---
+
+Lesson: quote runtime command outputs on the ticket as they are run — a reviewer session cannot execute docker and cannot see the developer session, so evidence that lives only in chat fails review.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: the repository gains its local database and environment template. compose.yaml runs a db service (postgres:17-alpine, named volume db-data, pg_isready healthcheck, port published on 127.0.0.1 only) and the committed .env.example carries DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT with working local values. The Postgres host is db, the Compose service name — decision-1 gains a dated amendment, since its sketched localhost:5432 cannot connect from the containers every application command runs in (decision-2). README and docs/setup.md cover the third service; four new toolchain tests pin it all. The hosted half is the Product Owner's: Neon project cooking-challenge-db with main and preview branches via the Vercel Marketplace; the app project carries the four variables, its Preview values set by hand to the preview branch because the integration maps every environment to the default branch; the Storybook project has none.
+
+Evidence: AC #1-#2, run in the sandbox's Docker and quoted verbatim in ticket comment #6: docker compose up -d db → healthy postgres:17-alpine on db-data; psql → PostgreSQL 17.12, SELECT 1 → one row. AC #3: .env.example committed; from the dev container db:5432 is reachable while localhost:5432 is refused. AC #4-#5: Product Owner-verified — all four Vercel/Neon value pairs matched on their machine; the Storybook project carries none. Checks, all exit 0 in the dev container: format:check, lint, typecheck, node --test scripts/ (30 pass, 4 new), npm test (9 pass), next build. Not run: direct curl of the Vercel URLs from the sandbox — its network is closed by policy. Reviews: reviewer pass (after an evidence round), security pass, architect pass.
+
+How to try it: on your Mac run docker compose up -d db, then docker compose ps db shows (healthy) and docker compose exec db psql -U postgres -d cooking_challenge opens a SQL shell. Pull request: https://github.com/feerglas/cooking-challenge/pull/1 — its Vercel preview link builds this branch; the page looks like production, because this ticket is infrastructure, not interface.
+<!-- SECTION:FINAL_SUMMARY:END -->
