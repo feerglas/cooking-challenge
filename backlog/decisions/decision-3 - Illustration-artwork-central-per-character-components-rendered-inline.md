@@ -1,9 +1,9 @@
 ---
-updated_date: '2026-12-14T14:20:10Z'
+updated_date: '2026-12-14T14:22:31Z'
 id: decision-3
 title: 'Illustration artwork: central per-character components rendered inline'
 date: '2026-12-14T14:13:50Z'
-status: proposed
+status: accepted
 ---
 ## Context
 

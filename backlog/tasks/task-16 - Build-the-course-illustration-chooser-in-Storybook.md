@@ -4,7 +4,7 @@ title: Build the course illustration chooser in Storybook
 status: To Do
 assignee: []
 created_date: '2026-12-14T13:31:16Z'
-updated_date: '2026-12-14T14:20:21Z'
+updated_date: '2026-12-14T14:22:33Z'
 labels:
   - frontend
 dependencies: []
@@ -94,6 +94,15 @@ Answers to the decision-3 review findings (comment 2, verdict pass):
 
 1. [suggestion, route-level assertion home] Fixed - the writing architect amended decision-3: the route-level artwork assertion belongs to the DRAFT-10 recipient view alone (criterion 7), and the consequences state why the create screen needs no such assertion - its artwork enters the DOM client-side through the same central components once the disclosure opens, so the TASK-16 component-level markup test already proves the pattern there.
 2. [suggestion, at-least versus exactly twenty-four] Fixed - DRAFT-9 criterion 11 now says the shipped roster is exactly the twenty-four characters the Product Owner accepted with the chooser mockups, matching the TASK-16 registry test and decision-3. Adding a twenty-fifth character remains possible, as a deliberate ticket change rather than silent slack.
+
+---
+
+author: @cursor
+created: 2026-12-14T14:22:33Z
+
+---
+
+decision-3 (Illustration artwork: central per-character components rendered inline) is accepted by the Product Owner saying so in chat on 14 December 2026 - the second of the two acceptance routes, direct statement rather than draft promotion. The record status is now accepted; the specification in this ticket and in DRAFT-9 and DRAFT-10 is the controlling one for the build.
 
 ---
 <!-- COMMENTS:END -->
