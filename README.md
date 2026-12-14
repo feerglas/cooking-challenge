@@ -105,3 +105,14 @@ sbx exec cooking-challenge backlog task list --plain
 ```
 
 If the board is stopped, use `docker compose run --rm backlog` as the prefix instead of `docker compose exec backlog`.
+
+## Deployment
+
+The repository is hosted at [github.com/feerglas/cooking-challenge](https://github.com/feerglas/cooking-challenge) and deployed by Vercel (decision-1). Two projects build from it, on Node **26.15.0** pinned by `.nvmrc` and `engines.node`:
+
+| Project                       | Builds                                               | Branch → environment                         |
+| ----------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| `cooking-challenge`           | the Next.js application, default build               | `main` → Production, pull requests → Preview |
+| `cooking-challenge-storybook` | `npm run build-storybook`, output `storybook-static` | `main` → Production, pull requests → Preview |
+
+Preview deployments run for every pull request on both projects. Finished work goes on one branch per ticket with one pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work.

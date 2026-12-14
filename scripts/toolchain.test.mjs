@@ -11,6 +11,10 @@
 // returns — the browser install lives on the wrapper's in-container path,
 // so no environment outside the container downloads a browser.
 //
+// TASK-17 adds the engines fact: package.json pins the same Node version as
+// .nvmrc, so the manifest and the version file never disagree about the
+// runtime a hosted build uses.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -25,6 +29,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 test(".nvmrc pins exactly Node 26.15.0", async () => {
   const pin = (await readFile(join(ROOT, ".nvmrc"), "utf8")).trim();
   assert.equal(pin, "26.15.0");
+});
+
+test("package.json pins the same Node version as .nvmrc", async () => {
+  const pin = (await readFile(join(ROOT, ".nvmrc"), "utf8")).trim();
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // Vercel resolves the build's Node version from .nvmrc and engines.node, so
+  // a drift between them would make the hosted build and the dev container
+  // disagree about the runtime without failing either.
+  assert.equal(pkg.engines.node, pin);
 });
 
 test("no second version file exists beside .nvmrc", async () => {

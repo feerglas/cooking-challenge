@@ -61,7 +61,7 @@ A new sandbox is not signed in to the OpenCode Go subscription. Sign in again wi
 
 ## Git
 
-This folder is a local git repository on branch `main` with no remote, so nothing can be pushed. Tickets and documents are ordinary files and are committed like everything else. Adding a remote is what makes deployment to Vercel possible; that is DRAFT-3 and needs your approval first.
+This folder is a local git repository on branch `main` with the remote `origin` at [github.com/feerglas/cooking-challenge](https://github.com/feerglas/cooking-challenge). Tickets and documents are ordinary files and are committed like everything else. Finished work goes on one branch per ticket, pushed as one pull request; Vercel builds the preview from the pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work.
 
 ## Where things are stored
 
@@ -83,7 +83,6 @@ Change tickets, documents, decisions and milestones through the board or the `ba
 ## Not set up yet
 
 - **The ingredient catalogue.** The brief asks for a large set of ingredients grouped by category, and nothing supplies it yet. DRAFT-17, the seed, is blocked until you provide `data/ingredients.json`, with a stable slug per ingredient.
-- **A git remote.** The folder is local-only, so nothing can be pushed or deployed until DRAFT-3.
 - **Coding style and testing guidelines.** The Definition of Done fixes which checks must pass (lint, format, type check, tests, build) and `doc-4` fixes the viewports, but no style guide exists yet.
 
 ## Removing everything
