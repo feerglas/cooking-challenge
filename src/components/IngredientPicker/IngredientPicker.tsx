@@ -70,14 +70,16 @@ export function IngredientPicker({
     : catalogue;
 
   // A typed ingredient is trimmed on add (doc-5), and one that already
-  // sits in this course is refused here, in place.
+  // sits in this course is refused here, in place. At the course limit
+  // no new ingredient can be added at all: the custom Add is disabled
+  // and submission returns early, while deselection keeps working.
   const trimmedCustom = custom.trim();
   const duplicateCustom =
     trimmedCustom.length > 0 && selected.includes(trimmedCustom);
 
   const submitCustom = (event: FormEvent) => {
     event.preventDefault();
-    if (trimmedCustom.length === 0 || duplicateCustom) {
+    if (limitReached || trimmedCustom.length === 0 || duplicateCustom) {
       return;
     }
     onAddCustom(trimmedCustom);
@@ -135,7 +137,7 @@ export function IngredientPicker({
         <Button
           type="submit"
           variant="secondary"
-          disabled={trimmedCustom.length === 0}
+          disabled={limitReached || trimmedCustom.length === 0}
         >
           {t("add")}
         </Button>

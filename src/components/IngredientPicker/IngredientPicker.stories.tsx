@@ -152,6 +152,15 @@ export const LimitReached: Story = {
     });
     await userEvent.click(selected);
     await expect(args.onToggle).toHaveBeenCalledWith("Mint");
+    // The limit blocks the custom path too: Add stays disabled even
+    // with text in the input, and nothing reaches the course.
+    const custom = canvas.getByRole("textbox", {
+      name: labels.addOwnIngredient,
+    });
+    await userEvent.type(custom, "smoked salt");
+    await expect(
+      canvas.getByRole("button", { name: labels.add }),
+    ).toBeDisabled();
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
