@@ -1,13 +1,15 @@
 ---
 id: TASK-18
 title: Provision Neon Postgres and a local database for development
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-13T07:45:29Z'
-updated_date: '2026-12-13T10:14:23Z'
+updated_date: '2026-12-14T15:08:42Z'
 labels:
   - infrastructure
-dependencies: []
+dependencies:
+  - TASK-17
 documentation:
   - doc-3
   - decision-1
@@ -47,6 +49,18 @@ Order: after the Vercel ticket, because the app project holds the four variables
 - [ ] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add the db service to compose.yaml: postgres:17-alpine (the engine decision-1 pins for Neon and the local image alike), named volume db-data, healthcheck, port published on loopback only.
+2. Commit .env.example with DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT as working local values for the containerized dev flow — the Postgres host is the Compose service name db, because the application always runs in a container (decision-2) and localhost would not connect; amend decision-1's sketched localhost:5432 example with a dated note.
+3. Extend scripts/toolchain.test.mjs with the db service facts (image pin, volume, healthcheck, loopback publishing) and the .env.example facts (four variables, db:5432 values, placeholder salt).
+4. Update README.md (database subsection) and docs/setup.md (three services, storage table, volume in the removal steps).
+5. Prove AC #1-#2 with the sandbox's own Docker: docker compose up -d db, then docker compose exec db psql with a trivial query; run the toolchain tests and the full checks in the dev container.
+6. Hand the Product Owner the two Vercel values to set by hand (SITE_URL, RATE_LIMIT_SALT) and collect their Neon evidence for AC #4-#5.
+7. Reviews (reviewer, security for credentials handling, architect for the decision-1 amendment), final summary, one branch and one pull request.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
