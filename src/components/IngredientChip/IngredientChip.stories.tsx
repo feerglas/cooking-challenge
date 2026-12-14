@@ -112,3 +112,26 @@ export const ReadOnly: Story = {
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
+
+// Course and custom ingredient names have no length cap (doc-3), so a
+// creator's own word can be one long unbroken string: it wraps inside
+// the chip - overflow-wrap anywhere, nothing truncates (doc-5) - and
+// the localized Remove sentence carries it whole as the accessible
+// name.
+const longUnbrokenName =
+  "extraagedparmesanwithtruffleoilandsmokedseasaltfromthefarmersmarket";
+
+export const LongUnbrokenName: Story = {
+  args: { name: longUnbrokenName, mode: "removable", onRemove: fn() },
+  async play({ canvasElement, globals }) {
+    const labels = uiLabelsFor(
+      (globals.locale as Locale) ?? routing.defaultLocale,
+    );
+    const canvas = within(canvasElement);
+    const chip = canvas.getByRole("button", {
+      name: labels.removeIngredient.replace("{name}", longUnbrokenName),
+    });
+    await expect(chip).toBeVisible();
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};

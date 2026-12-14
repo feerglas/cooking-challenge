@@ -58,7 +58,7 @@ async function resizeTesterViewport(width: number, height: number) {
     return false;
   }
 
-  const { page } = await import("@vitest/browser/context");
+  const { page } = await import("vitest/browser");
   await page.viewport(width, height);
   return true;
 }

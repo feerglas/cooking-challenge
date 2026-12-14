@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T16:54:58Z'
+updated_date: '2026-12-14T17:08:15Z'
 labels:
   - frontend
 dependencies: []
@@ -73,6 +73,8 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 Definition of Ready checked 14 Dec 2026: all seven items pass - the approved visual is docs/design/components.html with its inspection recorded in doc-6 at all five doc-4 widths in both themes; TASK-4, TASK-5 and TASK-12 are Done; no open questions, no outline label.
 
 Built on branch task-13-button-and-ingredient-chip-components. globals.css now carries the full doc-6 token layer (colour roles light/dark via prefers-color-scheme with [data-theme] for Storybook review, illustration colours, typography, spacing, shape, focus, the five motions under a no-preference guard) - the foundation the other three component tickets build on. Button: primary/secondary/danger/share families, fullWidth true or phones (inline again from 768 per doc-5), disabled, busy (aria-busy). Chip: toggle (aria-pressed, aria-disabled when blocked), removable (aria-label from ui.removeIngredient), readonly. Stories render fullscreen with play assertions per state; ui labels added to all four catalogues (doc-5 fixed table verbatim; removeIngredient and courseLimitNote translated informally). vitest.config.ts pins the storybook browser instances to 360x800, and a temporary probe proved documentElement.clientWidth === 360 in the run before it was removed. Checks in the dev container, all exit 0: format, lint, typecheck, node --test scripts/ (30 pass), npm test (61 pass: node 5, 13 story files x 4 locale projects), next build.
+
+Round 2, after the Product Owner CSS instruction, decision-4 and the reviewer findings: styles colocated per component (Button.css, IngredientChip.css, shared Check component with Check.css; globals.css = tokens, themes, focus, body only); blocked now blocks selection only, a selected chip at the limit stays toggleable (Selected story proves the deselect click; Blocked proves the unselected chip ignores activation); explicit [data-theme=light] block makes the Light toolbar choice true on dark-preference systems; stories assert onToggle/onRemove/onClick wiring with fn spies. Viewport coverage: every story play walks all five doc-4 widths by resizing its own iframe (page.viewport; a probe proved documentElement.clientWidth equals each width), overflow asserted at each, in all four locale projects - a twenty-project locale-by-viewport matrix was tried first and rejected: all twenty Vite servers share one plugin cacheDir (random Failed-to-resolve corruption) and twenty Chromiums OOM the 4-CPU container; the four-project form with runtime resize keeps one browser per locale. Checks re-run in the dev container, all exit 0: format:check, lint, typecheck, node --test scripts/ (30), npm test (61: node 5, 14 stories x 4 locales), next build.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -146,6 +148,19 @@ Answers to the ux review (comment 5, verdict pass) and the deviation it names:
 
 1. [suggestion, --thumb not a doc-6 token] Fixed - --thumb is dropped from globals.css. TASK-16 criterion 7 is what records the thumbnail token in doc-6; that ticket adds it to the token layer then, keeping doc-6 the single token source for the four component tickets.
 2. [suggestion, chip-select trigger] Not fixed, recorded as a deviation for the Product Owner: doc-6 names the selecting gesture as the trigger, and the CSS plays the check pop on insertion, which in the app is exactly the select (the chip stays mounted and the check mounts when selected flips). The broader case: a pressed chip that remounts - a picker closed and reopened - pops its check again on re-entry. The ux role offered recording the broader trigger as a deviation, as TASK-12 did for its departures; refuse it on acceptance and the trigger gets tied to the gesture instead.
+
+---
+
+author: @reviewer
+created: 2026-12-14T17:08:15Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] src/components/Check/Check.tsx:10-12 adds a new exported visual component but no colocated Check.stories.tsx. Definition of Done #4 requires every new interface component to have a story with rendering and accessibility checks in all four locales; IngredientChip.Selected exercises the glyph only as a child and does not give Check its own story.
+2. [suggestion] src/components/storyAssertions.ts:61 imports the deprecated @vitest/browser/context module; the npm test run passed but emitted the deprecation warning four times. Switch to vitest/browser before the next Vitest major removes this entry point.
+3. [suggestion] src/components/IngredientChip/IngredientChip.stories.tsx:30-114 uses only short ingredient names, although doc-3 and doc-5 allow unlimited custom names and require them to wrap without truncation. Add a long unbroken-name story so the small-viewport overflow checks prove that edge case.
 
 ---
 <!-- COMMENTS:END -->
