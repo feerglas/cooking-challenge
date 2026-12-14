@@ -34,6 +34,16 @@
     "duplicateIngredient": "Questo ingrediente è già in questa portata.",
     "ingredientLimitNote": "Una portata ha al massimo 5 ingredienti.",
     "courseNameError": "Dai un nome a questa portata.",
-    "courseIngredientError": "Scegli almeno un ingrediente per questa portata."
+    "courseIngredientError": "Scegli almeno un ingrediente per questa portata.",
+    "shareHeading": "La tua sfida è pronta.",
+    "shareBody": "Invia questo link alla persona che stai sfidando. La sfida è congelata e non può più essere modificata.",
+    "shareKeep": "Conserva il link: è l'unica via di ritorno a questa sfida.",
+    "copyFailed": "Copia non riuscita. Seleziona il link sopra e copialo manualmente.",
+    "languageNames": {
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "it": "Italiano"
+    }
   }
 }

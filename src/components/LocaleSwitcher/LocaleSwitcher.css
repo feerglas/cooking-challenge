@@ -1,0 +1,73 @@
+/*
+ * The language disclosure of doc-6 (TASK-15): a compact ui-edged button
+ * with a CSS chevron (down closed, up expanded), opening a menu of
+ * 44 px radio options on the surface - the active one in the selected
+ * fill with a primary edge and the ink check. No motion: doc-6 gives
+ * the menu none, and nothing opens on hover. Colocated with the
+ * component per decision-4; tokens come from src/app/globals.css, the
+ * check glyph from src/components/Check/.
+ */
+.cc-switch {
+  display: grid;
+  justify-items: end;
+  gap: var(--s2);
+  width: min(100%, var(--menu));
+}
+.cc-switch-button {
+  font: var(--label);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ui);
+  border-radius: var(--pill);
+  padding: var(--s2) var(--s3);
+  min-height: var(--target);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cc-switch-chevron {
+  display: inline-block;
+  width: var(--s2);
+  height: var(--s2);
+  margin-left: var(--s3);
+  vertical-align: 0.18em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.cc-switch-button[aria-expanded="true"] .cc-switch-chevron {
+  transform: rotate(225deg);
+  vertical-align: 0;
+}
+.cc-switch-menu {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--ui);
+  border-radius: var(--card);
+  box-shadow: var(--lift);
+  padding: var(--s2);
+}
+.cc-switch-option {
+  font: var(--body);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--corner);
+  padding: var(--s2) var(--s3);
+  min-height: var(--target);
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cc-switch-option[aria-checked="true"] {
+  background: var(--selected);
+  border-color: var(--primary);
+  color: var(--ink);
+  font: var(--label);
+}
+.cc-switch-option[aria-checked="true"] .cc-check {
+  float: right;
+  margin-top: var(--s1);
+  margin-right: var(--s1);
+}
