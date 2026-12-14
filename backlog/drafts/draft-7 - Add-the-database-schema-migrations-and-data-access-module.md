@@ -4,7 +4,7 @@ title: Add the database schema, migrations and data-access module
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-13T10:16:07Z'
+updated_date: '2026-12-14T13:25:25Z'
 labels:
   - database
 dependencies: []
@@ -18,6 +18,8 @@ type: feature
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 The brief's rules have to live where the application cannot silently break them: 1 to 10 courses, 1 to 5 ingredients per course, the same ingredient allowed in several courses, and a challenge that never changes once sent. The share token and the rate-limit table also belong here, so no later ticket invents schema.
+
+A course also stores its illustration: one character id from the roster the application ships, resolved to a concrete value by the creation write when the creator leaves the course on Auto, so the stored challenge never changes its characters and nothing re-picks later. The roster is application artwork, not database content: no table holds it, and the write validates the id against the shipped list.
 
 This ticket is the schema, its migrations and the single data-access module. Drizzle owns the schema; `npm run db:migrate` applies it against `DIRECT_URL`, and the app connects through the pooled URL with `prepare` disabled. decision-1 makes migrations a deliberate pre-release step: `preview` first, then `main`, never during a Vercel build. The catalogue content is the seed ticket that follows; this ticket only creates the tables it fills.
 
@@ -34,6 +36,7 @@ Order: after the database ticket, before the seed and the creator flow.
 - [ ] #4 The same ingredient can be linked to two courses in one challenge, and a test proves it
 - [ ] #5 Every table is reached through one data-access module that connects with the pooled URL and prepare disabled, and no query exists outside it
 - [ ] #6 npm run db:migrate is documented as a pre-release step against Neon's preview branch first and main second, never during a Vercel build
+- [ ] #7 Committed migrations give each course an illustration column storing one shipped character id, written once by the creation write and never updated after the challenge commits
 <!-- AC:END -->
 
 ## Definition of Done

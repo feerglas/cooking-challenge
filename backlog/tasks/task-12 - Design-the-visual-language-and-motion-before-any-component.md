@@ -1,11 +1,11 @@
 ---
 id: TASK-12
 title: Design the visual language and motion before any component
-status: In Progress
+status: In Review
 assignee:
   - '@cursor'
 created_date: '2026-12-14T12:22:05Z'
-updated_date: '2026-12-14T13:18:16Z'
+updated_date: '2026-12-14T13:25:31Z'
 labels:
   - design
 dependencies: []
@@ -271,6 +271,17 @@ Answers to the architect re-review findings (comment #7):
 1. [blocker, Edges and fills contradictions] Fixed - the danger clause now reads error text on a transparent edge (matching the mockups and the Buttons section), and the closing bullet no longer lists the menu among the --line decorative edges; the menu boundary stays --ui on the canvas as the disclosure bullet, the colour-roles table and the ui-on-page contrast pair state, keeping its measured 3:1 requirement.
 2. [suggestion, stale handoff comment #1] Fixed - a superseding VISUAL HANDOFF comment now describes the final playful state and the full eight-run inspection record for the Product Owner to view and accept against.
 3. [suggestion, read-only chip rule missing] Fixed - the Edges and fills section now states that read-only chips on the challenge view fill with --subtle and draw no edge, so a builder following only the stated rules matches the approved mockups.
+
+---
+
+author: @cursor
+created: 2026-12-14T13:25:31Z
+
+---
+
+Product Owner refinement, 14 December 2026, recorded after acceptance while this ticket is In Review: deviations item 4 is refined in part. The per-course illustration is no longer randomized per view. For each course the creator picks one character from the shipped roster, or leaves it on Auto, the default; Auto resolves once, inside the creation write, and the stored challenge is stable thereafter. The roster grows beyond the six approved characters - at least twelve total, the final set to be accepted with the artwork.
+
+The requirement lives in DRAFT-9 (the chooser control and the stored choice), DRAFT-7 (the per-course illustration column) and DRAFT-10 (the deterministic shared view). The approved mockups and doc-6 stay valid for the six characters already drawn; the chooser control and the extended roster are new design work - a new visual pattern without an approved reference, so each ui-designer run for them is individually authorized beforehand, and doc-6 grows with the accepted artwork.
 
 ---
 <!-- COMMENTS:END -->

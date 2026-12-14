@@ -4,7 +4,7 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T12:50:04Z'
+updated_date: '2026-12-14T13:58:35Z'
 labels:
   - security
   - frontend
@@ -25,9 +25,11 @@ The creator finishes a challenge, gets a link, sends it, and the recipient opens
 
 The creation write in the creator-flow ticket already stored the token; this ticket reads it, builds the `/c/<token>` view and sets the response headers. The origin check and the rate limiter are the abuse-controls ticket, which lands first so no public deployment is unthrottled.
 
+Each course shows its stored illustration character - picked by the creator, or resolved at creation when left on Auto. The view never re-picks, so the recipient always sees exactly the challenge the creator sent. The character renders through the illustration chooser ticket, TASK-16, because every composed component needs a story.
+
 Out of scope: analytics, link revocation or expiry, any recipient identity, and the abuse controls.
 
-Order: after the creator flow, the share panel component, the abuse controls and the schema ticket.
+Order: after the creator flow, the share panel component, the illustration chooser component (TASK-16), the abuse controls and the schema ticket.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -38,6 +40,7 @@ Order: after the creator flow, the share panel component, the abuse controls and
 - [ ] #4 The view composes only components that have a story, has no horizontal scroll at the five doc-4 viewports in all four locales, and every action is reachable without hover
 - [ ] #5 Challenge responses send Referrer-Policy: no-referrer and X-Robots-Tag: noindex and load no third-party assets
 - [ ] #6 The approved design for the recipient view is linked from Documentation
+- [ ] #7 Each course on the shared view shows the character the creation write stored for it, never re-picked: a course left on Auto shows the character that write chose
 <!-- AC:END -->
 
 ## Definition of Done

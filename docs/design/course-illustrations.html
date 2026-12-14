@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooking challenge · Course illustrations and character sheet</title>
+<style>
+:root{
+ --page:#fff5e5;--surface:#fffdf8;--selected:#ffda76;--ink:#352018;--muted:#695145;--primary:#ab3516;--ui:#866750;--line:#e6cdab;--error:#a51443;
+ --pen:#38211b;--tomato:#ff7656;--pea:#a8d86c;--basil:#61c39a;--lemon:#ffda76;--cream:#fff5e5;--blush:#ec6547;
+ --wash-a:#ffdfcb;--wash-b:#dcf1d3;--wash-c:#fff0b8;
+ --body:400 16px/24px system-ui,sans-serif;--label:600 16px/24px system-ui,sans-serif;--title:600 20px/28px system-ui,sans-serif;--heading:700 24px/32px system-ui,sans-serif;--tight:-.035em;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;
+ --target:44px;--action:48px;--ring:2px;--offset:2px;--card:20px;--corner:8px;--pill:999px;
+ --gutter:var(--s4);--cap:1024px;--measure:65ch;--thumb:64px;--sketch:144px
+}
+.dark{
+ --page:#211817;--surface:#302321;--selected:#634414;--ink:#fff4df;--muted:#dfc7b5;--primary:#ffab83;--ui:#b89980;--line:#594035;--error:#ff9db6;
+ --wash-a:#61382d;--wash-b:#344b39;--wash-c:#594326
+}
+*{box-sizing:border-box;margin:0;min-width:0}
+section{--lift:0 var(--s1) 0 var(--line);background:var(--page);color:var(--ink);font:var(--body);padding:var(--s8) var(--gutter) var(--s12);overflow-wrap:anywhere}
+.frame{max-width:var(--cap);margin:auto}
+h1{font:var(--heading);letter-spacing:var(--tight)}
+h2{font:var(--title);margin-top:var(--s8)}
+.grid,.sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter);margin-top:var(--s6);align-items:start}
+fieldset,figure,.choices{border:1px solid var(--line);background:var(--surface);padding:var(--s4);border-radius:var(--card);box-shadow:var(--lift)}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.row,.chips,.field{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.row,.field{justify-content:space-between;font:var(--label)}
+button,input{font:var(--label);background:var(--surface);color:var(--primary);border:1px solid currentColor;min-height:var(--action);min-width:var(--target);max-width:100%;padding:var(--s2) var(--s4);border-radius:var(--pill);overflow-wrap:anywhere}
+.danger{color:var(--error);border-color:transparent;padding-inline:var(--s2)}
+input{display:block;width:100%;margin-top:var(--s2);font:var(--body);padding-inline:var(--s3);color:var(--ink);border-color:var(--ui);border-radius:var(--corner)}
+p{color:var(--muted);max-width:var(--measure);margin-top:var(--s2)}
+.count,.toggle,.field{margin-top:var(--s4)}
+.count{font-variant-numeric:tabular-nums}
+.chips{margin-top:var(--s2)}
+.chips button,[role=radio][aria-checked=true]{background:var(--selected);border-color:var(--primary);color:var(--ink);font:var(--label)}
+.chips button{padding-inline:var(--s3);min-height:var(--target)}
+.field{border-top:1px solid var(--line);padding-top:var(--s4)}
+.trigger,[role=radio]{display:flex;gap:var(--s2);align-items:center;text-align:left;color:var(--ink);padding:0 var(--s3);border-color:var(--ui)}
+.trigger:after{content:"";flex:none;width:var(--s2);height:var(--s2);margin:0 var(--s1) var(--s1);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.trigger[aria-expanded=true]:after{transform:rotate(225deg);margin-block:var(--s1) 0}
+.choices{display:grid;gap:var(--s2);border-color:var(--ui);padding:var(--s2);margin-top:var(--s2)}
+[role=radio]{min-height:var(--target);font:var(--body);border-color:transparent;padding-left:var(--s2)}
+[role=radio][aria-checked=true]:after{content:"";flex:none;width:6px;height:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 var(--s1) var(--s1) auto}
+.focus,:focus-visible{outline:var(--ring) solid var(--primary);outline-offset:var(--offset)}
+svg.art{display:block;width:min(100%,var(--sketch));height:auto;margin:auto;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.scene{background:var(--wash-a);border-radius:calc(var(--card) - var(--s2))}
+.b{background:var(--wash-b)}.c{background:var(--wash-c)}
+button .art{width:var(--thumb);flex:none;margin:0;border-radius:var(--pill);background:var(--wash-a)}
+button .art.b{background:var(--wash-b)}button .art.c{background:var(--wash-c)}
+.red{fill:var(--tomato)}.green{fill:var(--pea)}.mint{fill:var(--basil)}.gold{fill:var(--lemon)}.cream{fill:var(--cream)}
+.eyes{stroke:var(--pen);stroke-width:5}.cheeks{stroke:var(--blush);stroke-width:5}.flourish{stroke:var(--ink);stroke-width:2.5}
+.sheet{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+figcaption{font:var(--label);margin-top:var(--s3);text-align:center}
+@media(min-width:768px){
+ :root{--gutter:var(--s6);--heading:700 30px/40px system-ui,sans-serif}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sheet{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1280px){.sheet{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+<defs>
+ <g id="spark" class="flourish"><path d="M17 34q8 0 9-10 0 9 8 10-8 1-9 10-1-9-8-10ZM128 63l8-6m-5 13 10-1M25 76l-9 4"/></g>
+ <g id="smile">
+  <path class="eyes" d="M68 55v3m23-4v3"/><path d="M74 61q6 9 12-1"/>
+  <path class="cheeks" d="M60 62h3m33-1h3"/>
+ </g>
+ <g id="tomato">
+  <use href="#spark"/>
+  <path class="flourish" d="M65 78l-5 13-8-1m41-12 3 13 9-3M51 61q-14 3-15-10m74 6q11 0 15-13"/>
+  <g transform="rotate(-8 80 56)">
+   <path class="red" d="M78 30C31 12 26 87 72 84c13 7 46-6 45-31Q116 18 78 30Z"/>
+   <path class="green" d="M78 28Q59 13 57 24l13 8-14 7 20-2 6 9 5-12 15-2-15-6 2-12-6-2Z"/>
+   <path class="eyes" d="M66 54v3"/><path d="M88 56q4-6 9-1m-23 5q5 13 13 0Z"/><path class="cream" d="M49 46l4-5"/>
+  </g>
+ </g>
+ <g id="mushroom">
+  <use href="#spark"/>
+  <path class="flourish" d="M64 78l-9 12-7-4m44-9 11 10 9-6m-58-9q-13 0-15-13m65 9q17 2 18-16"/>
+  <g transform="rotate(6 80 53)">
+   <path class="cream" d="M59 40q8 11-4 27-11 20 26 18 36 0 24-18-9-14-6-24Z"/>
+   <path class="red" d="M39 40C54 0 106 2 120 40Q128 53 81 48 29 55 39 40Z"/>
+   <path class="cream" d="M55 34q7-14 13-7 5 9-13 7ZM79 14q12 1 12 9-18 6-12-9Zm14 21q6-10 14 2-3 6-14-2Z"/>
+   <use href="#smile" transform="translate(0 5) scale(1 .98)"/>
+  </g>
+ </g>
+ <g id="pear">
+  <use href="#spark"/>
+  <path class="flourish" d="M65 78l-4 12h-9m36-11 4 13h8M55 63q-11-5-14-17m65 14q10 4 13-10"/>
+  <path class="green" d="M80 24Q64 21 62 40c-1 9-19 15-14 31 5 20 60 22 65-2 3-16-14-18-17-34q-2-11-16-11Z"/>
+  <path class="mint" d="M80 24Q81 4 104 10 96 26 80 24Z"/><path d="M80 24q0-9-7-14"/>
+  <path fill="var(--pen)" d="M57 48h19q0 19-16 11Zm27 0h18q0 17-15 12Z"/><path d="M76 50q4-3 8 0m-8 16q6 5 12-2"/>
+  <path stroke="var(--cream)" d="M64 54l2-2m25 2 2-2"/>
+ </g>
+ <g id="basil">
+  <use href="#spark"/>
+  <path class="flourish" d="M57 65Q39 78 36 54l-5-3m5 3 5-6m62 16q14 6 20-8"/>
+  <path class="mint" d="M79 45C39 50 44 16 44 16q36 0 35 29ZM79 46Q81 12 116 18q-3 34-37 28Z"/>
+  <path class="green" d="M79 46Q56 26 80 5q21 24-1 41Z"/>
+  <path d="M79 46l-21-17m22 17 21-16m-22 15 1-24"/>
+  <path class="gold" d="M52 44l56-1-6 36q-3 12-41 7Z"/>
+  <path class="red" d="M49 43q31-3 62 0l-1 9-60 1Z"/>
+  <use href="#smile" transform="translate(8 13) scale(.9)"/>
+  <path class="flourish" d="M68 87v7h-7m30-7 3 6 7-2"/>
+ </g>
+ <g id="pot">
+  <use href="#spark"/>
+  <path class="flourish" d="M45 35q-7-5-2-11m55 11c-8-7 10-8 5-17m8 19q9-6 3-13m-47 9-6 4"/>
+  <g transform="rotate(-14 69 21)">
+   <path class="gold" d="M62 18Q55 5 69 7t6 11Z"/>
+   <path class="mint" d="M36 26Q66 5 101 26q-27 4-65 0Z"/>
+  </g>
+  <path class="gold" d="M51 49Q24 40 31 55l18 7Zm59 0q27-12 20 4l-20 10Z"/>
+  <path class="mint" d="M43 43q34 2 74-1l-5 31q-2 18-35 15-29 2-31-17Z"/>
+  <path d="M42 43q35-4 76-1M61 87v4h8m30-5v5h-7"/>
+  <path d="M62 60q4-8 9-1m17 0q5-7 10 0"/><path class="red" d="M73 63q9 3 16 0-7 19-16 0Z"/>
+  <path class="cheeks" d="M58 66h4m35-1h4"/>
+ </g>
+ <g id="lemon">
+  <use href="#spark"/>
+  <path class="flourish" d="M63 73Q62 91 47 84l1-6m42-4 12 14 8-4M50 61Q34 61 35 48m73 3q14 1 14-15l6-2m-6 2-4-6"/>
+  <g transform="rotate(-11 80 55)">
+   <path class="gold" d="M46 48Q72 7 113 42c12-1 14 11 5 16-12 32-57 32-74 6-13-1-12-15 2-16Z"/>
+   <path class="green" d="M93 31Q90 9 65 11q6 22 28 20Z"/>
+   <path d="M94 31q4-9 12-10M54 50l2-3m3-3 3-2"/>
+   <use href="#smile" transform="translate(1 -2)"/>
+  </g>
+ </g>
+ <!-- Butter beret, one foot off the ground -->
+ <g id="toast">
+  <use href="#spark"/>
+  <path class="flourish" d="M53 54Q32 56 36 39m72 14q16 8 17-10M67 75l-8 17-8-2m42-15 13 10 7-8"/>
+  <g transform="rotate(8 80 50)">
+   <path class="gold" d="M49 42C26 18 62 7 80 18c27-11 52 6 31 25l2 31q-2 10-32 7l-29 1q-8-1-5-13Z"/>
+   <path class="cream" d="M56 39Q35 18 80 25q43-7 24 15l2 33-51 1Z"/>
+   <path class="gold" d="m65 17 25-9 9 15-25 9Z"/>
+   <use href="#smile" transform="translate(0 -5)"/>
+  </g>
+ </g>
+ <!-- A carrot on a pair of red roller skates -->
+ <g id="carrot">
+  <use href="#spark"/>
+  <path class="flourish" d="M37 65h-14m18 6H31m27-14Q40 55 40 44m59 7q12 8 21-5M61 68l-6 12m33-14 10 14"/>
+  <path class="mint" d="M94 30Q79 4 95 8l7 13Q111-4 117 9l-8 15q27-15 18 2l-20 9Z"/>
+  <path class="red" d="M48 75Q35 70 71 31q19-22 36 1 21 27-59 43Z"/>
+  <path d="m62 43 7 5m-17 8 6 4m25 4-4-6M83 42q3 6 9-1"/>
+  <path class="eyes" d="M77 36v2m19-4v2"/>
+  <path class="gold" d="M49 78h9q12 0 9 8H47Zm42 0h11q12-1 10 8H90Z"/>
+  <path class="eyes" d="M51 91h1m10 0h1m32 0h1m10 0h1"/>
+ </g>
+ <!-- Three peas calling out in harmony -->
+ <g id="peas">
+  <use href="#spark"/>
+  <path class="flourish" d="M42 24v-9l13-3v10m-13 2q-8-1-6 4 6 3 6-4m13-2q-8-1-6 4 6 3 6-4M116 23V10l8 5m-8 8q-8-1-6 4 6 3 6-4"/>
+  <path class="mint" d="M29 49Q84 30 132 45 93 118 29 49Z"/>
+  <circle class="green" cx="53" cy="49" r="17"/><circle class="green" cx="81" cy="38" r="18"/><circle class="green" cx="109" cy="46" r="17"/>
+  <path d="M44 46q3-5 6 0m6-1q3-5 6 0m10-11q3-5 6 0m6 0q3-5 6 0m10 9q3-5 6 0m6 0q3-5 6 0"/>
+  <g fill="var(--pen)"><ellipse cx="53" cy="52" rx="2" ry="3"/><ellipse cx="81" cy="42" rx="3" ry="5"/><ellipse cx="109" cy="50" rx="2" ry="3"/></g>
+  <path class="mint" d="M27 49q55 31 107-5-11 37-55 37-40-1-52-32Z"/>
+  <path d="M134 44q12-11 9-17-6-6-7 4"/>
+ </g>
+ <!-- The yolk is tucked into its own white -->
+ <g id="egg">
+  <use href="#spark"/>
+  <path class="cream" d="M39 52Q32 27 65 27c23-26 54-10 50 17 32 32-8 45-33 38-26 13-69-2-43-30Z"/>
+  <circle class="gold" cx="78" cy="51" r="26"/>
+  <path d="M62 48q5 7 10 0m12-1q5 7 10 0m-22 9q5 6 11 0"/>
+  <path class="cheeks" d="M60 55h3m29 0h3"/>
+  <path class="cream" d="M44 68q19-8 37 0t33-4q-1 19-31 15-23 7-39-11Z"/>
+  <path class="flourish" d="M102 27h7l-7 8h7m6-24h11l-11 11h11"/>
+ </g>
+ <!-- A strawberry twirling a golden hoop -->
+ <g id="berry">
+  <use href="#spark"/>
+  <path class="flourish" d="M50 42Q37 38 40 23m69 16q11 1 12-14M76 77l-9 13-8-3m25-11 9 15 8-1"/>
+  <g transform="rotate(-8 80 53)">
+   <ellipse cx="80" cy="59" rx="53" ry="12" stroke="var(--pen)" stroke-width="8"/>
+   <ellipse cx="80" cy="59" rx="53" ry="12" stroke="var(--lemon)" stroke-width="4"/>
+   <path class="red" d="M79 26Q38 14 51 53q30 61 59-4 9-34-31-23Z"/>
+   <path class="mint" d="M78 24Q59 8 55 18l13 8-9 8 17-3 5 7 5-9 19 2-12-7 8-10q-13-2-20 8l-4-13Z"/>
+   <path class="eyes" d="M68 45v2m23-2v2"/><path d="M74 50q6 10 12 0Z"/>
+   <path stroke="var(--cream)" d="M59 41v2m42-2v2M65 56v2m30-1v2m-17 3 1 1"/>
+   <path stroke-width="8" d="M27 59a53 12 0 0 0 106 0"/><path stroke="var(--lemon)" stroke-width="4" d="M27 59a53 12 0 0 0 106 0"/>
+  </g>
+ </g>
+ <!-- A dumpling lifting two tiny spoons -->
+ <g id="dumpling">
+  <use href="#spark"/>
+  <path class="flourish" d="M51 60Q39 67 32 47m76 12q16 5 20-13M64 79l-6 12h-8m45-11 5 11h8"/>
+  <g transform="rotate(-19 32 48)"><path class="gold" d="M30 53V31c-12-6-4-24 2-23 10 0 12 20 2 23v22Z"/></g>
+  <g transform="rotate(19 128 48)"><path class="gold" d="M126 53V31c-12-6-4-24 2-23 10 0 12 20 2 23v22Z"/></g>
+  <path class="cream" d="M44 60Q45 42 68 30L56 17q8-8 18 0 7-18 15 0 8-7 15 0L92 30q26 12 25 32c-1 30-75 30-73-2Z"/>
+  <path d="m68 30-9 12m16-12-3 9m19-9 10 12m-16-12 3 8"/>
+  <path class="mint" d="M66 24q15 4 28 0l1 7q-15 4-30 0Z"/>
+  <use href="#smile"/>
+ </g>
+ <!-- Two cherries meeting in the middle -->
+ <g id="cherries">
+  <use href="#spark"/>
+  <path class="flourish" d="M35 62q-9-2-10-12m100 12q11-3 11-15M46 80l-6 9-6-4m24-4 5 11h6m33-11-4 11h-6m22-11 5 9 6-5M70 64q10-2 10-17 1 16 10 17m-15-23-4-4m14 4 4-4m-9 1v-6"/>
+  <path class="red" d="M52 43C22 37 24 86 54 83c27-2 23-46-2-40Zm56 0C81 37 79 84 108 83c28 1 27-47 0-40Z"/>
+  <path d="M51 47Q54 24 82 13q24 10 26 34"/>
+  <path class="green" d="M82 13Q60 0 44 15q22 10 38-2Z"/>
+  <path class="eyes" d="M47 58v2m14-3v2m38-2v2m14-1v2"/>
+  <path d="M50 65q5 8 10-1m40 0q5 9 10 1"/>
+ </g>
+ <g id="pancakes">
+  <use href="#spark"/>
+  <path class="flourish" d="M46 57Q32 65 31 48m83 9q15 3 13-14M66 82l-4 10h-8m40-10 4 10h8M63 15l-5-4m40 5 5-6"/>
+  <path class="gold" d="M44 65Q29 85 79 85q54 0 37-21ZM43 48Q29 72 79 71q54 0 38-24Z"/>
+  <path class="gold" d="M40 39c1-15 78-15 80 0l-1 13q-7 13-78 4Z"/>
+  <path class="cream" d="M40 39c3-14 76-16 80 0q-2 7-13 6v9q-6 7-9-2v-7l-41-1q-6 10-10-1Z"/>
+  <circle class="red" cx="80" cy="22" r="10"/><path d="M81 15q0-8 9-9"/>
+  <use href="#smile" transform="translate(0 -6)"/>
+ </g>
+ <g id="avocado">
+  <use href="#spark"/>
+  <path class="flourish" d="M66 81l-4 11-8-1m40-10 5 11 8-2"/>
+  <path class="mint" d="M80 10c-24 0-18 22-31 38-23 33 23 48 50 38 25-9 19-30 8-43C99 30 101 10 80 10Z"/>
+  <path class="green" d="M80 17c-16 0-14 21-25 35-17 23 13 35 38 29 22-5 19-22 8-35-8-11-7-29-21-29Z"/>
+  <path d="M66 39q4-7 8-1m12 0q4-7 8 0m-19 5q5 7 10 0"/>
+  <path class="red" d="M80 57c-14-17-33 2 0 21 32-20 15-37 0-21Z"/>
+  <path d="M49 56q7 14 20 9m42-9q-8 15-20 9"/>
+ </g>
+ <g id="kettle">
+  <use href="#spark"/>
+  <path class="flourish" d="M34 31q-8-6-1-15m9 15q-6-5 0-11M56 19V9l10 4m-10 6q-9-2-6 4 6 3 6-4M69 82l-4 10h-8m42-10 7 8 6-4"/>
+  <path class="gold" d="M102 39c38-21 39 35 7 31v-9c19 0 18-29-4-14Z"/>
+  <path class="mint" d="M58 53Q43 51 43 36l-17 2Q41 46 44 64l12 8Z"/>
+  <path class="red" d="M61 35Q36 81 64 84q62 9 51-23l-10-26Z"/>
+  <circle class="gold" cx="83" cy="21" r="7"/>
+  <path class="mint" d="M56 36q25-25 54-2-15 6-54 2Z"/>
+  <path d="M65 54q4 7 9 0m14 0q5 7 9-1"/>
+  <ellipse class="cream" cx="80" cy="65" rx="5" ry="6"/>
+ </g>
+ <g id="croissant">
+  <use href="#spark"/>
+  <path class="flourish" d="M71 18l-2-8m14 7 3-10m-23 66-11 9-6-5m48-3 11 9 7-5"/>
+  <path class="cream" d="M54 54C25 50 29 31 33 31q-6-30 21-9l12 17Zm52 0c29-4 25-23 21-23q6-30-21-9L94 39Z"/>
+  <path d="m33 31 12 6m82-6-12 6"/>
+  <path class="gold" d="M38 68Q25 12 80 44q59-33 42 25l-22-10H58Z"/>
+  <path class="gold" d="M43 38q8-11 25 6l4 27Q46 73 43 38Zm74 0q-8-11-25 6l-4 27q26 2 29-33Z"/>
+  <path class="gold" d="M57 41q22-10 46 0l-6 32q-17 9-34 0Z"/>
+  <use href="#smile" transform="translate(16 10) scale(.8)"/>
+ </g>
+ <g id="broccoli">
+  <path class="flourish" d="M19 20l5 7m6-11 1 8m109-4-5 7m-6-11-1 8"/>
+  <path class="flourish" d="M57 67Q32 71 34 45m69 21q23 5 22-21M70 82l-8 10h-8m36-10 8 10h8"/>
+  <path class="green" d="M45 44q20 15 13 37 20 7 44 0-7-23 13-39Z"/>
+  <path class="mint" d="M60 48C36 46 38 20 59 22c1-17 35-22 41 0 23-3 26 30 0 26q-10 7-20-1-14 8-20 1Z"/>
+  <path d="M59 22q6 0 9 5m32-5q-7 1-8 6"/>
+  <use href="#smile" transform="translate(16 15) scale(.8)"/>
+  <g id="weight">
+   <path class="flourish" d="M21 45h26"/>
+   <rect class="gold" x="18" y="36" width="9" height="18" rx="3"/>
+   <rect class="gold" x="41" y="36" width="9" height="18" rx="3"/>
+  </g>
+  <use href="#weight" x="91"/>
+ </g>
+ <g id="melon">
+  <use href="#spark"/>
+  <path class="flourish" d="M48 68Q32 71 30 57m80 11q15-6 10-19M46 87q9-8 18 0t17 0 17 0 17 0"/>
+  <path class="mint" d="M31 37q47 6 98 0C116 96 45 94 31 37Z"/>
+  <path class="cream" d="M37 38q45 5 86 0C111 86 49 85 37 38Z"/>
+  <path class="red" d="M43 38q38 4 74 0C105 79 55 78 43 38Z"/>
+  <path class="cream" d="M59 37q-16-25 5-23 10-14 21 0 22-1 6 23Z"/>
+  <path class="mint" d="M56 29h38l-1 9H58Z"/>
+  <path class="eyes" d="M70 50v2m20-2v2"/>
+  <path d="M75 55q5 9 11 0M55 45l2 3m45 1 2-4"/>
+ </g>
+ <g id="bowl">
+  <use href="#spark"/>
+  <path class="flourish" d="M48 62q-13 7-16-8m80 8q15 4 17-11M39 22q4-8 11-9m49 0 12 6M63 80l-6 11-8-2m46-10 6 11 8-3"/>
+  <circle class="red" cx="49" cy="32" r="10"/><circle class="gold" cx="79" cy="16" r="10"/><circle class="green" cx="112" cy="32" r="10"/>
+  <path d="M49 26l-4-3m4 3 4-4m25-11 4-4m30 18-2-5"/>
+  <path class="mint" d="M39 46q41 4 82 0-8 39-41 38-34 2-41-38Z"/>
+  <use href="#smile" transform="translate(0 4)"/>
+ </g>
+ <g id="garlic">
+  <use href="#spark"/>
+  <path class="flourish" d="M52 57Q36 62 39 43m70 14q15 6 14-14M67 80l-6 12-8-3m43-8 4 9 8-1"/>
+  <path class="cream" d="M72 10l16-2q-5 19 13 25c28 10 15 49-5 46-9 7-24 7-33 0-27 2-30-39-3-47Q76 26 72 10Z"/>
+  <path d="M71 32q-16 10-12 30m29-31q17 12 13 31"/>
+  <use href="#smile" transform="translate(16 3) scale(.8)"/>
+  <path class="red" d="M95 68q13 6 21-3l12 11q-17 13-35 0Z"/>
+  <path class="red" d="M50 61q29 8 60-1l-1 11q-33 9-58 1Z"/>
+  <path class="gold" d="m64 64 1 11m8-10 1 11m42-10 8 12"/>
+ </g>
+ <g id="taco">
+  <path class="flourish" d="M9 12l-4 6m27-9 5 8m114-5 4 6m-27-9-5 8"/>
+  <path class="flourish" d="M47 61Q34 68 29 50m84 9q13 6 18-9M65 76l-9 13-7-4m45-8 10 12 7-5"/>
+  <g id="maraca" transform="rotate(-24 29 49)">
+   <path class="gold" d="M27 53V35c-13-6-7-28 2-28 11 0 14 23 2 28v18Z"/>
+   <path class="red" d="M20 18h19v8H20Z"/>
+  </g>
+  <use href="#maraca" transform="translate(160 0) scale(-1 1)"/>
+  <path class="green" d="M39 68Q29 54 43 49q-5-17 10-17 2-15 18-9 9-16 22-1 18-6 20 16 13 2 7 23Z"/>
+  <circle class="red" cx="57" cy="42" r="10"/><circle class="red" cx="94" cy="33" r="9"/>
+  <path class="gold" d="M38 75C39 18 117 12 122 74q-34 6-84 1Z"/>
+  <use href="#smile" transform="translate(0 -2)"/>
+  <path d="m48 65 2-3m57-5 2 4m-4 6h1"/>
+ </g>
+ <g id="apple">
+  <use href="#spark"/>
+  <path class="flourish" d="M66 80l-4 12h-8m40-12 4 12h8"/>
+  <path class="red" d="M79 24C30 4 36 88 79 78c45 13 54-76 0-54Z"/>
+  <path class="green" d="M79 24Q75 5 53 8q4 16 26 16Z"/>
+  <path d="M80 24q1-11 9-16"/>
+  <circle class="cream" cx="66" cy="40" r="10"/><circle class="cream" cx="94" cy="40" r="10"/>
+  <path d="M76 40q4-3 8 0m-9 10q5 6 10 0"/>
+  <path class="eyes" d="M68 42v2m24-2v2"/>
+  <path class="mint" d="M45 54q21-1 35 8 15-10 35-8l-4 25q-16-2-31 6-15-7-31-6Z"/>
+  <path d="M80 63v21m-24-22 13 3m22 0 13-3"/>
+  <path class="flourish" d="M46 51Q27 64 50 69m64-18q19 13-4 18"/>
+ </g>
+ <g id="cupcake">
+  <use href="#spark"/>
+  <path class="flourish" d="M52 61Q32 63 35 43m73 18q20 2 17-19M69 82l-7 9h-7m38-9 8 8 6-5M47 18l4 6m62-9-6 8m9 7 8-3"/>
+  <path class="gold" d="M49 47h62l-8 35q-19 6-46 0Z"/>
+  <path class="cream" d="M48 51q-13-14 7-18-1-11 15-11l21 1q14 1 14 11 18 7 5 17-10 7-19 0-12 8-22 0-12 7-21 0Z"/>
+  <path d="M55 33q16 2 29-4m21 5-11 4"/>
+  <path class="red" d="M69 25 87 8l5 19Z"/>
+  <circle class="mint" cx="87" cy="9" r="5"/>
+  <use href="#smile" transform="translate(16 18) scale(.8)"/>
+ </g>
+</defs>
+</svg>
+<section><div class="frame">
+ <h1>Course illustrations · Light</h1>
+ <div class="grid">
+  <fieldset><legend>Course 1</legend>
+   <div class="row"><label for="first">Course name</label><button class="danger">Remove course</button></div>
+   <input id="first" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button aria-label="Remove Fennel">Fennel ×</button><button aria-label="Remove Orange">Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="a">Illustration</span><button class="trigger" aria-expanded="false" aria-labelledby="a av" aria-describedby="ah"><span id="av">Auto</span></button></div>
+   <p id="ah">We’ll pick a character once, when you create the challenge.</p>
+  </fieldset>
+  <fieldset><legend>Course 2</legend>
+   <div class="row"><label for="second">Course name</label><button class="danger">Remove course</button></div>
+   <input id="second" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button aria-label="Remove Barley">Barley ×</button><button aria-label="Remove Leek">Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="b">Illustration</span><button class="trigger" aria-expanded="true" aria-labelledby="b bv" aria-describedby="bh" aria-controls="options"><span id="bv">Auto</span></button></div>
+   <p id="bh">We’ll pick a character once, when you create the challenge.</p>
+   <div class="choices" id="options" role="radiogroup" aria-labelledby="b">
+    <button role="radio" aria-checked="true" class="focus" aria-describedby="bh">Auto</button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg><span>Bowing tomato</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg><span>Dancing mushroom</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg><span>Pear in sunglasses</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#basil"/></svg><span>Waving basil</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#pot"/></svg><span>Simmering pot</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#lemon"/></svg><span>Skipping lemon</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span>Toast in a butter beret</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#carrot"/></svg><span>Skating carrot</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#peas"/></svg><span>Singing peas</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#egg"/></svg><span>Sleepy egg</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg><span>Hula-hooping strawberry</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#dumpling"/></svg><span>Dumpling with spoons</span></button>
+   </div>
+  </fieldset>
+ </div>
+ <h2>Chosen character · Label samples</h2>
+ <div class="grid">
+  <fieldset lang="de"><legend>Gang 1</legend><div class="field"><span id="de">Illustration</span><button class="trigger focus" aria-expanded="false" aria-labelledby="de dev"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg><span id="dev">Erdbeere mit Hula-Hoop-Reifen</span></button></div></fieldset>
+  <fieldset lang="fr"><legend>Plat 2</legend><div class="field"><span id="fr">Illustration</span><button class="trigger" aria-expanded="false" aria-labelledby="fr frv"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span id="frv">Tartine au béret de beurre</span></button></div></fieldset>
+  <fieldset><legend>Course 3</legend>
+   <div class="field"><span id="pick">Illustration</span><button class="trigger" aria-expanded="true" aria-labelledby="pick pickv" aria-controls="excerpt"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span id="pickv">Toast in a butter beret</span></button></div>
+   <div class="choices" role="radiogroup" id="excerpt" aria-labelledby="pick">
+    <button role="radio" aria-checked="false" tabindex="-1">Auto</button>
+    <button role="radio" aria-checked="true" class="focus"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span>Toast in a butter beret</span></button>
+   </div>
+   <p>Design sample · Two options shown</p>
+  </fieldset>
+ </div>
+ <h2>Character sheet</h2>
+ <div class="sheet">
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg></div><figcaption>Bowing tomato</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg></div><figcaption>Dancing mushroom</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg></div><figcaption>Pear in sunglasses</figcaption></figure>
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#basil"/></svg></div><figcaption>Waving basil</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pot"/></svg></div><figcaption>Simmering pot</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#lemon"/></svg></div><figcaption>Skipping lemon</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg></div><figcaption>Toast in a butter beret</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#carrot"/></svg></div><figcaption>Skating carrot</figcaption></figure>
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#peas"/></svg></div><figcaption>Singing peas</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#egg"/></svg></div><figcaption>Sleepy egg</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg></div><figcaption>Hula-hooping strawberry</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#dumpling"/></svg></div><figcaption>Dumpling with spoons</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#cherries"/></svg></div><figcaption>High-fiving cherries</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pancakes"/></svg></div><figcaption>Pancakes with a cherry</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#avocado"/></svg></div><figcaption>Avocado hug</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#kettle"/></svg></div><figcaption>Whistling kettle</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#croissant"/></svg></div><figcaption>Flying croissant</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#broccoli"/></svg></div><figcaption>Strong broccoli</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#melon"/></svg></div><figcaption>Watermelon sailor</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#bowl"/></svg></div><figcaption>Juggling fruit bowl</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#garlic"/></svg></div><figcaption>Garlic in a scarf</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#taco"/></svg></div><figcaption>Taco with maracas</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#apple"/></svg></div><figcaption>Reading apple</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#cupcake"/></svg></div><figcaption>Party cupcake</figcaption></figure>
+ </div>
+</div></section>
+<section class="dark"><div class="frame">
+ <h1>Course illustrations · Dark</h1>
+ <div class="grid">
+  <fieldset><legend>Course 1</legend>
+   <div class="row"><label for="third">Course name</label><button class="danger">Remove course</button></div>
+   <input id="third" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button aria-label="Remove Fennel">Fennel ×</button><button aria-label="Remove Orange">Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="d">Illustration</span><button class="trigger" aria-expanded="false" aria-labelledby="d dv" aria-describedby="dh"><span id="dv">Auto</span></button></div>
+   <p id="dh">We’ll pick a character once, when you create the challenge.</p>
+  </fieldset>
+  <fieldset><legend>Course 2</legend>
+   <div class="row"><label for="fourth">Course name</label><button class="danger">Remove course</button></div>
+   <input id="fourth" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button aria-label="Remove Barley">Barley ×</button><button aria-label="Remove Leek">Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="e">Illustration</span><button class="trigger" aria-expanded="true" aria-labelledby="e ev" aria-describedby="eh" aria-controls="night"><span id="ev">Auto</span></button></div>
+   <p id="eh">We’ll pick a character once, when you create the challenge.</p>
+   <div class="choices" id="night" role="radiogroup" aria-labelledby="e">
+    <button role="radio" aria-checked="true" class="focus" aria-describedby="eh">Auto</button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg><span>Bowing tomato</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg><span>Dancing mushroom</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg><span>Pear in sunglasses</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#basil"/></svg><span>Waving basil</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#pot"/></svg><span>Simmering pot</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#lemon"/></svg><span>Skipping lemon</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span>Toast in a butter beret</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#carrot"/></svg><span>Skating carrot</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#peas"/></svg><span>Singing peas</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#egg"/></svg><span>Sleepy egg</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg><span>Hula-hooping strawberry</span></button>
+    <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#dumpling"/></svg><span>Dumpling with spoons</span></button>
+   </div>
+  </fieldset>
+ </div>
+ <h2>Chosen character · Label samples</h2>
+ <div class="grid">
+  <fieldset lang="de"><legend>Gang 1</legend><div class="field"><span id="nde">Illustration</span><button class="trigger focus" aria-expanded="false" aria-labelledby="nde ndev"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg><span id="ndev">Erdbeere mit Hula-Hoop-Reifen</span></button></div></fieldset>
+  <fieldset lang="fr"><legend>Plat 2</legend><div class="field"><span id="nfr">Illustration</span><button class="trigger" aria-expanded="false" aria-labelledby="nfr nfrv"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span id="nfrv">Tartine au béret de beurre</span></button></div></fieldset>
+  <fieldset><legend>Course 3</legend>
+   <div class="field"><span id="npick">Illustration</span><button class="trigger" aria-expanded="true" aria-labelledby="npick npickv" aria-controls="nexcerpt"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span id="npickv">Toast in a butter beret</span></button></div>
+   <div class="choices" role="radiogroup" id="nexcerpt" aria-labelledby="npick">
+    <button role="radio" aria-checked="false" tabindex="-1">Auto</button>
+    <button role="radio" aria-checked="true" class="focus"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg><span>Toast in a butter beret</span></button>
+   </div>
+   <p>Design sample · Two options shown</p>
+  </fieldset>
+ </div>
+ <h2>Character sheet</h2>
+ <div class="sheet">
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg></div><figcaption>Bowing tomato</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg></div><figcaption>Dancing mushroom</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg></div><figcaption>Pear in sunglasses</figcaption></figure>
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#basil"/></svg></div><figcaption>Waving basil</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pot"/></svg></div><figcaption>Simmering pot</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#lemon"/></svg></div><figcaption>Skipping lemon</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#toast"/></svg></div><figcaption>Toast in a butter beret</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#carrot"/></svg></div><figcaption>Skating carrot</figcaption></figure>
+  <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#peas"/></svg></div><figcaption>Singing peas</figcaption></figure>
+  <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#egg"/></svg></div><figcaption>Sleepy egg</figcaption></figure>
+  <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#berry"/></svg></div><figcaption>Hula-hooping strawberry</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#dumpling"/></svg></div><figcaption>Dumpling with spoons</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#cherries"/></svg></div><figcaption>High-fiving cherries</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#pancakes"/></svg></div><figcaption>Pancakes with a cherry</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#avocado"/></svg></div><figcaption>Avocado hug</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#kettle"/></svg></div><figcaption>Whistling kettle</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#croissant"/></svg></div><figcaption>Flying croissant</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#broccoli"/></svg></div><figcaption>Strong broccoli</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#melon"/></svg></div><figcaption>Watermelon sailor</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#bowl"/></svg></div><figcaption>Juggling fruit bowl</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#garlic"/></svg></div><figcaption>Garlic in a scarf</figcaption></figure>
+   <figure><div class="scene"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#taco"/></svg></div><figcaption>Taco with maracas</figcaption></figure>
+   <figure><div class="scene b"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#apple"/></svg></div><figcaption>Reading apple</figcaption></figure>
+   <figure><div class="scene c"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#cupcake"/></svg></div><figcaption>Party cupcake</figcaption></figure>
+ </div>
+</div></section>
+</html>
