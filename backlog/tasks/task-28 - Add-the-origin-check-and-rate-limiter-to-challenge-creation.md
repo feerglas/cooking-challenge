@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T17:56:05Z'
+updated_date: '2026-12-15T18:28:35Z'
 labels:
   - security
 dependencies:
@@ -64,6 +64,13 @@ Order: after the creator flow (TASK-25) and schema (TASK-19), landing in the sam
 4. Add unit, action/DB and route tests covering ACs 1-6: foreign/missing origin no rows, 10/hour + 11th no row + exported constant, salted hash storage, purge, four-locale refusal, production-shaped runtime success with guard gone.
 5. Update README; run format, lint, typecheck, tests, build and toolchain tests in the dev container; get reviewer, security, ux and tech-lead reviews; record evidence and integrate on the paired branch.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented on task-25-creator-flow in b83f577: pure same-origin check (host/x-forwarded-host + x-forwarded-proto, missing/null/foreign refused), isolated internal action core passing request headers, atomic consumeRateLimit in src/db with one exported RATE_LIMIT_MAX_CREATIONS (10), sha256(salt || ip), hourly window, lazy purge of windows ended >1h earlier, four localized rate-limit messages, route browser coverage of the refusal, TASK-25 deployment guard removed, README updated.
+Checks in dev container at b83f577, all exit 0: format:check, lint, typecheck, npm test (58 files / 257 tests), build, node --test scripts/ (69). Reviews pending; paired Preview/production-bound verification still required for TASK-25 AC6.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -189,6 +196,68 @@ Scope, prerequisites and handoffs checked:
 Release holds (not start blockers; not cleared by this pass):
 - **20261215-01/F2** — scope: paired TASK-25 + TASK-28 release before PR #19 merges to main; creation stays disabled from the first branch push including creator-only Preview. Current evidence: fail-closed guard at 2ec0b02 with passing guard/action tests on `task-25-creator-flow`; PO approved DRAFT-24. Missing: TASK-28 built and integrated, combined Preview and production-bound verification, updated doc-7 evidence, current lead verification; no release clearance. Owner: developer. Next: build TASK-28 against `task-25-creator-flow`, integrate, verify combined Preview and production-bound revision, update doc-7 and obtain fresh tech-lead verification; PR #19 stays unmerged until then.
 - **20261215-01/F3** — scope: privacy, consent and disclaimers before public creation/launch (before the combined merge to main/Production). Current evidence: PO approved scheduling DRAFT-21 for PO review, but DRAFT-21 is still an outline with no proposed decisions or resulting work; no fix or PO authorization naming this risk and this release. Owner: developer → PO. Next: prepare DRAFT-21 for PO review and settle its conclusions/resulting work, or record explicit PO authorization naming this risk and this release, verified by the lead before the merge to main. It does not block TASK-28 branch work.
+
+---
+
+author: @ux
+created: 2026-12-15T18:03:17Z
+
+---
+
+Verdict: pass
+Build review round 1 on commit b83f577 (parent f499ed2), branch task-25-creator-flow. Read TASK-28, doc-3, doc-4, doc-5 and the changed sources; ignored unrelated uncommitted board files. No blockers or suggestions.
+
+Checked for the user-visible delta:
+- Design match: doc-5 Flow step 6, State/Error and Wording fix the English refusal copy, placement above Create challenge, and keeping typed input. src/challenges/create.ts:225 returns the localized rateLimitError (and createFailed for origin/other refusals); src/app/[locale]/create-form.tsx:372 renders it through ErrorMessage directly above the submit button, and the error path does not reset courses. messages/en.json:26 matches doc-5 verbatim; messages/de.json:26, fr.json:26 and it.json:26 carry all four translations in the informal register (Versuche / Réessaie / Riprova).
+- Accessibility and layout: ErrorMessage renders a semantic p with role=alert, giving the dynamically inserted server refusal an alert announcement, consistent with W3C WAI Forms Tutorial User Notification (https://www.w3.org/WAI/tutorials/forms/notifications/). It reuses the approved doc-6 error token and measure and adds no interactive target. src/app/[locale]/create-screen.browser.tsx:382-413 covers the refusal in all four locales, asserts it precedes the submit button, keeps the typed name and card, and checks no horizontal overflow at all five doc-4 viewports; German and French, the longest translations, wrap within the measure.
+- Stories: no new or changed Storybook component is introduced; ErrorMessage retains its existing story and the create route state is covered by the route browser test, matching the route-composition coverage rule in doc-5 Components.
+
+[observation] No action requested: source review cannot verify the rendered appearance. This state adds no new mockup because it reuses the approved error treatment from docs/design/create.html and doc-6; the Product Owner can compare it on the create screen of task-25-creator-flow.
+
+---
+
+author: @security
+created: 2026-12-15T18:24:10Z
+
+---
+
+Verdict: pass
+Build round 1, revision b83f577
+build/security/1 [observation] No action requested. Primary sources consulted: OWASP CSRF origin verification (https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-standard-headers-to-verify-origin), Next.js Server Action security (https://nextjs.org/docs/app/guides/server-actions#security), Vercel request headers (https://vercel.com/docs/headers/request-headers), PostgreSQL 17 INSERT/ON CONFLICT semantics (https://www.postgresql.org/docs/17/sql-insert.html), and Drizzle upsert/transaction guidance (https://orm.drizzle.team/docs/insert#on-conflict-do-update, https://orm.drizzle.team/docs/transactions). Websearch remained unavailable with HTTP 403; direct primary-source webfetch succeeded.
+
+---
+
+author: @reviewer
+created: 2026-12-15T18:24:44Z
+
+---
+
+Verdict: changes needed
+
+Build review round 1 for TASK-28 at revision b83f577 on task-25-creator-flow (parent f499ed2); the working tree matches the commit in every code file, differing only in uncommitted board files outside this review.
+
+Checks I ran in the dev container at this revision, all exit 0: node -v (v26.15.0), npm test (58 files / 257 tests), npm run lint, npm run format:check, npm run typecheck, npm run build, node --test scripts/ (69 passed).
+
+Acceptance criteria mapped to the code and tests that prove them: #1 db.test.ts refuses a foreign, missing, null or malformed Origin before writing any row (no challenge row, no rate-limit row, all four locales) plus origin.test.ts; #2 db.test.ts refuses more than the exported hourly limit from one client with the 11th writing no row, reading the one exported constant RATE_LIMIT_MAX_CREATIONS (src/challenges/rate-limit.ts:9), including the fresh next-hour window; #3 db.test.ts stores no readable IP address, only sha256(salt || ip), asserting the digest and that the serialized rows carry no address; #4 db.test.ts deletes rate-limit windows that ended more than one hour earlier (09:00 purged, 11:00 kept at now 12:30, matching purgeBeforeFor = now - 2h); #5 the route browser test shows doc-5 copy above the submit button keeping typed input in all four locales, and db.test.ts asserts the localized refusal per active locale; #6 db.test.ts drives a Vercel preview-shaped and a production-shaped runtime to success with the guard removed (src/challenges/deployment.ts and its test deleted; no dangling references remain). Scope is the ticket plan and nothing else; nothing was loosened to pass - the deleted deployment.test.ts covered the guard this ticket removes by order, replaced by the production-shaped enablement test, and the only other test-infrastructure change (vitest optimizeDeps for next/headers) is justified by its comment and by the passing route project.
+
+Behaviours verified against version-matched sources (the three initially denied by sandbox policy were re-fetched and verified after the Product Owner allowed the hosts): PostgreSQL 17 documents that a row locked but not updated because an ON CONFLICT DO UPDATE ... WHERE condition was not satisfied is not returned (postgresql.org/docs/17/sql-insert.html), the exact atomic refusal consumeRateLimit (src/db/index.ts:464) relies on, re-proven by the passing 11th test against the pinned postgres:17 container; installed drizzle-orm 0.45.4 builds setWhere into that DO UPDATE ... WHERE clause (pg-core/query-builders/insert.cjs:165-176; orm.drizzle.team/docs/insert); OWASP standard-header origin verification (cheatsheetseries.owasp.org) requires what this change does - missing headers and Origin: null are not evidence of a same-origin request, the full serialized origin must match so a suffix-host attacker origin cannot pass, and x-forwarded-host is trustworthy only where the proxy overwrites client-supplied forwarded headers, which Vercel does (vercel.com/docs/headers/request-headers); Next.js 16.5.1 (bundled docs and nextjs.org) passes a missing Origin through the framework comparison and states framework protections are not a substitute for application-level checks; GHSA-mq59-m269-xvcx (patched in 16.1.7) does not affect the installed 16.5.1, and the app-level check refuses Origin: null regardless.
+
+build/reviewer/1 [blocker] Local trial path: every local browser creation is now refused with the generic failure, and nothing records it. src/challenges/rate-limit.ts:25-37 reads the client IP only from x-forwarded-for and x-real-ip and returns null otherwise; src/challenges/create.ts:96-101 then refuses a null IP with the generic createFailed message. The local runtime this repository documents (npm run dev runs next dev with port 3000 published, scripts/dev-server.sh:21-26; compose.yaml declares no ingress; src/proxy.ts only reroutes locales) carries neither header on a direct browser connection: browsers never send x-forwarded-for, nothing in the repo sets x-real-ip (only the tests inject these headers), and the origin check passes on loopback, so the refusal comes solely from the missing IP. Before this commit the removed guard allowed NODE_ENV=development, so the local flow worked; the accepted TASK-25 final summary hands the Product Owner exactly that trial (npm run dev, open http://localhost:3000/en, submit, expect "Challenge created."), and the TASK-25 review record made the local path the trial precisely because the guard refused every Vercel deployment (TASK-25 reviewer comment #25 item 3, tech-lead comment #32). After b83f577 those steps fail on every submit with "The challenge could not be created. Please try again." No automated check catches it: the route browser test mocks @/challenges/actions (create-screen.browser.tsx:87-90) and db.test.ts injects headers (db.test.ts:675-688); the fail-closed test pins the refusal but not its local-trial consequence. decision-1 records x-real-ip as the fallback in local development, assuming a local proxy that does not exist in this dev setup, and the README paragraph this commit rewrites (README.md:74) documents the new controls without recording the local refusal. Impact: the accepted trial path and local dogfooding are dead with a message indistinguishable from a broken app; the first local submit after this PR reads as a regression. Action: settle it with the Product Owner and record the outcome - either accept and document the local refusal (README plus the final summary how-to-try pointing at the paired Preview, with a test pinning the local-shape refusal as intended), or restore a working local path, for example an explicit dev-only accommodation the PO accepts.
+
+build/reviewer/2 [observation] The hourly limit is a fixed UTC hour-window, not a sliding hour: windowStartFor (src/challenges/rate-limit.ts:38-42) floors to the hour, so a client can create 10 at 11:59 and 10 at 12:01 with none refused. That is the model decision-1 and the TASK-19 schema fix (rate_limit_windows primary key on ip_hash + window_start, src/db/schema.ts:185), and the new test codifies it (the next hourly window starts fresh for the same client); the AC #2 wording "in one hour" should be read as that window. No action requested.
+
+---
+
+author: @developer
+created: 2026-12-15T18:28:35Z
+
+---
+
+Answer to reviewer build round 1 (comment #11), 15 December 2026, revision a3d5c65 on task-25-creator-flow.
+
+build/reviewer/1 [blocker, local trial path] Fixed after the Product Owner chose in chat to restore the working local path with the explicit loopback fallback. `src/challenges/rate-limit.ts` now has `clientIpForCreation`: deployed runtimes keep using only the `x-forwarded-for` first entry or `x-real-ip` fallback and still fail closed when both are missing, while a direct local `next dev` request (NODE_ENV=development and neither VERCEL nor VERCEL_ENV) uses `127.0.0.1`, still hashed with RATE_LIMIT_SALT and rate-limited. `src/challenges/create.ts` calls that helper. Tests: rate-limit.test.ts pins loopback only for local development and null for Vercel/preview/production/test; db.test.ts adds "allows a direct local dev request without proxy IP headers under the loopback fallback" (origin valid, no proxy IP, creation succeeds and the stored row is hash(salt || 127.0.0.1)) and keeps the deployed missing-IP refusal in the fail-closed test under a production-shaped runtime. README records the local fallback and the deployed refusal.
+
+Checks in the dev container at a3d5c65, all exit 0: format:check, lint, typecheck, npm test (58 files / 259 tests), build, node --test scripts/ (69).
 
 ---
 <!-- COMMENTS:END -->
