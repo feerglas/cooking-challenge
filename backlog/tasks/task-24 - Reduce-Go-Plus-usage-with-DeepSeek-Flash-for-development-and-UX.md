@@ -1,11 +1,11 @@
 ---
 id: TASK-24
 title: Reduce Go Plus usage with DeepSeek Flash for development and UX
-status: In Review
+status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-15T09:33:58Z'
-updated_date: '2026-12-15T09:39:16Z'
+updated_date: '2026-12-15T09:39:52Z'
 labels:
   - process
   - agents
@@ -17,6 +17,7 @@ references:
   - https://opencode.ai/docs/console/go/
 priority: high
 type: enhancement
+ordinal: 22000
 ---
 
 ## Description
@@ -44,7 +45,7 @@ The Product Owner has used 70% of the weekly Go Plus allowance and wants routine
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
