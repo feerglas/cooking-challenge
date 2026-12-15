@@ -3,11 +3,11 @@ id: TASK-22
 title: >-
   Run the hosted migrations through .env.preview and .env.prod, pulled from
   Vercel
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T08:50:48Z'
+updated_date: '2026-12-15T08:51:29Z'
 labels:
   - database
 dependencies:
@@ -16,6 +16,7 @@ documentation:
   - decision-1
   - decision-2
 type: enhancement
+ordinal: 20000
 ---
 
 ## Description
@@ -56,7 +57,7 @@ Order: after TASK-19, whose committed migrations these commands apply.
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
