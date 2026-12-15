@@ -1,11 +1,11 @@
 ---
 id: TASK-20
 title: Seed the ingredient catalogue
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T10:04:23Z'
-updated_date: '2026-12-15T10:52:58Z'
+updated_date: '2026-12-15T10:54:24Z'
 labels:
   - database
 dependencies:
@@ -15,6 +15,7 @@ documentation:
   - doc-3
   - decision-1
 type: feature
+ordinal: 24000
 ---
 
 ## Description
@@ -50,7 +51,7 @@ Order: after DRAFT-7 and DRAFT-18, before the creator flow, which needs a catalo
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
