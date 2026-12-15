@@ -46,8 +46,7 @@ export default async function LocalePage({ params }: Props) {
     if (rows.categories.length > 0 && rows.ingredients.length > 0) {
       catalogueRows = rows;
     }
-  } catch (error) {
-    console.error("catalogue load failed", error);
+  } catch {
     catalogueRows = null;
   }
 

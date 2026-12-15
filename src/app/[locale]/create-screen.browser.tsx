@@ -70,11 +70,17 @@ const mocks = vi.hoisted(() => {
       },
       captured: [] as Array<{ payload: unknown; locale: string }>,
     },
+    failCatalogue: false,
   };
 });
 
 vi.mock("@/db", () => ({
-  getCatalogue: async () => mocks.catalogueRows,
+  getCatalogue: async () => {
+    if (mocks.failCatalogue) {
+      throw new Error("catalogue unavailable");
+    }
+    return mocks.catalogueRows;
+  },
 }));
 
 vi.mock("@/challenges/actions", () => ({
@@ -290,6 +296,7 @@ function installActionMock() {
 
 beforeEach(() => {
   mocks.actionHarness.captured = [];
+  mocks.failCatalogue = false;
   installActionMock();
 });
 
@@ -340,6 +347,29 @@ describe("the create route at the five doc-4 viewports in four locales (TASK-25 
       expect(container.textContent).toContain(labels.loading);
       await expectNoOverflowAtEveryViewport(container);
       await unmountAll();
+    }
+  });
+
+  it("renders the localized catalogue load failure with its retry link and no form", async () => {
+    mocks.failCatalogue = true;
+    try {
+      for (const locale of ["en", "de", "fr", "it"] as const) {
+        const labels = uiLabelsFor(locale);
+        const element = await LocalePage({
+          params: Promise.resolve({ locale }),
+        });
+        const container = await mount(element, locale);
+        expect(container.textContent).toContain(labels.catalogueLoadError);
+        expect(container.querySelector("form")).toBeNull();
+        const retry =
+          container.querySelector<HTMLAnchorElement>(".cc-create-retry");
+        expect(retry?.textContent).toBe(labels.retry);
+        expect(retry?.getAttribute("href")).toBe(`/${locale}`);
+        await expectNoOverflowAtEveryViewport(container);
+        await unmountAll();
+      }
+    } finally {
+      mocks.failCatalogue = false;
     }
   });
 });
