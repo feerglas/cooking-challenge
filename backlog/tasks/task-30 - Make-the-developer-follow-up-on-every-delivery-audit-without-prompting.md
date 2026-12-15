@@ -1,11 +1,11 @@
 ---
 id: TASK-30
 title: Make the developer follow up on every delivery audit without prompting
-status: In Review
+status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-15T12:22:15Z'
-updated_date: '2026-12-15T14:44:45Z'
+updated_date: '2026-12-15T14:46:43Z'
 labels:
   - process
   - agents
@@ -25,6 +25,7 @@ documentation:
   - doc-2
 priority: high
 type: enhancement
+ordinal: 27000
 ---
 
 ## Description
@@ -56,7 +57,7 @@ The first Technical Lead audit exposed release gaps, but its report can sit unto
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
