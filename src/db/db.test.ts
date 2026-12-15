@@ -1,10 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 
 import type { CharacterId } from "../illustrations/roster";
 
 import {
-  deleteAllRowsForTests,
   getChallengeByShareToken,
   insertCatalogueIngredient,
   insertCategory,
@@ -15,13 +16,21 @@ import {
   recordRateLimitHit,
   type NewCourseIngredient,
 } from "./index";
+import * as schema from "./schema";
 
 /**
  * The database contract (TASK-19): every write and read goes through
- * the data-access module — this file uses no drizzle or postgres import
- * of its own — and the committed migrations carry the constraints the
- * brief demands. The suite applies those migrations itself, so a clean
- * clone needs only `docker compose up -d db` and `npm test`.
+ * the data-access module — apart from the throwaway cleanup connection
+ * below, this file uses no drizzle or postgres import of its own — and
+ * the committed migrations carry the constraints the brief demands.
+ * The suite applies those migrations itself, so a clean clone needs
+ * only `docker compose up -d db` and `npm test`.
+ *
+ * Cleanup is test-only plumbing, kept here because the production
+ * module deliberately exposes no delete path: a challenge is frozen
+ * once sent (doc-3, decision-1), so nothing application code can
+ * import may delete one. The suite's own connection resets the tables
+ * around a run and leaves the local development database as it was.
  *
  * One file on purpose: the suite resets shared fixtures in beforeAll,
  * and parallel files would race on that reset. Database-using tests
@@ -44,6 +53,13 @@ const uniqueToken = () => {
   return token;
 };
 
+// The rate-limit key as the creator flow will produce it: the hex
+// sha256 digest decision-1 specifies. The suite hashes fixed strings,
+// never a readable address, and the rejection tests prove the module
+// refuses anything that is not such a digest.
+const ipHashOf = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+
 // Shared catalogue fixtures: two tables the seed (TASK-20) will fill
 // for real. beforeAll resets them, so fixed slugs stay readable.
 const CATEGORY = {
@@ -55,6 +71,34 @@ const INGREDIENT = {
   categorySlug: "vegetables",
   names: { en: "Tomato", de: "Tomate", fr: "Tomate", it: "Pomodoro" },
 };
+
+// The throwaway cleanup connection. It exists only in this test file,
+// which application code never imports, and its deletes run in an
+// order the foreign keys allow.
+const cleanupDb = drizzle(
+  postgres(process.env.DATABASE_URL ?? "", { prepare: false, onnotice: false }),
+  { schema },
+);
+const deleteAllRows = async () => {
+  await cleanupDb.delete(schema.rateLimitWindows);
+  await cleanupDb.delete(schema.courseIngredients);
+  await cleanupDb.delete(schema.courses);
+  await cleanupDb.delete(schema.challenges);
+  await cleanupDb.delete(schema.catalogueIngredients);
+  await cleanupDb.delete(schema.categories);
+};
+
+const makeCourse = (
+  challengeId: string,
+  position: number,
+  illustrationId: CharacterId = "tomato",
+) =>
+  insertCourse({
+    challengeId,
+    position,
+    name: `course ${position}`,
+    illustrationId,
+  });
 
 // drizzle wraps the postgres error as its cause, so the server's own
 // words — the constraint's name, the trigger's message — are not in
@@ -85,27 +129,15 @@ const expectRejectedWith = async (
   expect(serverMessage(thrown)).toMatch(pattern);
 };
 
-const makeCourse = (
-  challengeId: string,
-  position: number,
-  illustrationId: CharacterId = "tomato",
-) =>
-  insertCourse({
-    challengeId,
-    position,
-    name: `course ${position}`,
-    illustrationId,
-  });
-
 beforeAll(async () => {
   await migrateDatabase();
-  await deleteAllRowsForTests();
+  await deleteAllRows();
   await insertCategory(CATEGORY);
   await insertCatalogueIngredient(INGREDIENT);
 });
 
 afterAll(async () => {
-  await deleteAllRowsForTests();
+  await deleteAllRows();
 });
 
 describe("the share token constraint (AC #1)", () => {
@@ -156,10 +188,32 @@ describe("the course limit (AC #3)", () => {
 
     await expectRejectedWith(
       () => makeCourse(challengeId, 11),
-      /at most 10 courses/,
+      /at most 10 courses|courses_position_range/,
     );
 
     // The rejection leaves the ten accepted courses untouched.
+    const stored = await getChallengeByShareToken(shareToken);
+    expect(stored?.courses).toHaveLength(10);
+  });
+
+  it("holds the limit when eleven courses race: ten land, one rejects", async () => {
+    const { id: challengeId, shareToken } = await insertChallenge({
+      shareToken: uniqueToken(),
+    });
+
+    // Eleven concurrent writes, one per position. Positions 1 to 10
+    // are distinct, so the unique position index lets exactly those
+    // ten through; position 11 is outside the range, and no count or
+    // lock can let a racing writer around either fact.
+    const results = await Promise.allSettled(
+      Array.from({ length: 11 }, (_, index) =>
+        makeCourse(challengeId, index + 1),
+      ),
+    );
+
+    expect(
+      results.filter((result) => result.status === "fulfilled"),
+    ).toHaveLength(10);
     const stored = await getChallengeByShareToken(shareToken);
     expect(stored?.courses).toHaveLength(10);
   });
@@ -182,10 +236,42 @@ describe("the ingredient limit (AC #3)", () => {
 
     await expectRejectedWith(
       () =>
-        insertCourseIngredient({ courseId, position: 6, name: "one too many" }),
-      /at most 5 ingredients/,
+        insertCourseIngredient({
+          courseId,
+          position: 6,
+          name: "one too many",
+        }),
+      /at most 5 ingredients|course_ingredients_position_range/,
     );
 
+    const stored = await getChallengeByShareToken(shareToken);
+    expect(stored?.courses[0]?.ingredients).toHaveLength(5);
+  });
+
+  it("holds the limit when eight ingredients race: five land, three reject", async () => {
+    const { id: challengeId, shareToken } = await insertChallenge({
+      shareToken: uniqueToken(),
+    });
+    const { id: courseId } = await makeCourse(challengeId, 1);
+
+    // Eight concurrent writes, one per position. Positions 1 to 5 are
+    // distinct, so the unique position index lets exactly those five
+    // through; positions 6 to 8 are outside the range. A trigger alone
+    // could be raced — every writer could count fewer than five — but
+    // unique positions within a checked range cannot be.
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, (_, index) =>
+        insertCourseIngredient({
+          courseId,
+          position: index + 1,
+          name: `concurrent ${index + 1}`,
+        }),
+      ),
+    );
+
+    expect(
+      results.filter((result) => result.status === "fulfilled"),
+    ).toHaveLength(5);
     const stored = await getChallengeByShareToken(shareToken);
     expect(stored?.courses[0]?.ingredients).toHaveLength(5);
   });
@@ -306,22 +392,50 @@ describe("the rate-limit table (AC #1)", () => {
   it("counts repeat hits in one window and starts a new window at one", async () => {
     const windowStart = new Date("2026-12-15T10:00:00Z");
     const otherWindow = new Date("2026-12-15T11:00:00Z");
+    const ipHash = ipHashOf("salted client ip");
 
-    const first = await recordRateLimitHit({
-      ipHash: "test-hash",
-      windowStart,
-    });
-    const second = await recordRateLimitHit({
-      ipHash: "test-hash",
-      windowStart,
-    });
+    const first = await recordRateLimitHit({ ipHash, windowStart });
+    const second = await recordRateLimitHit({ ipHash, windowStart });
     const fresh = await recordRateLimitHit({
-      ipHash: "test-hash",
+      ipHash,
       windowStart: otherWindow,
     });
 
     expect(first.hits).toBe(1);
     expect(second.hits).toBe(2);
     expect(fresh.hits).toBe(1);
+  });
+
+  it("rejects a readable IPv4 address instead of a hash", async () => {
+    await expect(
+      recordRateLimitHit({
+        ipHash: "192.168.1.10",
+        windowStart: new Date(),
+      }),
+    ).rejects.toThrow(/64-character lowercase hex sha256/);
+  });
+
+  it("rejects a readable IPv6 address instead of a hash", async () => {
+    await expect(
+      recordRateLimitHit({
+        ipHash: "2001:db8::1",
+        windowStart: new Date(),
+      }),
+    ).rejects.toThrow(/64-character lowercase hex sha256/);
+  });
+
+  it("rejects a digest in the wrong shape: uppercase and short", async () => {
+    await expect(
+      recordRateLimitHit({
+        ipHash: ipHashOf("salted client ip").toUpperCase(),
+        windowStart: new Date(),
+      }),
+    ).rejects.toThrow(/64-character lowercase hex sha256/);
+    await expect(
+      recordRateLimitHit({
+        ipHash: ipHashOf("salted client ip").slice(0, 32),
+        windowStart: new Date(),
+      }),
+    ).rejects.toThrow(/64-character lowercase hex sha256/);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "id": "7ec69c51-dd34-4cab-8a5e-064195d59526",
+  "id": "8f75b8a2-4f86-424f-a5e1-d747597ee823",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -196,7 +196,29 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "course_ingredients_course_position_key": {
+          "name": "course_ingredients_course_position_key",
+          "columns": [
+            {
+              "expression": "course_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "course_ingredients_course_id_courses_id_fk": {
           "name": "course_ingredients_course_id_courses_id_fk",
@@ -347,7 +369,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "rate_limit_windows_ip_hash_sha256_hex": {
+          "name": "rate_limit_windows_ip_hash_sha256_hex",
+          "value": "\"rate_limit_windows\".\"ip_hash\" ~ '^[0-9a-f]{64}$'"
+        }
+      },
       "isRLSEnabled": false
     }
   },

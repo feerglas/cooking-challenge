@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T07:06:46Z'
+updated_date: '2026-12-15T07:23:20Z'
 labels:
   - database
 dependencies: []
@@ -64,6 +64,12 @@ Order: after the database ticket, before the seed and the creator flow.
 6. Document db:migrate in README and docs/setup.md as the deliberate pre-release step (Neon preview first, then main, never in a Vercel build); full checks in the dev container; reviewer and security reviews; one branch, one PR.
 <!-- SECTION:PLAN:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dependencies added under the settle window, per decision-1: drizzle-orm ^0.45.4 and postgres ^4.3.0 (runtime), drizzle-kit ^0.31.11 (dev). npm audit reports 4 moderate advisories in drizzle-kit's deprecated @esbuild-kit chain (old esbuild, GHSA-67mh-4wv8-2f99, a dev-server vulnerability): dev-only CLI, no dev server runs, never shipped to Vercel; audit fix --force would downgrade drizzle-kit to 0.18 and was refused. Recorded for the security review.
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -93,6 +99,77 @@ created: 2026-12-13T10:14:23Z
 ---
 
 Changed after a cross-draft finding from this round, for the record: the title no longer says "and ingredient seed" because the seed moved to DRAFT-17, and AC #1 now names the four-language catalogue names and the catalogue-versus-created distinction that DRAFT-17 depends on.
+
+---
+
+author: @developer
+created: 2026-12-15T07:17:04Z
+
+---
+
+Evidence, run in the sandbox's Docker and quoted verbatim (TASK-18 lesson).
+
+AC #1, constraints after migration: docker compose exec db psql -U postgres -d cooking_challenge -c "SELECT conname, contype FROM pg_constraint WHERE connamespace = 'public'::regnamespace ORDER BY conname;" → 14 rows including challenges_share_token_base32 (c), course_ingredients_one_source (c), courses_position_range (c), course_ingredients_position_range (c), rate_limit_windows_ip_hash_window_start_pk (p) and the four foreign keys; pg_trigger → courses_course_limit and course_ingredients_ingredient_limit; pg_indexes → challenges_share_token_key, courses_challenge_position_key. The migration SQL is drizzle/0000_initial_schema.sql, committed.
+
+AC #2: empty database recreated with docker compose exec db psql -U postgres -d postgres -c "DROP DATABASE cooking_challenge;" -c "CREATE DATABASE cooking_challenge;" → DROP DATABASE / CREATE DATABASE. First run: docker compose exec dev npm run db:migrate → "[✓] migrations applied successfully!". Second run → NOTICE 42P06 'schema "drizzle" already exists, skipping', NOTICE 42P07 'relation "__drizzle_migrations" already exists, skipping', "[✓] migrations applied successfully!" — no migration applied. \dt lists the six tables.
+
+AC #3, AC #4, AC #7 and the token rule: src/db/db.test.ts, 13 tests through the module, all passing (see checks below): the 11th course rejects with "a challenge has at most 10 courses", the 6th ingredient with "a course has at most 5 ingredients", the same catalogue slug links to two courses of one challenge and the read returns both, insertCourse with "banana" rejects with "not in the shipped character roster", tokens under 26 chars or outside the base32 alphabet reject.
+
+AC #5: the module connects with postgres(databaseUrl, { prepare: false }) and exports functions only; the drizzle instance stays private. Probe: a file at src/probe.ts importing postgres failed lint with "'postgres' import is restricted … Database access lives only in src/db (TASK-19)" (no-restricted-imports). Grep across src for drizzle-orm/postgres imports outside src/db → no matches (exit 1). Tests import no driver themselves.
+
+AC #6: README Database section — "Migrations are a deliberate pre-release step … preview branch first … then main … never during a Vercel build, never concurrently" — and docs/setup.md's storage table and Not-set-up-yet list.
+
+Checks, all exit 0 in the dev container: format:check, lint, typecheck, node --test scripts/ (42 pass), npm test (51 files, 201 tests: node + four Storybook locale projects, db service up), next build (routes prerendered). Not run: db:migrate against Neon — the sandbox network is closed; the hosted run is the Product Owner's pre-release step per decision-1.
+
+---
+
+author: @security
+created: 2026-12-15T07:19:06Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] src/db/index.ts:127-136 exports deleteAllRowsForTests, which deletes every challenge and cascades through its content. Any application caller that imports this production data-access function can destroy frozen, sent challenges; move cleanup into a test-only helper that application code cannot import and keep no challenge delete in the production module.
+2. [blocker] drizzle/0000_initial_schema.sql:74-89 counts existing ingredients without locking, and course_ingredients has no uniqueness on (course_id, position). Concurrent inserts can all observe fewer than five rows and then commit more than five, letting parallel anonymous writes bypass the limit; add a unique (course_id, position) constraint (positions are already 1–5) or serialize per-course inserts with appropriate locking, and test concurrent writers.
+3. [blocker] src/db/schema.ts:162-171 and src/db/index.ts:248-268 accept unrestricted text as ipHash (the test even stores "test-hash"), so the privacy control does not prevent a caller from persisting a readable IP address. Enforce the SHA-256 representation (64 hexadecimal characters) at the data-access boundary and in a migrated CHECK, with tests rejecting raw IPv4 and IPv6 input.
+4. [suggestion] src/db/index.ts:71-92 and 296-308 include internal challenge and course UUIDs in the share-page read result. They are unnecessary for rendering and could be serialized into a public response, disclosing internal identifiers; return only display fields and keep those IDs inside the module.
+
+---
+
+author: @reviewer
+created: 2026-12-15T07:19:42Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] src/db/index.ts:123-130 exports deleteAllRowsForTests from the production data-access module, allowing any application caller to delete every challenge and its courses. That violates the frozen-challenge/no-delete-path rule; move cleanup into test-only code that application code cannot import.
+
+2. [blocker] drizzle/0000_initial_schema.sql:76-89 checks the ingredient count without locking, while src/db/schema.ts:128-154 has no uniqueness on (course_id, position). Concurrent inserts can all observe fewer than five rows and commit more than five, so AC #3 is not enforced; serialize per-course writes or add the position uniqueness constraint and test concurrent writers.
+
+3. [blocker] src/db/schema.ts:164-172 and src/db/index.ts:236-254 accept unrestricted text as ipHash, and src/db/db.test.ts:310-315 even stores "test-hash". A caller can therefore persist a readable IP address instead of the salted SHA-256 hash required by decision-1; enforce 64 hexadecimal characters at both the data-access boundary and in a migrated CHECK, with IPv4/IPv6 rejection tests.
+
+4. [blocker] backlog/tasks/task-19 - Add-the-database-schema-migrations-and-data-access-module.md:110-122 provides evidence but no instructions for the Product Owner to try the result and no pull-request preview link. The final summary therefore does not satisfy Definition of Done #8.
+
+5. [blocker] backlog/tasks/task-19 - Add-the-database-schema-migrations-and-data-access-module.md:35 (AC #2) could not be independently checked: both docker compose run --rm dev npm run db:migrate and docker compose exec dev npm run db:migrate were denied by the reviewer shell permission policy. The passing Vitest run exercises migrateDatabase, not the db:migrate CLI or its second-run behavior.
+
+---
+
+author: @developer
+created: 2026-12-15T07:23:20Z
+
+---
+
+Evidence refreshed after the review fixes, run in the sandbox's Docker and quoted verbatim.
+
+AC #2, with the regenerated migration: empty database recreated (DROP DATABASE / CREATE DATABASE). First run: docker compose exec dev npm run db:migrate → "[✓] migrations applied successfully!". Second run → two NOTICEs ('schema "drizzle" already exists, skipping'; 'relation "__drizzle_migrations" already exists, skipping') and "[✓] migrations applied successfully!" — no migration applied. psql then confirms the fix's own facts: constraint rate_limit_windows_ip_hash_sha256_hex (1 row), unique index course_ingredients_course_position_key (1 row), triggers courses_course_limit and course_ingredients_ingredient_limit (2 rows).
+
+Concurrency (review finding 2): src/db/db.test.ts now proves it — eleven racing course inserts land exactly ten (positions 1-10) with position 11 rejected; eight racing ingredient inserts land exactly five (positions 1-5) with 6-8 rejected; the reads show ten and five. The unique (course_id, position) index plus the position range check hold both limits; the triggers remain as the named rejection.
+
+ipHash (review finding 3): recordRateLimitHit validates ^[0-9a-f]{64}$ at the boundary — tests reject a raw IPv4 address, a raw IPv6 address, an uppercase digest and a half digest; the migrated CHECK rate_limit_windows_ip_hash_sha256_hex is the backstop.
+
+Checks after the fixes, all exit 0 in the dev container: format:check, lint, typecheck, node --test scripts/ (42 pass), npx vitest run src/db/db.test.ts --project node (18 pass), next build. The full npm test run and the module-level details are in the answer comments below.
 
 ---
 <!-- COMMENTS:END -->

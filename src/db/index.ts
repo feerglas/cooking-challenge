@@ -23,10 +23,11 @@ import * as schema from "./schema";
  * Errors propagate raw. Database rejections — the share-token
  * constraint, the course and ingredient limits, the one-source rule —
  * surface as postgres errors; the creator-flow ticket owns which
- * message a creator sees. The only errors this module adds are the
- * missing-connection variable and an illustration id that is not in the
- * shipped roster, because the roster is application artwork and no
- * table can hold it.
+ * message a creator sees. The errors this module adds are its own
+ * guards at the boundary: the missing-connection variable, an
+ * illustration id that is not in the shipped roster (the roster is
+ * application artwork, and no table can hold it), and an ip hash that
+ * is not the salted sha256 digest the rate-limit table is keyed by.
  */
 
 // Narrowed once, for every scope that follows: the module refuses to
@@ -61,16 +62,16 @@ export type NewCourseIngredient =
   | { courseId: string; position: number; catalogueSlug: string }
   | { courseId: string; position: number; name: string };
 
-/** One course as stored: its ingredients ordered as picked. */
+/** One course as the challenge view renders it: its ingredients in the
+ * creator's order. No internal ids — the share token addresses the
+ * challenge, and a course needs no identity of its own to display. */
 export type StoredCourseIngredient = {
   position: number;
   catalogueSlug: string | null;
   name: string | null;
 };
 
-/** One course of a stored challenge, frozen at creation. */
 export type StoredCourse = {
-  id: string;
   position: number;
   name: string;
   /** One shipped character id, fixed when the challenge was written. */
@@ -78,9 +79,10 @@ export type StoredCourse = {
   ingredients: StoredCourseIngredient[];
 };
 
-/** One challenge with its courses and their ingredients, in order. */
+/** One challenge with its courses and their ingredients, in order —
+ * display fields only, so nothing internal can leak into a public
+ * response. */
 export type StoredChallenge = {
-  id: string;
   shareToken: string;
   createdAt: Date;
   courses: StoredCourse[];
@@ -110,23 +112,6 @@ export async function migrateDatabase(): Promise<void> {
   } finally {
     await migrationClient.end();
   }
-}
-
-/**
- * Deletes every row the module can create, in an order the foreign
- * keys allow. Test support only: the application has no delete path —
- * a challenge is frozen once sent (doc-3, decision-1) — and the seed
- * (TASK-20) owns catalogue upserts. The suite calls this so a run
- * leaves the local development database as it found it; the name says
- * "for tests" so a page importing it would be caught in review.
- */
-export async function deleteAllRowsForTests(): Promise<void> {
-  await db.delete(schema.rateLimitWindows);
-  await db.delete(schema.courseIngredients);
-  await db.delete(schema.courses);
-  await db.delete(schema.challenges);
-  await db.delete(schema.catalogueIngredients);
-  await db.delete(schema.categories);
 }
 
 /**
@@ -227,16 +212,31 @@ export async function insertCourseIngredient(
   return row;
 }
 
+/** The sha256 hex form the rate-limit key must take: 64 lowercase
+ * hexadecimal characters, as `sha256(RATE_LIMIT_SALT || ip)` digests
+ * produce. Anything else — a readable address above all — is rejected
+ * before it can reach the table. */
+const IP_HASH_SHA256_HEX = /^[0-9a-f]{64}$/;
+
 /**
  * Counts one creation against a rate-limit window: the salted IP hash
  * and the window's start identify the row, and a repeat hit within the
- * same window increments it. The limit itself, and the lazy purge of
- * old windows, belong to the creator flow (decision-1).
+ * same window increments it. The caller hashes the address
+ * (decision-1: `sha256(RATE_LIMIT_SALT || ip)`); this boundary checks
+ * the shape, so no readable address is ever persisted, and the
+ * committed check constraint is the backstop behind it. The limit
+ * itself, and the lazy purge of old windows, belong to the creator
+ * flow.
  */
 export async function recordRateLimitHit(input: {
   ipHash: string;
   windowStart: Date;
 }): Promise<{ hits: number }> {
+  if (!IP_HASH_SHA256_HEX.test(input.ipHash)) {
+    throw new Error(
+      "ipHash must be the 64-character lowercase hex sha256 digest of the salted client IP",
+    );
+  }
   const [row] = await db
     .insert(schema.rateLimitWindows)
     .values({
@@ -300,11 +300,9 @@ export async function getChallengeByShareToken(
   }
 
   return {
-    id: challenge.id,
     shareToken: challenge.shareToken,
     createdAt: challenge.createdAt,
     courses: courseRows.map((course) => ({
-      id: course.id,
       position: course.position,
       name: course.name,
       illustrationId: course.illustrationId,

@@ -17,11 +17,15 @@ import {
  * `drizzle/`, and `npm run db:migrate` applies that SQL — never a
  * Vercel build, which does not migrate.
  *
- * Two limits cannot be expressed as column or table constraints, because
- * they depend on other rows: at most 10 courses per challenge and at
- * most 5 ingredients per course. They are enforced by the triggers that
- * `drizzle/0000_initial_schema.sql` appends to the generated tables, so
- * this file alone does not carry the whole contract — read both.
+ * Two limits cannot be expressed as plain column constraints alone,
+ * because they depend on other rows: at most 10 courses per challenge
+ * and at most 5 ingredients per course. Each is carried twice: a
+ * trigger in `drizzle/0000_initial_schema.sql` rejects the excess with
+ * a named message, and the unique position index plus the position
+ * range check are what hold the limit under concurrent writes — racing
+ * inserts cannot share a position, and no position outside the range
+ * exists. So this file alone does not carry the whole contract — read
+ * both.
  *
  * The course illustration is one character id from the roster the
  * application ships (`src/illustrations/roster.ts`). The roster is
@@ -123,7 +127,10 @@ export const catalogueIngredients = pgTable("catalogue_ingredients", {
  * there is no uniqueness on the catalogue reference, by design (doc-3).
  * Exactly one of the two sources is stored: the catalogue row this
  * references, or the name the creator typed. The 5-ingredient ceiling
- * is the migration's trigger.
+ * is the migration's trigger; under concurrent writes it is the unique
+ * position index plus the position range check that holds it, the same
+ * pair courses has: two racing inserts cannot both land on one
+ * position, and no position outside 1 to 5 exists.
  */
 export const courseIngredients = pgTable(
   "course_ingredients",
@@ -142,6 +149,10 @@ export const courseIngredients = pgTable(
     name: text("name"),
   },
   (t) => [
+    uniqueIndex("course_ingredients_course_position_key").on(
+      t.courseId,
+      t.position,
+    ),
     check(
       "course_ingredients_one_source",
       sql`num_nonnulls(${t.catalogueSlug}, ${t.name}) = 1`,
@@ -157,9 +168,11 @@ export const courseIngredients = pgTable(
  * The abuse control (decision-1): creations counted per salted IP hash
  * in a window, because Vercel Functions share no memory. The table
  * holds no readable addresses — the hash is `sha256(RATE_LIMIT_SALT ||
- * ip)` — and one row per (hash, window start), upserted by the
- * data-access module. The limit constant and the lazy purge belong to
- * the creator flow, not to the schema.
+ * ip)` in its 64-character lowercase hex form, which the check pins,
+ * so a plain address can never be persisted by mistake or mischief.
+ * One row per (hash, window start), upserted by the data-access
+ * module. The limit constant and the lazy purge belong to the creator
+ * flow, not to the schema.
  */
 export const rateLimitWindows = pgTable(
   "rate_limit_windows",
@@ -168,5 +181,11 @@ export const rateLimitWindows = pgTable(
     windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
     hits: integer("hits").notNull().default(1),
   },
-  (t) => [primaryKey({ columns: [t.ipHash, t.windowStart] })],
+  (t) => [
+    primaryKey({ columns: [t.ipHash, t.windowStart] }),
+    check(
+      "rate_limit_windows_ip_hash_sha256_hex",
+      sql`${t.ipHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
 );
