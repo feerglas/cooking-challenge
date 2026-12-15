@@ -1,0 +1,10 @@
+/*
+ * The error message skin of doc-6 (TASK-14): error-coloured text that
+ * never runs past the measure. Colocated with the component per
+ * decision-4; tokens come from src/app/globals.css.
+ */
+.cc-error {
+  color: var(--error);
+  max-width: var(--measure);
+  margin: 0;
+}

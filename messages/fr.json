@@ -22,6 +22,18 @@
     "creating": "Création en cours...",
     "language": "Langue",
     "removeIngredient": "Supprimer {name}",
-    "courseLimitNote": "Un défi comporte au maximum 10 plats."
+    "courseLimitNote": "Un défi comporte au maximum 10 plats.",
+    "courseName": "Nom du plat",
+    "courseNamePlaceholder": "p. ex. plat principal",
+    "courseLegend": "Plat {n}",
+    "count": "{n} sur 5",
+    "searchIngredients": "Rechercher des ingrédients",
+    "noIngredientMatches": "Aucun ingrédient ne correspond à ta recherche.",
+    "addOwnIngredient": "Ajouter ton propre ingrédient",
+    "ownIngredientPlaceholder": "p. ex. sel fumé",
+    "duplicateIngredient": "Cet ingrédient est déjà dans ce plat.",
+    "ingredientLimitNote": "Un plat comporte au maximum 5 ingrédients.",
+    "courseNameError": "Donne un nom à ce plat.",
+    "courseIngredientError": "Choisis au moins un ingrédient pour ce plat."
   }
 }
