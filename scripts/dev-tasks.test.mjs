@@ -13,6 +13,10 @@
 // when DIRECT_URL is unset — and start a one-off dev container
 // anywhere else, so no schema work ever runs on an untrusted host Node.
 //
+// TASK-20 adds db:seed: inside the container it runs the TypeScript
+// seed CLI through the pinned tsx runner, and anywhere else it starts a
+// one-off dev container like the other database commands.
+//
 // TASK-22 adds the hosted branches: db:migrate:preview and
 // db:migrate:prod take DIRECT_URL from their own env file alone —
 // refusing when the file is missing or lacks DIRECT_URL, never
@@ -53,6 +57,7 @@ const stubSandbox = async (failures = {}) => {
   for (const name of [
     "docker",
     "drizzle-kit",
+    "tsx",
     "vitest",
     "playwright",
     "vercel",
@@ -132,6 +137,7 @@ test("dev-tasks.sh rejects an unknown task with usage", async (t) => {
   for (const name of [
     "docker",
     "drizzle-kit",
+    "tsx",
     "vitest",
     "playwright",
     "vercel",
@@ -288,6 +294,25 @@ test("inside the container, db:generate runs drizzle-kit generate", async (t) =>
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
+test("inside the container, db:seed runs the seed CLI through tsx", async (t) => {
+  const dir = await stubSandbox();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await spawn(dir, { marker: true }, "db:seed");
+  assert.deepEqual(await argvOf(dir, "tsx"), ["scripts/seed.ts"]);
+  // No nested container inside the dev container.
+  await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
+});
+
+test("inside the container, the wrapper exits with the seed CLI's failure", async (t) => {
+  const dir = await stubSandbox({ tsx: 3 });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await assert.rejects(spawn(dir, { marker: true }, "db:seed"), (err) => {
+    assert.equal(err.code, 3);
+    return true;
+  });
+  assert.deepEqual(await callsOf(dir), ["tsx"]);
+});
+
 test("inside the container, the wrapper exits with drizzle-kit's failure", async (t) => {
   const dir = await stubSandbox({ "drizzle-kit": 4 });
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -339,6 +364,24 @@ test("outside the container, db:generate routes the same way and forwards argume
     "--name",
     "second",
   ]);
+});
+
+test("outside the container, db:seed runs in a one-off dev container", async (t) => {
+  const dir = await stubSandbox();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await spawn(dir, { marker: false }, "db:seed");
+  assert.deepEqual(await argvOf(dir, "docker"), [
+    "compose",
+    "run",
+    "--rm",
+    "dev",
+    "npm",
+    "run",
+    "db:seed",
+    "--",
+  ]);
+  // Nothing may run on the host's untrusted Node.
+  assert.deepEqual(await callsOf(dir), ["docker"]);
 });
 
 test("outside the container, the wrapper exits with the db container's failure", async (t) => {

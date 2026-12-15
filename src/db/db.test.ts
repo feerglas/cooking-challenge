@@ -1,8 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
+import {
+  validateCatalogue,
+  type IngredientCatalogue,
+} from "../catalogue/ingredients";
+import { seedCatalogue, seedCatalogueFromFile } from "../catalogue/seed";
 import type { CharacterId } from "../illustrations/roster";
 
 import {
@@ -437,5 +444,192 @@ describe("the rate-limit table (AC #1)", () => {
         windowStart: new Date(),
       }),
     ).rejects.toThrow(/64-character lowercase hex sha256/);
+  });
+});
+
+describe("seeding the ingredient catalogue (TASK-20)", () => {
+  const CATALOGUE_URL = new URL("../../data/ingredients.json", import.meta.url);
+  const rawCatalogue = (): unknown =>
+    JSON.parse(readFileSync(CATALOGUE_URL, "utf8"));
+  let catalogue: IngredientCatalogue;
+
+  beforeAll(async () => {
+    const raw = rawCatalogue();
+    catalogue = validateCatalogue(raw);
+    await seedCatalogue(raw);
+  });
+
+  it("loads data/ingredients.json, grouping ingredients by category slug and upserting both by slug", async () => {
+    const categoryRows = await cleanupDb.select().from(schema.categories);
+    const ingredientRows = await cleanupDb
+      .select()
+      .from(schema.catalogueIngredients);
+
+    expect(categoryRows).toHaveLength(catalogue.categories.length);
+    for (const category of catalogue.categories) {
+      const row = categoryRows.find((entry) => entry.slug === category.slug);
+      expect(row).toMatchObject({
+        slug: category.slug,
+        nameEn: category.names.en,
+        nameDe: category.names.de,
+        nameFr: category.names.fr,
+        nameIt: category.names.it,
+      });
+    }
+
+    expect(ingredientRows).toHaveLength(catalogue.ingredients.length);
+    for (const ingredient of catalogue.ingredients) {
+      const row = ingredientRows.find(
+        (entry) => entry.slug === ingredient.slug,
+      );
+      expect(row).toMatchObject({
+        slug: ingredient.slug,
+        categorySlug: ingredient.categorySlug,
+        nameEn: ingredient.names.en,
+        nameDe: ingredient.names.de,
+        nameFr: ingredient.names.fr,
+        nameIt: ingredient.names.it,
+      });
+    }
+  });
+
+  it("a second run neither duplicates nor deletes a catalogue ingredient", async () => {
+    const categoryBefore = await cleanupDb
+      .select({ slug: schema.categories.slug })
+      .from(schema.categories);
+    const ingredientBefore = await cleanupDb
+      .select({ slug: schema.catalogueIngredients.slug })
+      .from(schema.catalogueIngredients);
+
+    const result = await seedCatalogueFromFile();
+    expect(result).toEqual({
+      categories: catalogue.categories.length,
+      ingredients: catalogue.ingredients.length,
+    });
+
+    const categoryAfter = await cleanupDb
+      .select({ slug: schema.categories.slug })
+      .from(schema.categories);
+    const ingredientAfter = await cleanupDb
+      .select({ slug: schema.catalogueIngredients.slug })
+      .from(schema.catalogueIngredients);
+    expect(categoryAfter.map((row) => row.slug).sort()).toEqual(
+      categoryBefore.map((row) => row.slug).sort(),
+    );
+    expect(ingredientAfter.map((row) => row.slug).sort()).toEqual(
+      ingredientBefore.map((row) => row.slug).sort(),
+    );
+    expect(new Set(ingredientAfter.map((row) => row.slug)).size).toBe(
+      ingredientAfter.length,
+    );
+  });
+
+  it("upserts existing slugs instead of duplicating them and refreshes their names", async () => {
+    const originalCategory = catalogue.categories[0];
+    const originalIngredient = catalogue.ingredients.find(
+      (ingredient) => ingredient.slug === "tomato",
+    );
+    expect(originalIngredient).toBeDefined();
+    await cleanupDb
+      .update(schema.categories)
+      .set({ nameEn: "Stale category name" })
+      .where(
+        // The category slug is the stable upsert key.
+        eq(schema.categories.slug, originalCategory.slug),
+      );
+    await cleanupDb
+      .update(schema.catalogueIngredients)
+      .set({ nameEn: "Stale ingredient name" })
+      .where(
+        // The ingredient slug is the stable upsert key.
+        eq(schema.catalogueIngredients.slug, originalIngredient!.slug),
+      );
+
+    await seedCatalogueFromFile();
+
+    const categoryRows = await cleanupDb.select().from(schema.categories);
+    expect(categoryRows).toHaveLength(catalogue.categories.length);
+    expect(
+      categoryRows.find((row) => row.slug === originalCategory.slug)?.nameEn,
+    ).toBe(originalCategory.names.en);
+
+    const ingredientRows = await cleanupDb
+      .select()
+      .from(schema.catalogueIngredients);
+    expect(ingredientRows).toHaveLength(catalogue.ingredients.length);
+    expect(
+      ingredientRows.find((row) => row.slug === originalIngredient!.slug)
+        ?.nameEn,
+    ).toBe(originalIngredient!.names.en);
+  });
+
+  it("fails and names the slug and the missing locale instead of falling back", async () => {
+    const malformedCategory = rawCatalogue() as {
+      categories: Array<{ slug: string; names: Record<string, string> }>;
+      ingredients: unknown[];
+    };
+    const category = malformedCategory.categories.find(
+      (entry) => entry.slug === "vegetables",
+    );
+    expect(category).toBeDefined();
+    delete category!.names.fr;
+
+    await expect(seedCatalogue(malformedCategory)).rejects.toThrow(
+      /category "vegetables" is missing a name for locale "fr"/,
+    );
+
+    const malformedIngredient = rawCatalogue() as {
+      categories: unknown[];
+      ingredients: Array<{ slug: string; names: Record<string, string> }>;
+    };
+    const ingredient = malformedIngredient.ingredients.find(
+      (entry) => entry.slug === "tomato",
+    );
+    expect(ingredient).toBeDefined();
+    delete ingredient!.names.de;
+
+    await expect(seedCatalogue(malformedIngredient)).rejects.toThrow(
+      /ingredient "tomato" is missing a name for locale "de"/,
+    );
+
+    // Validation runs before any write, so the existing catalogue is
+    // unchanged and no fallback name was stored.
+    const categoryRows = await cleanupDb.select().from(schema.categories);
+    const ingredientRows = await cleanupDb
+      .select()
+      .from(schema.catalogueIngredients);
+    expect(categoryRows).toHaveLength(catalogue.categories.length);
+    expect(ingredientRows).toHaveLength(catalogue.ingredients.length);
+  });
+
+  it("preserves creator-added ingredients and catalogue rows in use on a reseed", async () => {
+    const { id: challengeId, shareToken } = await insertChallenge({
+      shareToken: uniqueToken(),
+    });
+    const { id: courseId } = await makeCourse(challengeId, 1);
+    await insertCourseIngredient({
+      courseId,
+      position: 1,
+      // Same text as a catalogue slug: still the creator's own name.
+      name: "tomato",
+    });
+    await insertCourseIngredient({
+      courseId,
+      position: 2,
+      catalogueSlug: "tomato",
+    });
+
+    await seedCatalogueFromFile();
+
+    const stored = await getChallengeByShareToken(shareToken);
+    expect(stored?.courses[0]?.ingredients).toEqual([
+      { position: 1, catalogueSlug: null, name: "tomato" },
+      { position: 2, catalogueSlug: "tomato", name: null },
+    ]);
+    const tomatoRow = await cleanupDb
+      .select()
+      .from(schema.catalogueIngredients)
+      .where(eq(schema.catalogueIngredients.slug, "tomato"));
+    expect(tomatoRow).toHaveLength(1);
   });
 });

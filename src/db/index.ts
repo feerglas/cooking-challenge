@@ -148,6 +148,78 @@ export async function insertCatalogueIngredient(input: {
 }
 
 /**
+ * Upserts the shipped catalogue by slug in one transaction (TASK-20):
+ * categories first, then every ingredient under the category it belongs
+ * to. Categories and ingredients are identified only by their stable
+ * slug, so a second run updates the same rows instead of duplicating
+ * them, and nothing is deleted — a creator's ingredient lives on the
+ * course row as a name, not in these tables, so it is never overwritten
+ * (TASK-19 schema; doc-3). The foreign key keeps an ingredient in use
+ * from being deleted before this function ever runs.
+ */
+export async function upsertCatalogue(input: {
+  categories: Array<{ slug: string; names: LocalizedNames }>;
+  ingredientsByCategory: Array<{
+    categorySlug: string;
+    ingredients: Array<{ slug: string; names: LocalizedNames }>;
+  }>;
+}): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const category of input.categories) {
+      await tx
+        .insert(schema.categories)
+        .values({
+          slug: category.slug,
+          nameEn: category.names.en,
+          nameDe: category.names.de,
+          nameFr: category.names.fr,
+          nameIt: category.names.it,
+        })
+        .onConflictDoUpdate({
+          target: schema.categories.slug,
+          set: {
+            nameEn: category.names.en,
+            nameDe: category.names.de,
+            nameFr: category.names.fr,
+            nameIt: category.names.it,
+          },
+        });
+    }
+
+    for (const group of input.ingredientsByCategory) {
+      for (const ingredient of group.ingredients) {
+        await tx
+          .insert(schema.catalogueIngredients)
+          .values({
+            slug: ingredient.slug,
+            categorySlug: group.categorySlug,
+            nameEn: ingredient.names.en,
+            nameDe: ingredient.names.de,
+            nameFr: ingredient.names.fr,
+            nameIt: ingredient.names.it,
+          })
+          .onConflictDoUpdate({
+            target: schema.catalogueIngredients.slug,
+            set: {
+              categorySlug: group.categorySlug,
+              nameEn: ingredient.names.en,
+              nameDe: ingredient.names.de,
+              nameFr: ingredient.names.fr,
+              nameIt: ingredient.names.it,
+            },
+          });
+      }
+    }
+  });
+}
+
+/** Closes the module's connection pool; the seed CLI calls this so the
+ * process exits as soon as its work is done. */
+export async function closeDatabase(): Promise<void> {
+  await client.end();
+}
+
+/**
  * One challenge, identified only by its share token: the 128-bit
  * CSPRNG value in base32 that the creator flow generates. The database
  * rejects a token that is shorter than 26 base32 characters or already
