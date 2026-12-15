@@ -1,12 +1,13 @@
 ---
-id: DRAFT-22
+id: TASK-22
 title: >-
   Run the hosted migrations through .env.preview and .env.prod, pulled from
   Vercel
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T07:49:23Z'
+updated_date: '2026-12-15T08:00:32Z'
 labels:
   - database
 dependencies:
@@ -57,6 +58,12 @@ Order: after TASK-19, whose committed migrations these commands apply.
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Vercel CLI as an exact-pinned devDependency (69.1.0, resolved under the settle window) — installed. 2. compose.yaml: named volume vercel-cli at /root/.local/share/com.vercel.cli on the dev service, so the one-time login survives one-off containers. 3. scripts/dev-tasks.sh: four new branches — db:migrate:preview/db:migrate:prod take DIRECT_URL from their own env file alone (quoted or bare, last assignment wins), refuse naming the missing file, refuse when the file lacks DIRECT_URL instead of falling back to the ambient local value, and run drizzle-kit directly inside the container / one-off container outside; env:pull:preview/env:pull:prod run vercel env pull with --environment=preview/production --yes. 4. package.json: the four npm scripts, routed like the existing ones. 5. Tests: dev-tasks.test.mjs gains a vercel stub, DIRECT_URL recording and temp-cwd env-file fixtures covering routing, both refusals and the no-fallback proof; toolchain.test.mjs pins the routed-script list, the vercel devDependency, the auth volume and that .vercel is not git-ignored. 6. Docs: README (one-time login and link, the pulls, how to check the four variables with the Secret exception — Secret values are write-only, so a pull keeps the local value or writes a placeholder; the pre-release step with all three clauses), docs/setup.md, .env.example, drizzle.config.ts, dev-tasks.sh header and refusal message. 7. Amend decision-1: dated 15 December 2026 amendment restating preview first then prod, never during a Vercel build, never concurrently; hosted migrations through .env.preview/.env.prod — from an agent session when the Neon host is allowed, otherwise from the repository root; the two hosted files, their four variables and the pulls recorded in Environment variables beside .env.local and .env.example. 8. Checks: node --test scripts/, npm test, lint, typecheck, format:check, build. 9. Reviews by reviewer, security and architect; then the hosted migrations in order once the Product Owner has logged in, linked and the files exist (preview output quoted on the ticket), final summary, one branch and PR, In Review.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
