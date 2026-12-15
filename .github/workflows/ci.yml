@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      # The data-access tests apply the committed migrations and run against
+      # PostgreSQL 17, the same image Compose uses locally and the engine Neon
+      # runs (decision-1).
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cooking_challenge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cooking_challenge"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # The runner reaches the service container on localhost, unlike the
+      # Compose service name db.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/cooking_challenge
+      DIRECT_URL: postgres://postgres:postgres@localhost:5432/cooking_challenge
+      SITE_URL: http://localhost:3000
+      RATE_LIMIT_SALT: ci-placeholder-salt
+      # npm test checks this marker to run Vitest directly instead of nesting
+      # a Docker Compose container (scripts/dev-tasks.sh).
+      DEV_CONTAINER: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Install Chromium for Storybook tests
+        run: npx playwright install --with-deps chromium
+      - name: Run tests
+        run: npm test
+      - name: Build
+        run: npm run build
