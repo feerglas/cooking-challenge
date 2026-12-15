@@ -12,6 +12,8 @@ The agent you talk to is the **developer**: it writes tickets and application co
 
 The **Technical Lead** asks what could still fail even if every ticket passed. It follows prerequisites through first use, checks ownership and release order, and runs [delivery audits](workflow.md#delivery-audits). A standalone proposal needs a tracking draft or task before review so both rounds and responses have a home. The developer checks completeness on the small path. See [role assignments](../AGENTS.md#role-assignments) for the exact review triggers.
 
+The **developer** owns [audit follow-up](workflow.md#audit-follow-up) without reminders, including interrupted sessions, links and start/merge checks. The read-only lead checks doc-7 on every built review and audit and verifies applicable release evidence. Routine tracking costs no additional review. Only you can defer or reject findings or authorize a particular release despite a named risk.
+
 A role that reviews its own kind of work does so in a new session. That session knows nothing of the one that wrote the text and is asked only to find faults, which is what makes the review independent.
 
 A decision record stays **proposed** until you accept it, either by promoting a draft that links it or by saying so. Only then does it become **accepted**, and work may rely on it.

@@ -4,7 +4,7 @@ title: Decide on cookie consent, the data-privacy page and disclaimers
 status: Draft
 assignee: []
 created_date: '2026-12-14T14:21:10Z'
-updated_date: '2026-12-14T14:25:16Z'
+updated_date: '2026-12-15T14:32:51Z'
 labels:
   - outline
 dependencies: []
@@ -54,3 +54,16 @@ The findings are the best assessment engineering can offer for the Product Owner
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F3 — Privacy decision required before public creation. No release authorization recorded.
+
+---
+<!-- COMMENTS:END -->

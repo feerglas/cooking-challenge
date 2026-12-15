@@ -4,7 +4,7 @@ title: Give the dev container a real sans-serif for offline renders
 status: Draft
 assignee: []
 created_date: '2026-12-14T12:43:05Z'
-updated_date: '2026-12-14T12:43:08Z'
+updated_date: '2026-12-15T14:32:52Z'
 labels:
   - tooling
 dependencies: []
@@ -43,3 +43,16 @@ The fix belongs in the dev image (docker/dev/Dockerfile or the fontconfig it shi
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
+
+---
+<!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: Add the origin check and rate limiter to challenge creation
 status: To Do
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-13T10:16:49Z'
+updated_date: '2026-12-15T14:32:51Z'
 labels:
   - security
 dependencies: []
@@ -69,6 +69,15 @@ created: 2026-12-13T10:05:18Z
 ---
 
 1. [suggestion] Fixed: AC #4 now says a creation deletes rate-limit rows whose window ended more than an hour earlier, and a test asserts the purge.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F2 — Paired release and prerequisite proposal awaits PO consent before work.
 
 ---
 <!-- COMMENTS:END -->

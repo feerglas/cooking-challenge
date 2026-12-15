@@ -4,10 +4,12 @@ title: Add the Playwright create-and-share test and run it in CI
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-13T10:05:19Z'
+updated_date: '2026-12-15T14:32:52Z'
 labels:
   - testing
-dependencies: []
+dependencies:
+  - TASK-26
+  - TASK-25
 documentation:
   - doc-3
   - doc-4
@@ -68,6 +70,24 @@ created: 2026-12-13T10:05:19Z
 ---
 
 1. [suggestion] Fixed: AC #3 now reuses the Postgres-backed CI workflow from DRAFT-11 instead of adding a second service container.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5a — E2E requires CI, creator and the promoted share view; relink after share promotion.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
 
 ---
 <!-- COMMENTS:END -->

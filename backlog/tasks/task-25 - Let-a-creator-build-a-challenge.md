@@ -4,7 +4,7 @@ title: Let a creator build a challenge
 status: To Do
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T14:19:49Z'
+updated_date: '2026-12-15T14:32:51Z'
 labels:
   - frontend
 dependencies: []
@@ -252,6 +252,60 @@ created: 2026-12-14T13:59:06Z
 ---
 
 Reconciliation after the parallel board work: the chooser component ticket the earlier comments called DRAFT-22, and that comment 10 identified as the active DRAFT-21, exists on the board as the promoted TASK-16 (Build the course illustration chooser in Storybook) - promoted by the Product Owner, superseding my temporary DRAFT-21, which is archived as a duplicate with the record on it. The out-of-scope and order lines of this draft and of DRAFT-10 now name TASK-16. TASK-16 has been synced to the accepted state: its description and criterion 7 now carry the accepted design and the twenty-four-character roster, and its outline label is removed since its specification is complete.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F1 — Hosted seed order and manual PO setup pending; see doc-7 before creator verification.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F2 — Paired release and prerequisite proposal awaits PO consent before work.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F3 — Privacy decision required before public creation. No release authorization recorded.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F5a — E2E requires CI, creator and the promoted share view; relink after share promotion.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F5b — Prefill waits for creator and the promoted share view. Recheck the share task ID.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F5d — PO approval requested to link decision-4 before creator work.
 
 ---
 <!-- COMMENTS:END -->
