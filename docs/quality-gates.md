@@ -8,6 +8,8 @@ For full drafts and linked decisions, a fresh `tech-lead` checks delivery after 
 
 When [visual design is required](workflow.md#visual-design), the developer must link the mockup and opening instructions and record image inspection at the five doc-4 widths. Missing or blocked work is not ready. Promotion accepts the linked visual. `ux` checks the implementation against it from source; you compare the actual page or story before accepting the result. A Playwright render alone is not visual inspection.
 
+The developer checks [delivery holds](workflow.md#delivery-gates) in doc-7 before **every start and merge**, including `small`. A hold stops only the affected gate. Even after Done, a release blocker needs current Technical Lead verification of a fix or explicit PO authorization for that risk and release. Deferral alone never suffices. Other gates still apply.
+
 | Move                    | Gate                                                     | Read it with                     |
 | ----------------------- | -------------------------------------------------------- | -------------------------------- |
 | To Do → In Progress     | Definition of Ready                                      | `backlog doc view doc-1 --plain` |

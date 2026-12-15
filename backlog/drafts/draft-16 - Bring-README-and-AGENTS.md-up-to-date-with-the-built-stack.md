@@ -4,7 +4,7 @@ title: Bring README and AGENTS.md up to date with the built stack
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-13T18:04:29Z'
+updated_date: '2026-12-15T14:32:52Z'
 labels:
   - documentation
 dependencies: []
@@ -32,7 +32,7 @@ decision-2 is accepted (13 December 2026, amended that day to npm's native min-r
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 README's setup sections match compose.yaml with backlog, db and dev services and name the real commands
+- [ ] #1 README's setup sections match compose.yaml with backlog, db, dev and the profile-only vercel services and name the real commands
 - [ ] #2 README states that npm ci inside the dev container is the install path and that the settle window travels with the committed .npmrc, names the Node pin and the ports, and describes applying migrations and seeding the catalogue
 - [ ] #3 AGENTS.md names the dev container, npm ci as the install path under the .npmrc settle window, and the format/format:check commands
 - [ ] #4 Running the documented commands from a clean clone starts the app, Storybook and the database, and npm run db:migrate and npm run db:seed both succeed
@@ -72,6 +72,15 @@ created: 2026-12-13T10:05:19Z
 ---
 
 1. [suggestion] Fixed: AC #4 is now the concrete clean-clone sequence: install, migrate, app, Storybook, database.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5c — Service count corrected against Compose. The documentation work remains open.
 
 ---
 <!-- COMMENTS:END -->

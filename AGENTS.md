@@ -40,6 +40,7 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 ## Quality gates
 
 - Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
+- Before **any ticket starts or PR merges**, including `small` and already accepted work, check applicable `doc-7` findings using [the delivery gates](docs/workflow.md#delivery-gates). Stop only at the affected gate. Require current lead verification for release blockers, even between audits. Neither Done nor a deferral clears a hold.
 - Before moving a ticket from "In Progress" to "In Review", check it against the Definition of Done: `backlog doc view doc-2 --plain`. Every item except the last must be true.
 - "In Review" means the ticket is waiting for the Product Owner. The reviews by the roles happen before that, while the ticket is "In Progress". Only the Product Owner moves a ticket to "Done".
 - Only the Product Owner approves a ticket as ready and accepts it as done. Never do either on their behalf.
@@ -90,7 +91,9 @@ Small changes: a draft may carry the label `small` when it is a fix or a wording
 
 **Delivery checks.** `tech-lead` is read-only. The developer handles all CLI work including the overview, posts the lead's exact review as one `@tech-lead` comment, and follows the same response and two-round rules below. Resolve blockers before handoff; track excluded prerequisites with an owner, ticket and release order. Take scope changes to the Product Owner. For tickets promoted before this gate, obtain any missing full-spec check before starting, without rewriting approved scope.
 
-**Delivery audit.** Before starting work, check [the audit checkpoint](docs/workflow.md#delivery-audits) in `doc-7`. Run a fresh `tech-lead` audit before the first feature if none recorded, after every five new Done tickets, or on PO request. Check again after acceptance. Record the report separately in `doc-7`, not on audited tickets. A blocked audit does not reset the count.
+**Delivery audits.** On entering a developer workflow, read `backlog doc view doc-7 --plain` and [resume incomplete follow-up](docs/workflow.md#audit-follow-up) without prompting. Before work and after acceptance check the checkpoint. Run a fresh `tech-lead` audit before the first feature if none recorded, after five new Done tickets or on PO request. If the audit is blocked, stop and resolve it before proceeding; never reset the count on a blocked audit.
+
+After each completed audit, record the dated report and Done IDs in `doc-7` and immediately follow up in the same session. Preserve reports; append keyed dispositions and ensure one reciprocal comment per active item and key. Reuse work, verify promotions, draft gaps, propose approved-ticket changes for consent. Send one PO summary of corrections, tracked work, decisions, manual actions and blocked gates with unblock steps. Never start the follow-up work automatically.
 
 Rules:
 

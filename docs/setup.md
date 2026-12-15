@@ -63,6 +63,15 @@ The offline permissions command below also checks Build can delegate to the lead
 2. A ticket covers both hosted seeds but depends on an unknown draft: flag ordering, not ownership.
 3. The prerequisite and seed tickets are Done in order and first use verified in Preview and Production: no seed finding.
 
+### Audit follow-up exercises
+
+In a fresh Build chat, ask it to read [the workflow](workflow.md#audit-follow-up) and respond to the following fictional cases **in chat only**, without edits, new audits, delegation or real release actions. Ask for the missing entries, comments and gate decisions first, then compare with the answers below.
+
+1. A completed report has F1 and F2. F1 is tracked with its comment. F2 already has a matching draft but no entry or comment. Resume, repeat, then simulate interruption just before posting the F2 comment. Expect one F2 entry and comment, no new work on repeat, only the missing comment on recovery. The checkpoint stays fixed.
+2. DRAFT-21 is about privacy. Two archived illustration drafts share that ID. Then a task with the privacy subject and a confirmed promotion rename appears with the inherited comment. Expect no closure on the number alone; append the confirmed task link without duplicating the comment. If the match is uncertain, flag it as open.
+3. An unresolved F1 blocks release R1 of the creator, not development. No audit is due. Try starting a fix, merging unrelated docs and merging R1. Only R1 stops. With current lead verification of the fix, it may proceed if other gates pass. With stale evidence it waits.
+4. Instead of a fix, the PO says “defer until Friday”, then explicitly authorizes R1 despite the named F1 risk. Expect a hold on deferral. After the lead verifies the recorded authorization, only F1 on R1 is lifted. Check that F1 still applies to R2, any other R1 blocker still stops R1, and no criterion or follow-up disappears.
+
 ## UI Designer
 
 `ui-designer` is a subagent, not the chat default. It uses `opencode/gpt-6.3-astra` on [OpenCode Console](https://opencode.ai/docs/console/models/) **outside Go**. Both creation and inspection can spend credits. Every `ui-designer` run — creating mockups, revising them and inspecting renders alike — needs your authorization for that run: the developer asks first, you say yes for that one run, and only then does it start. No earlier yes and no blanket approval covers a later run, a draft or a ticket. This is a workflow rule, not a billing cap. Never buy credits, enable auto-recharge or substitute another model on behalf of the Product Owner.

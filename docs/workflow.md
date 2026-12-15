@@ -6,7 +6,7 @@ How a wish becomes working software:
 2. **The agent writes a draft ticket.** The description and acceptance criteria are the specification. `ux` describes user-facing changes, then `ui-designer` provides a [visual design](#visual-design) when needed. If a new architecture decision is needed, `architect` writes the proposal and a second `architect` session reviews it. `architect` then reviews the draft and linked designs. A fresh `tech-lead` checks the whole delivery plan, including linked decisions. At most three prepared drafts wait for you. Later work stays an `outline`, not ready to promote.
 3. **You accept.** Read the draft, open any linked mockups and settle outstanding questions. **Promote to Task** moves it to To Do and accepts its linked UX specification, visuals and proposals. If anything looks wrong, ask for a revision first.
 4. **The agent builds.** Nothing starts by itself when you promote a draft: tell the agent "work on the next ticket", or name one. It takes one ticket per session, checks it against the [Definition of Ready](quality-gates.md), moves it to In Progress, builds it, gets the reviews the [team rules](team.md) require, and commits the result to one branch per ticket, pushed as one pull request with the ticket ID in the message, whose Vercel preview you can open.
-5. **You accept the result.** The agent moves the finished ticket to In Review and tells you. Its final summary says what changed, which test proves each acceptance criterion, and how to try the result, linking the pull request and its preview. Try it as described, read the review comments, then move the ticket to Done. That move is your acceptance, the last item of the Definition of Done; the agent then merges the pull request to main, so production only ever deploys accepted work. If it is not right, tell the agent what to change.
+5. **You accept the result.** The agent moves the finished ticket to In Review and tells you. Its final summary says what changed, which test proves each acceptance criterion, and how to try the result, linking the pull request and its preview. Try it as described, read the review comments, then move the ticket to Done. That move is your acceptance, the last item of the Definition of Done. The agent checks the [delivery gates](#delivery-gates) again before merging to main. If it is not right, tell the agent what to change.
 
 The agent never changes code without a ticket, never promotes a draft, never merges a pull request before its ticket is Done, and never moves a ticket to Done. It also never weakens or removes a test to get a pass; if a test or an acceptance criterion looks wrong, it stops and asks you.
 
@@ -20,7 +20,31 @@ Ask Build: **“Run a Technical Lead delivery audit.”** This is a read-only ch
 
 The developer checks `backlog doc view doc-7 --plain` against `backlog task list -s Done --plain` before work and after acceptance. Include archived completions from `backlog/archive/tasks/`. Compare IDs, not ticket numbers or last-edit dates. Run a fresh `tech-lead` audit before the first feature if there is no checkpoint, after five distinct newly completed tickets, or whenever you ask. This is part of the developer's workflow, not a background scheduler.
 
-After a completed audit, the developer records the date, Done IDs and report in **doc-7** via `backlog doc update`, preserving earlier entries. Count from this new checkpoint, including after an on-demand audit. If blocked, resolve it before proceeding; don't advance the checkpoint. Report affected IDs, owners and next actions to you. Leave audited tickets unchanged; agree scope before filing follow-ups.
+If an audit is blocked, **stop and resolve it before proceeding**. Do not advance the checkpoint or use an older report to clear work. This differs from an open finding in a completed report, which stops only the affected gate.
+
+After a completed audit, the developer records the date, Done IDs and report in **doc-7** via `backlog doc update`, preserving earlier entries. Count from this new checkpoint, including after an on-demand audit. The lead reports only; the developer handles follow-up.
+
+### Audit follow-up
+
+In the same session, and on entry to the next developer workflow if interrupted:
+
+1. Read doc-7. Compare each dated report (including later work and evidence gaps) to its **Follow-up** section. Missing entries are untriaged, never cleared. Use a unique report ID and stable finding key, e.g. `20261215-01/F1`. Split independent actions. Reuse an existing key for the same issue in later reports by linking back to it.
+2. Search Backlog by subject before creating anything. Check the actual scope, not just the number. For a promotion, match the subject **and** promotion evidence such as a Git rename or matching original creation timestamp and content. Check archived namesakes. If ambiguous, keep open, flag the uncertainty and ask for confirmation. If confirmed, append the new link and check the promoted item's inherited comments.
+3. Correct only unambiguous inconsistencies within developer authority. Propose approved-ticket changes for PO consent. For uncovered work create a draft under normal review and outline limits. Never promote, accept, start extra work or change approved scope. Tickets are the work queue; don't copy their specs into doc-7.
+4. Append a dated entry under the report's Follow-up heading: **key · status · owner · affected work and links · gate · next action · evidence or decision**. The last entry per key governs, even without a ticket. Re-read before each CLI update: `backlog doc update` replaces the body. Preserve reports, earlier entries and checkpoints. On a change of evidence, decision or ownership, append rather than overwrite.
+5. Check both directions. Each linked active draft or task needs one `doc-7 <key>` comment per finding, not a specification edit. Search comments first; reuse inherited links. If interrupted, repair only missing links or entries. Never repeat the audit, duplicate a draft or append an unchanged status just to resume. Report corrections, tracked work, PO decisions and manual actions, blocked gates and unblock steps in one message. No extra reviewer for bookkeeping.
+
+Use **pending PO** for a decision or action, **tracked** for work with a current ticket or draft, **resolved** only with verified evidence, **deferred** with the PO's reason and revisit trigger, or **rejected** with the PO's reason. The developer cannot defer or reject. A ticket link or Done status alone is not verification.
+
+### Delivery gates
+
+Before starting any ticket and again immediately before merging any PR, check current doc-7 entries against the actual change, prerequisites and release, including `small`. Finish missing triage. Stop at the affected gate for open blockers, ambiguous matches or missing verification. Record the key, owner and unblock step. Keep unrelated and remedial work moving; a release hold need not block development.
+
+The lead checks doc-7 at the next audit and every built-work review, even between audits. For a release blocker require current lead evidence covering this release. Reuse that review if still valid; if absent, stale or a blocker affects `small`, get a focused read-only lead verification before release. This is a release check, not another code review. Observe the existing two-round limit and escalate disputes.
+
+Tracking, rejection, ordinary deferral and ticket acceptance do **not** waive a release blocker. Without a verified fix, only an explicit recorded PO authorization naming **both risk and release**, verified by the lead, lifts that hold for that release alone. Append the decision and evidence under the key, preserving its disposition and follow-up. Never waive other gates or approved criteria. Recheck on the next release.
+
+See [replay exercises](setup.md#audit-follow-up-exercises) and the Google SRE guidance on [action owners](https://sre.google/workbook/postmortem-culture/) and [launch checklists](https://sre.google/sre-book/reliable-product-launches/).
 
 ## Visual design
 

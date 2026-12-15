@@ -4,7 +4,7 @@ title: Seed the hosted ingredient catalogue automatically from GitHub Actions
 status: To Do
 assignee: []
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-15T11:15:16Z'
+updated_date: '2026-12-15T14:32:51Z'
 labels:
   - database
   - infrastructure
@@ -93,6 +93,15 @@ created: 2026-12-15T11:15:16Z
 ---
 
 Verdict: pass
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:51Z
+
+---
+
+doc-7 20261215-01/F1 — Hosted seed order and manual PO setup pending; see doc-7 before creator verification.
 
 ---
 <!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T08:37:15Z'
+updated_date: '2026-12-15T14:32:52Z'
 labels:
   - security
   - frontend
@@ -37,7 +37,7 @@ Order: after the creator flow, the share panel component, the illustration choos
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The stored token is exposed at /c/<token>, and the share URL is built from SITE_URL; no challenge id appears in a URL
+- [ ] #1 The stored token is exposed at /c/<token>, and the share URL is built from VERCEL_URL in Preview regardless of SITE_URL, and from SITE_URL in Production; no challenge id appears in a URL
 - [ ] #2 Opening the link shows courses and ingredients read-only; an unknown token returns 404
 - [ ] #3 No code path updates or deletes a challenge after the creation write commits, and a test asserts that absence
 - [ ] #4 The view composes only components that have a story, has no horizontal scroll at the five doc-4 viewports in all four locales, and every action is reachable without hover
@@ -79,6 +79,33 @@ created: 2026-12-13T10:05:18Z
 ---
 
 1. [suggestion] Fixed: AC #1 is now "the stored token is exposed", the order line names the share panel component, and the design link is AC #6.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F4 — Origin AC aligned. Dated decision-1 amendment and Preview verification remain open.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5a — E2E requires CI, creator and the promoted share view; relink after share promotion.
+
+---
+
+author: @developer
+created: 2026-12-15T14:32:52Z
+
+---
+
+doc-7 20261215-01/F5b — Prefill waits for creator and the promoted share view. Recheck the share task ID.
 
 ---
 <!-- COMMENTS:END -->
