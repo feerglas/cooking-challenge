@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T18:28:35Z'
+updated_date: '2026-12-15T18:33:37Z'
 labels:
   - security
 dependencies:
@@ -34,24 +34,24 @@ Order: after the creator flow (TASK-25) and schema (TASK-19), landing in the sam
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A write with a foreign or missing Origin is refused before any row is written
-- [ ] #2 More than 10 creations in one hour from one client are refused, the 11th writes no row, and the limit is read from one exported constant
-- [ ] #3 The table stores no readable IP address, only sha256(salt || ip), and a test proves it
-- [ ] #4 A creation deletes rate-limit rows whose window ended more than one hour earlier, and a test asserts the purge
-- [ ] #5 A refused request shows a translated message in the active locale
-- [ ] #6 Once both the origin check and the rate limiter are present, a valid same-origin, under-limit creation succeeds on a production-shaped runtime and the pre-TASK-28 deployment guard no longer refuses deployed writes
+- [x] #1 A write with a foreign or missing Origin is refused before any row is written
+- [x] #2 More than 10 creations in one hour from one client are refused, the 11th writes no row, and the limit is read from one exported constant
+- [x] #3 The table stores no readable IP address, only sha256(salt || ip), and a test proves it
+- [x] #4 A creation deletes rate-limit rows whose window ended more than one hour earlier, and a test asserts the purge
+- [x] #5 A refused request shows a translated message in the active locale
+- [x] #6 Once both the origin check and the rate limiter are present, a valid same-origin, under-limit creation succeeds on a production-shaped runtime and the pre-TASK-28 deployment guard no longer refuses deployed writes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
 - [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -260,4 +260,46 @@ build/reviewer/1 [blocker, local trial path] Fixed after the Product Owner chose
 Checks in the dev container at a3d5c65, all exit 0: format:check, lint, typecheck, npm test (58 files / 259 tests), build, node --test scripts/ (69).
 
 ---
+
+author: @security
+created: 2026-12-15T18:30:18Z
+
+---
+
+Verdict: pass
+Build round 2, revision a3d5c65
+build/security/2 [observation] No action requested. Re-reviewed delta b83f577..a3d5c65; tip 967d58b changes only the TASK-28 ticket file. src/challenges/rate-limit.ts:47-60 returns loopback only for NODE_ENV=development with neither Vercel marker; production, test and Vercel development/preview shapes remain fail-closed. src/challenges/create.ts:96-100,217-223 still refuses a missing IP or salt and passes the selected address through hashClientIp into the same atomic rate limiter. src/challenges/rate-limit.test.ts:42-56 pins local/deployed selection; src/db/db.test.ts:1159-1197 proves the local row contains only sha256(salt || 127.0.0.1), and src/db/db.test.ts:1200-1247 retains deployed missing-IP and missing-salt refusals without rows. The delta adds no readable-IP storage, logging, secret or dependency. Primary sources consulted: Vercel system environment variables (https://vercel.com/docs/environment-variables/system-environment-variables), Vercel request headers (https://vercel.com/docs/headers/request-headers), and Next.js environment-variable behaviour (https://nextjs.org/docs/app/guides/environment-variables). Websearch remained unavailable with HTTP 403; direct primary-source webfetch succeeded.
+
+---
+
+author: @reviewer
+created: 2026-12-15T18:32:29Z
+
+---
+
+Verdict: pass
+
+Build review round 2 (verification of the round-1 fix) for TASK-28 at revision a3d5c65 on task-25-creator-flow. The branch tip 967d58b adds only this ticket's comment record and touches no code; the working tree matches a3d5c65 in every code path, differing only in unrelated uncommitted board files, ignored as in round 1.
+
+Prior open finding, verified closed:
+
+build/reviewer/1 (local trial path) - Closed by the option the finding offered, with the Product Owner decision recorded in comment #12: restore the working local path through an explicit dev-only loopback accommodation. Code: clientIpForCreation (src/challenges/rate-limit.ts:47-60) preserves the round-1 source order (first x-forwarded-for entry, then x-real-ip) and returns 127.0.0.1 only when NODE_ENV=development with no VERCEL/VERCEL_ENV marker; every other runtime still returns null, and src/challenges/create.ts:96 keeps the fail-closed refusal for a null IP or missing salt. Local premise re-verified: the dev Compose service exports only DEV_CONTAINER plus .env.local (compose.yaml:28-38), .env.example declares no Vercel marker, npm run dev runs next dev (scripts/dev-server.sh:22, NODE_ENV=development) behind no ingress that adds proxy headers, and a direct browser connection sends neither header - so the accepted TASK-25 trial (npm run dev, open http://localhost:3000/en, submit) succeeds again, still salted and rate-limited through the shared loopback bucket. Tests pin both sides: rate-limit.test.ts:42-56 returns loopback only for local development and null with VERCEL/VERCEL_ENV, production and test; db.test.ts:1159-1198 proves a direct local dev creation succeeds without proxy headers and stores hash(RATE_LIMIT_SALT || 127.0.0.1), extending the AC #3 hash-only proof to the fallback path; db.test.ts:1200-1247 keeps the deployed missing-IP refusal, now explicitly under NODE_ENV=production with the Vercel markers deleted, beside the missing-salt refusal, with no challenge row and no rate-limit row in either case. README.md:74 records the deployed refusal and the local fallback. Vercel sets VERCEL=1 and x-forwarded-for on every deployment (verified in round 1), so the fallback cannot trigger there; the origin check, atomic 11th refusal, purge, hash-only storage and localized refusal verified in round 1 are untouched by a3d5c65.
+
+Regression check: ACs #1-#6 re-verified on the current revision - the origin refusals, the exported RATE_LIMIT_MAX_CREATIONS with the 11th writing no row, hashed-only storage, the over-one-hour purge, the four-locale refusal, and the production-shaped success with the guard gone (db.test.ts:1110-1157 runs under NODE_ENV=production with no Vercel markers, so the fallback cannot mask it). The former fail-closed test was split and made stricter (explicit production runtime), not loosened; the suite grew from 257 to 259 tests, matching the two additions, with nothing deleted or skipped. build/reviewer/2 stands as recorded information; the fixed-hour window model is unchanged by this fix.
+
+[observation] Records check, no action requested: decision-1's rate-limit line still names x-real-ip as the local development fallback, which a3d5c65 preserves as header precedence without falsifying it; the PO-settled loopback tier for the direct-dev runtime is recorded in comment #12 and README.md:74, where the round-1 finding asked for the outcome.
+
+Checks I ran in the dev container at a3d5c65, all exit 0: node -v (v26.15.0), npm test (58 files / 259 tests), npm run lint, npm run format:check, npm run typecheck, npm run build, node --test scripts/ (69 passed).
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: every anonymous creation now passes a same-origin Origin check (missing, null, malformed and foreign Origins refused before any row), then an atomic Postgres rate limiter limited to 10 creations per hourly window from the exported RATE_LIMIT_MAX_CREATIONS constant. The table stores only sha256(RATE_LIMIT_SALT || ip); each allowed creation lazily purges windows that ended over one hour earlier. The 11th creation and origin refusals show localized messages (doc-5 rate-limit copy in all four catalogues) above the submit button while typed input stays. The TASK-25 deployment guard is removed, the local `next dev` runtime uses the salted 127.0.0.1 fallback, and deployed missing-IP requests remain fail-closed. README updated.
+
+Evidence: AC1 `origin.test.ts` and `db.test.ts` origin refusals (no challenge/rate row, four locales); AC2 `db.test.ts` 10 allowed, 11th refused with no row, constant asserted, next hour resets; AC3 `db.test.ts` sha256(salt || ip) only, no address stored; AC4 `db.test.ts` purge 09:00 kept 11:00 at now 12:30; AC5 `db.test.ts` four locales and route browser test (message above button, input kept, five viewports); AC6 `db.test.ts` production-shaped and Preview-shaped success with guard deleted. Checks in dev container at a3d5c65, all exit 0: format:check, lint, typecheck, npm test (58 files / 259 tests), build, node --test scripts/ (69). Not run: combined Preview and production-bound revision verification, which follows acceptance/integration on `task-25-creator-flow` under doc-7 F2 before PR #19 can merge.
+
+How to try: run `docker compose up -d db`, `npm run db:migrate`, `npm run db:seed`, `npm run dev`; open http://localhost:3000/en (or /de, /fr, /it), build a challenge and submit - expect "Challenge created." locally and on PR #19's combined Preview. After ten creations in one local hour, submit again: expect the doc-5 rate-limit message above the button with the typed form kept; error styling matches docs/design/create.html. Pull request: https://github.com/feerglas/cooking-challenge/pull/19 (branch `task-25-creator-flow`; TASK-28 integrated on the paired branch).
+<!-- SECTION:FINAL_SUMMARY:END -->
