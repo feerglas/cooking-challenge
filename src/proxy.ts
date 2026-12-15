@@ -2,7 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 
-const handleI18nRouting = createMiddleware(routing);
+const handleI18nRouting = createMiddleware(  routing);
 
 // Next 16 runs this file's convention for every matched request; it replaces
 // the middleware.ts file convention of earlier majors.
