@@ -9,16 +9,17 @@ import { Link } from "@/i18n/navigation";
 import "./create.css";
 
 /**
- * The create route's loading skeleton (doc-5, doc-6): the header, a
- * heading placeholder and three card placeholders, breathing under
- * aria-busy and never animating for a reduced-motion preference.
+ * The create route's loading skeleton (doc-5, docs/design/status.html):
+ * the header stays outside the busy region, then the heading bar and
+ * three card placeholders breathe under aria-busy only with no
+ * reduced-motion preference.
  */
 export default function Loading() {
   const t = useTranslations("ui");
   const locale = useLocale() as Locale;
 
   return (
-    <main className="cc-create" aria-busy="true">
+    <main className="cc-create">
       <div className="cc-create-frame">
         <header className="cc-create-header">
           <Link href="/" locale={locale} className="cc-create-brand">
@@ -26,13 +27,14 @@ export default function Loading() {
           </Link>
           <LocaleSwitcher />
         </header>
-        <span className="cc-visually-hidden">{t("loading")}</span>
-        <div className="cc-skeleton cc-skeleton-heading" />
-        <div className="cc-skeleton cc-skeleton-intro" />
-        <div className="cc-skeleton-grid">
-          <div className="cc-skeleton cc-skeleton-card" />
-          <div className="cc-skeleton cc-skeleton-card" />
-          <div className="cc-skeleton cc-skeleton-card" />
+        <div aria-busy="true">
+          <span className="cc-visually-hidden">{t("loading")}</span>
+          <div className="cc-skeleton cc-skeleton-heading" />
+          <div className="cc-skeleton-grid">
+            <div className="cc-skeleton cc-skeleton-card" />
+            <div className="cc-skeleton cc-skeleton-card" />
+            <div className="cc-skeleton cc-skeleton-card" />
+          </div>
         </div>
       </div>
     </main>

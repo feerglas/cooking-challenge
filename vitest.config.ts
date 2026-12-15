@@ -94,6 +94,7 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/**/*.browser.tsx", "**/node_modules/**"],
           server: {
             deps: {
               // next-intl's dist imports "next/server" extensionless, and next 16
@@ -108,6 +109,30 @@ export default defineConfig({
       // The storybook projects are declared in board order; Promise.all
       // resolves them together before the projects list is assembled.
       ...(await Promise.all(locales.map((locale) => storybookProject(locale)))),
+      // Route-scope browser tests (TASK-25): the create route and its
+      // client form compose the Storybook components and live data, so
+      // their five-viewport, four-locale and interaction checks run in
+      // a real browser like the stories do.
+      {
+        extends: true,
+        test: {
+          name: "route",
+          include: ["src/**/*.browser.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({
+              contextOptions: { reducedMotion: "reduce" },
+            }),
+            instances: [
+              {
+                browser: "chromium" as const,
+                viewport: { width: 360, height: 800 },
+              },
+            ],
+          },
+        },
+      },
     ],
   },
 });

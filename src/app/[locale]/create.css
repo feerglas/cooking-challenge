@@ -109,12 +109,7 @@
 }
 .cc-skeleton-heading {
   height: var(--bar);
-  width: min(100%, 24rem);
-}
-.cc-skeleton-intro {
-  height: var(--s4);
-  width: min(100%, 32rem);
-  margin-top: var(--s3);
+  width: min(80%, 18rem);
 }
 .cc-skeleton-grid {
   display: grid;

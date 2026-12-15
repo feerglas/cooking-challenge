@@ -128,6 +128,9 @@ export const IllustrationPicked: Story = {
       name: labels.characterNames.toast,
     });
     await expect(checked).toHaveAttribute("aria-checked", "true");
+    // The widest composition: the full menu open inside the card at all
+    // five doc-4 viewports.
+    await expectNoOverflowAtEveryViewport(canvasElement);
     await userEvent.click(
       canvas.getByRole("radio", { name: labels.characterNames.melon }),
     );

@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/Button/Button";
@@ -81,8 +87,30 @@ export function CreateForm({
   const [actionState, setActionState] =
     useState<CreateChallengeState>(initialState);
   const [pending, startTransition] = useTransition();
+  const [focusRequest, setFocusRequest] = useState<{
+    index: number;
+    field: "name" | "ingredients";
+    nonce: number;
+  } | null>(null);
+  const focusNonceRef = useRef(0);
   const nextIdRef = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Focus moves only after React commits the localized error messages
+  // and their aria-describedby/aria-invalid wiring (TASK-25 UX review).
+  useEffect(() => {
+    if (!focusRequest) {
+      return;
+    }
+    const card = formRef.current?.querySelector<HTMLElement>(
+      `[data-course-index="${focusRequest.index}"]`,
+    );
+    const target =
+      focusRequest.field === "name"
+        ? card?.querySelector<HTMLElement>("input")
+        : card?.querySelector<HTMLElement>("button.cc-card-toggle");
+    target?.focus();
+  }, [focusRequest]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -96,13 +124,13 @@ export function CreateForm({
           (errors) => errors.nameError || errors.ingredientError,
         );
         if (firstInvalid >= 0) {
-          const card = formRef.current?.querySelector<HTMLElement>(
-            `[data-course-index="${firstInvalid}"]`,
-          );
-          const target = result.courseErrors?.[firstInvalid]?.nameError
-            ? card?.querySelector<HTMLElement>("input")
-            : card?.querySelector<HTMLElement>("button.cc-card-toggle");
-          target?.focus();
+          setFocusRequest({
+            index: firstInvalid,
+            field: result.courseErrors?.[firstInvalid]?.nameError
+              ? "name"
+              : "ingredients",
+            nonce: (focusNonceRef.current += 1),
+          });
         }
         return;
       }
@@ -110,6 +138,7 @@ export function CreateForm({
         setCourseErrors([]);
         setOpenPickerId(null);
         setCourses([freshCourse("course-1")]);
+        setFocusRequest(null);
         nextIdRef.current = 2;
       }
     });
@@ -146,7 +175,10 @@ export function CreateForm({
     nextIdRef.current += 1;
     setCourses((current) => [...current, freshCourse(id, true)]);
     setCourseErrors((current) => {
-      const next = [...current];
+      const next = Array.from(
+        { length: courses.length + 1 },
+        (_, index) => current[index] ?? {},
+      );
       next[courses.length] = {};
       return next;
     });
