@@ -31,6 +31,12 @@
 // driver and the ORM importable only inside src/db, so no query can
 // appear outside the data-access module.
 //
+// TASK-22 adds the hosted-migration facts: the Vercel CLI is an exact
+// dev dependency, the dev service keeps the CLI's auth state on the
+// named vercel-cli volume so a one-time login survives one-off
+// containers, and .vercel — the committed link identity — stays out of
+// .gitignore while the two hosted env files stay ignored by .env*.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -121,7 +127,16 @@ test("the compose dev service sets the container marker", async () => {
 
 test("test, build:dev and database scripts route through the dev-tasks wrapper", async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
-  for (const name of ["test", "build:dev", "db:migrate", "db:generate"]) {
+  for (const name of [
+    "test",
+    "build:dev",
+    "db:migrate",
+    "db:generate",
+    "db:migrate:preview",
+    "db:migrate:prod",
+    "env:pull:preview",
+    "env:pull:prod",
+  ]) {
     assert.match(
       pkg.scripts[name],
       /scripts\/dev-tasks\.sh/,
@@ -292,6 +307,63 @@ test("the compose dev service passes .env.local into the container", async () =>
   assert.ok(compose.includes("env_file:"));
   assert.match(compose, /path: \.env\.local/);
   assert.match(compose, /required: false/);
+});
+
+test("the Vercel CLI is an exact dev dependency", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // TASK-22: the pulls run through the pinned toolchain like every
+  // other command, never a host-global install, and the settle window
+  // resolved this exact version — a caret or tilde would drift on the
+  // next install instead of moving deliberately.
+  assert.ok(
+    pkg.devDependencies.vercel,
+    "vercel must be a dev dependency: it pulls variables, the app never runs it",
+  );
+  assert.match(pkg.devDependencies.vercel, /^\d+\.\d+\.\d+$/);
+});
+
+test("the compose dev service keeps the Vercel CLI's auth state on a named volume", async () => {
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  const lines = compose.split("\n");
+  const start = lines.findIndex((line) => line === "  dev:");
+  assert.ok(start !== -1, "compose.yaml has no dev: service");
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) break;
+    block.push(line);
+  }
+  // A one-time `vercel login` is only one-time if one-off containers —
+  // every pull and hosted migration runs in one — still see the auth
+  // state, so it lives on the vercel-cli volume at the XDG data path
+  // the CLI writes to.
+  assert.ok(
+    block.some(
+      (line) =>
+        line.trim() === "- vercel-cli:/root/.local/share/com.vercel.cli",
+    ),
+    "the dev service must mount the vercel-cli volume at the CLI's data path",
+  );
+  // The dev service mounts vercel-cli, so the top-level volumes: key
+  // must declare it, or docker compose fails to start the service.
+  assert.ok(
+    compose.split("\n").some((line) => line === "  vercel-cli:"),
+    "compose.yaml must declare the vercel-cli volume",
+  );
+});
+
+test(".vercel stays committable while the hosted env files stay ignored", async () => {
+  const gitignore = await readFile(join(ROOT, ".gitignore"), "utf8");
+  // The one-time `vercel link` writes .vercel/project.json — project
+  // identity only, no credentials — and a fresh clone keeps the pull
+  // path only if that file is committed. The two hosted files carry
+  // real connection strings and the salt, and the .env* rule already
+  // ignores them while !.env.example keeps the template shippable.
+  assert.ok(
+    !gitignore.includes(".vercel"),
+    ".vercel must stay out of .gitignore so the link identity is committed",
+  );
+  assert.ok(gitignore.includes(".env*"));
+  assert.ok(gitignore.includes("!.env.example"));
 });
 
 test("eslint keeps the database driver and ORM inside src/db", async () => {
