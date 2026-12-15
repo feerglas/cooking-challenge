@@ -4,10 +4,12 @@ title: Let a creator build a challenge
 status: To Do
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T14:32:51Z'
+updated_date: '2026-12-15T15:14:42Z'
 labels:
   - frontend
-dependencies: []
+dependencies:
+  - TASK-19
+  - TASK-27
 documentation:
   - doc-3
   - decision-1
@@ -15,6 +17,7 @@ documentation:
   - doc-5
   - doc-6
   - decision-3
+  - decision-4
 type: feature
 ordinal: 3000
 ---
@@ -28,11 +31,11 @@ Each course also carries an illustration. The creator picks one character from t
 
 The flow is the first real page, and it composes the components built in Storybook rather than inventing its own markup. Its server action enforces the brief's limits and refuses empty course names.
 
-The abuse controls are the next ticket, DRAFT-14, and the two ship together: main must never deploy a write path that is unthrottled, so this ticket merges in the same change as the origin check and the rate limiter. Splitting them keeps each change reviewable; pairing them keeps Production safe.
+The abuse controls are the next ticket, TASK-28, and the two ship together: main must never deploy a write path that is unthrottled, so this ticket merges in the same change as the origin check and the rate limiter. Splitting them keeps each change reviewable; pairing them keeps Production safe. Creation stays disabled on every deployment from the first branch push, including a creator-only Preview, until both the origin check and the rate limiter are present. Target the controls PR at the creator branch, accept and integrate the controls there first, then verify the combined Preview and production-bound revision before merging the accepted creator PR to main.
 
 Out of scope: the share URL and the recipient view, the origin check and rate limit, accounts, editing a finished challenge, and building the chooser component and recording the accepted illustration design in doc-6, which is TASK-16. The design is accepted (see the visual handoff, deviations and acceptance comments) and lives in docs/design/course-illustrations.html.
 
-Order: after the schema ticket, the seed, the four component tickets (TASK-13, TASK-14, TASK-15 and TASK-16), and the Product Owner's acceptance of the illustration design proposed in comments 5 and 6. Merges together with DRAFT-14; the share view follows.
+Order: after the schema ticket (TASK-19), hosted seeding (TASK-27), the four component tickets (TASK-13, TASK-14, TASK-15 and TASK-16), and the Product Owner's acceptance of the illustration design proposed in comments 5 and 6. Merges together with TASK-28; the share view follows.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -42,7 +45,7 @@ Order: after the schema ticket, the seed, the four component tickets (TASK-13, T
 - [ ] #3 An ingredient added by hand and not in the catalogue is stored and shown
 - [ ] #4 The same ingredient can be chosen in two different courses
 - [ ] #5 The creation write stores a unique token of at least 26 base32 characters from a CSPRNG, and the challenge is frozen when it commits
-- [ ] #6 No production deployment serves an unthrottled creation path: this ticket and DRAFT-14 merge together, and the deployed commit contains both
+- [ ] #6 No production deployment serves an unthrottled creation path: this ticket and TASK-28 merge together, and the deployed commit contains both
 - [ ] #7 The page composes only components that have a story, no horizontal scroll occurs at the five doc-4 viewports in all four locales, and every action is reachable without hover
 - [ ] #8 The approved design for the creator flow is linked from Documentation
 - [ ] #9 A creator can set the illustration of each course to one character from the shipped roster, or leave it on Auto, the default
@@ -306,6 +309,15 @@ created: 2026-12-15T14:32:51Z
 ---
 
 doc-7 20261215-01/F5d — PO approval requested to link decision-4 before creator work.
+
+---
+
+author: @developer
+created: 2026-12-15T15:14:05Z
+
+---
+
+doc-7 20261215-01/F1 — PO approved replacing DRAFT-11 with TASK-26 and sequencing hosted seeding TASK-27 before creator work. doc-7 20261215-01/F2 — PO approved replacing DRAFT-14 with TASK-28 in description and AC 6, linking schema TASK-19, and the paired release plan: keep creation disabled from the first branch push including creator-only Preview until both controls are present; target the controls PR at the creator branch, accept and integrate controls there first, then verify the combined Preview and production-bound revision before merging the accepted creator PR to main. doc-7 20261215-01/F5d — PO approved adding decision-4 to Documentation.
 
 ---
 <!-- COMMENTS:END -->

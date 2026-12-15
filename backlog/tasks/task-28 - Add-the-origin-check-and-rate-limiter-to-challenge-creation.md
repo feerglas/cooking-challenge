@@ -4,10 +4,11 @@ title: Add the origin check and rate limiter to challenge creation
 status: To Do
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T14:32:51Z'
+updated_date: '2026-12-15T15:14:42Z'
 labels:
   - security
-dependencies: []
+dependencies:
+  - TASK-19
 documentation:
   - doc-3
   - decision-1
@@ -20,11 +21,13 @@ ordinal: 2500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Anonymous creation with no accounts makes the write path the thing to protect: every creation can be scripted, and a share link is the only secret. decision-1 fixes the shape of both controls.
 
-This ticket adds the origin check and the Postgres-backed rate limiter to the creation path the creator-flow ticket already built. The rate-limit table already exists from the schema ticket.
+This ticket adds the origin check and the Postgres-backed rate limiter to the creation path TASK-25 already built. The rate-limit table already exists from the completed schema TASK-19.
 
 Out of scope: the share token and the read-only view, accounts, and blocking reads.
 
-Order: after the creator flow and the schema ticket, landing in the same change as the creator flow so no deployment is ever unthrottled.
+Prerequisite and paired release: this ticket builds on the TASK-25 creator flow on its branch, not on TASK-25 being Done, so no circular Done dependency is created. Creation stays disabled on every deployment from the first branch push, including a creator-only Preview, until both the origin check and the rate limiter are present. Target this controls PR at the TASK-25 creator branch; accept and integrate the controls there first, then verify the combined Preview and production-bound revision before merging the accepted creator PR to main. TASK-25 and TASK-28 land together, and the deployed commit contains both.
+
+Order: after the creator flow (TASK-25) and schema (TASK-19), landing in the same change as TASK-25 so no deployment is ever unthrottled.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -78,6 +81,15 @@ created: 2026-12-15T14:32:51Z
 ---
 
 doc-7 20261215-01/F2 — Paired release and prerequisite proposal awaits PO consent before work.
+
+---
+
+author: @developer
+created: 2026-12-15T15:14:05Z
+
+---
+
+doc-7 20261215-01/F2 — PO approved documenting the TASK-25 creator prerequisite, linking schema TASK-19 and the paired release plan; creation stays disabled from the first branch push including creator-only Preview until both controls are present. No Done dependency on TASK-25.
 
 ---
 <!-- COMMENTS:END -->
