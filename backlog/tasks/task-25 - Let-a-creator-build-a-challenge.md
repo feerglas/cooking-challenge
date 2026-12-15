@@ -1,10 +1,11 @@
 ---
 id: TASK-25
 title: Let a creator build a challenge
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T15:14:42Z'
+updated_date: '2026-12-15T17:16:50Z'
 labels:
   - frontend
 dependencies:
@@ -40,32 +41,54 @@ Order: after the schema ticket (TASK-19), hosted seeding (TASK-27), the four com
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A creator can build and submit a challenge with 1 to 10 named courses, each with 1 to 5 ingredients
-- [ ] #2 Submitting zero or eleven courses, a course with zero or six ingredients, a course with an empty or whitespace-only name, or an illustration character id outside the shipped roster is refused with a message in the active locale, and no row is written
-- [ ] #3 An ingredient added by hand and not in the catalogue is stored and shown
-- [ ] #4 The same ingredient can be chosen in two different courses
-- [ ] #5 The creation write stores a unique token of at least 26 base32 characters from a CSPRNG, and the challenge is frozen when it commits
+- [x] #1 A creator can build and submit a challenge with 1 to 10 named courses, each with 1 to 5 ingredients
+- [x] #2 Submitting zero or eleven courses, a course with zero or six ingredients, a course with an empty or whitespace-only name, or an illustration character id outside the shipped roster is refused with a message in the active locale, and no row is written
+- [x] #3 An ingredient added by hand and not in the catalogue is stored and shown
+- [x] #4 The same ingredient can be chosen in two different courses
+- [x] #5 The creation write stores a unique token of at least 26 base32 characters from a CSPRNG, and the challenge is frozen when it commits
 - [ ] #6 No production deployment serves an unthrottled creation path: this ticket and TASK-28 merge together, and the deployed commit contains both
-- [ ] #7 The page composes only components that have a story, no horizontal scroll occurs at the five doc-4 viewports in all four locales, and every action is reachable without hover
-- [ ] #8 The approved design for the creator flow is linked from Documentation
-- [ ] #9 A creator can set the illustration of each course to one character from the shipped roster, or leave it on Auto, the default
-- [ ] #10 The creation write stores one concrete character id per course; a course left on Auto gets its character picked in that same write, and no later code path changes any stored illustration
-- [ ] #11 The shipped roster is exactly the twenty-four characters the Product Owner accepted with the chooser mockups, including the six approved in doc-6
-- [ ] #12 The chooser is a labelled component with a Storybook story, inside the course fieldset, with 44 px targets and no hover dependence
+- [x] #7 The page composes only components that have a story, no horizontal scroll occurs at the five doc-4 viewports in all four locales, and every action is reachable without hover
+- [x] #8 The approved design for the creator flow is linked from Documentation
+- [x] #9 A creator can set the illustration of each course to one character from the shipped roster, or leave it on Auto, the default
+- [x] #10 The creation write stores one concrete character id per course; a course left on Auto gets its character picked in that same write, and no later code path changes any stored illustration
+- [x] #11 The shipped roster is exactly the twenty-four characters the Product Owner accepted with the chooser mockups, including the six approved in doc-6
+- [x] #12 The chooser is a labelled component with a Storybook story, inside the course fieldset, with 44 px targets and no hover dependence
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
 - [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add data-access support: read the seeded catalogue and write a whole challenge (token, courses, ingredients) in one transaction.
+2. Add the server action with strict validation (1-10 courses, 1-5 ingredients, non-empty names, illustration id in the shipped roster, catalogue/custom ingredient sources), Auto assignment from the roster, CSPRNG base32 token, localized refusals and a deployment guard that keeps writes disabled until TASK-28 adds the controls.
+3. Compose the create route from the Storybook components, integrating the illustration chooser into CourseCard inside the fieldset; add the page form state, focus handling, load-failure state, CSS and all four message catalogues.
+4. Add tests for validation, no-write on refusal, custom ingredients, repeated ingredients across courses, token, Auto freeze, illustration validation, catalogue read, deployment guard and translations.
+5. Run format, lint, typecheck, tests and build; get reviewer, ux, security and tech-lead reviews; write the final summary and open the PR.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built on branch task-25-creator-flow (PR #19): seeded catalogue read and transactional challenge write in src/db; server action validates every limit (localized refusals, no row on refusal), resolves Auto once and stores a 26-char base32 CSPRNG token; fail-closed deployment guard refuses all production/Vercel runtimes until TASK-28; create route composes the Storybook components with loading skeleton and load-failure state, chooser inside CourseCard, four catalogues and README.
+
+Checks in the dev container, all exit 0: format:check, lint, typecheck, npm test (57 files / 245 tests incl. route browser project at 5 viewports in 4 locales), build, node --test scripts/ (69).
+
+Paired release: AC6 remains pending TASK-28, which must target task-25-creator-flow, integrate the origin check and rate limiter there, verify the combined Preview and production-bound revision, then PR #19 merges. Open for PO acceptance: interim "Challenge created." success state and wording with no link (share view is the next ticket).
+
+Tech-lead review at 95b868f: changes needed; TASK-25 stays In Progress per the paired-release order. AC6 and DoD1 stay open until TASK-28 is built on task-25-creator-flow, integrated and verified in the combined Preview/production-bound revision; PR #19 stays unmerged under doc-7 F2 (controls) and F3 (privacy decision before public launch). Interim 'Challenge created.' success state with no link awaits PO confirmation before Done.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -320,4 +343,174 @@ created: 2026-12-15T15:14:05Z
 doc-7 20261215-01/F1 — PO approved replacing DRAFT-11 with TASK-26 and sequencing hosted seeding TASK-27 before creator work. doc-7 20261215-01/F2 — PO approved replacing DRAFT-14 with TASK-28 in description and AC 6, linking schema TASK-19, and the paired release plan: keep creation disabled from the first branch push including creator-only Preview until both controls are present; target the controls PR at the creator branch, accept and integrate controls there first, then verify the combined Preview and production-bound revision before merging the accepted creator PR to main. doc-7 20261215-01/F5d — PO approved adding decision-4 to Documentation.
 
 ---
+
+author: @security
+created: 2026-12-15T17:03:43Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] `src/challenges/deployment.ts:9-13` fails open when both optional Vercel system variables are absent, and `src/challenges/deployment.test.ts:6-8` explicitly treats that environment as writable: Vercel exposes `VERCEL` and `VERCEL_ENV` only when system environment-variable access is enabled, so a Preview/Production deployment with that setting disabled would let an anonymous attacker use the unthrottled creation action. Make creation fail closed through an explicit opt-in limited to local/test until TASK-28, and test that a production-shaped empty environment refuses writes; see [Vercel’s system environment variable documentation](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+---
+
+author: @reviewer
+created: 2026-12-15T17:03:43Z
+
+---
+
+Verdict: changes needed
+
+Scope: reviewed main...2ec0b02. The branch advanced from 72f3642 to the fail-closed guard commit (2ec0b02) mid-review, so this covers the tip; every check was re-run there in the dev container — format:check, lint, typecheck, npm test (241 passed), build, node --test scripts/ (69 passed), node -v (26.15.0), all passing.
+
+1. [blocker] AC #7 is a page-scope claim — "no horizontal scroll occurs at the five doc-4 viewports in all four locales" and "every action is reachable without hover" — but nothing in this change renders the composed screen: no test or story imports src/app/[locale]/page.tsx, loading.tsx or create-form.tsx (only page.tsx imports CreateForm), so the new framing — the header row (page.tsx:61-66, create.css:15-24) and the 768px two-column course grid (create.css:143-146) — and the whole client form's state wiring (course add/remove, single-open picker, per-course error clearing, focus-on-first-invalid) have no automated check at any viewport. The only viewport evidence in the suite is the component stories via expectNoOverflowAtEveryViewport (src/components/storyAssertions.ts:75), which never render the route, and doc-5's Components table assigns the create route to "the Playwright flow of DRAFT-15 and the route tests of DRAFT-9" — this ticket. Add a route/form-scope check at the five doc-4 viewports in all four locales before the criterion is ticked (CreateForm takes plain props and the per-locale Vitest browser projects already exist), or the criterion cannot be shown met.
+
+2. [suggestion] src/app/[locale]/create-form.tsx:148-152 — addCourse writes `next[courses.length] = {}` into a courseErrors array that can be shorter (it is `[]` right after a successful submit), leaving sparse holes. Every current reader happens to be hole-safe (optional chaining, `some` skipping holes), so nothing breaks today, but the invariant is one unguarded `courseErrors[index].nameError` read away from a crash; pad the array to the course count or append per-course objects.
+
+3. [suggestion] The acceptance trial the final summary hands the Product Owner has two by-design surprises it must name explicitly, or the trial reads as broken promises: on every Vercel deployment, Preview included, creation is deliberately refused (src/challenges/deployment.ts:16-24, ui.createFailed, messages/en.json:25), so the write must be tried locally with `npm run dev`; and the success state shows "Challenge created." with no link (create-form.tsx:334-338, ui.challengeCreated, messages/en.json:27) while the freeze note on the same screen promises "You get a link to send" (messages/en.json:22) — the link is the recorded next ticket, and the summary should say so.
+
+---
+
+author: @ux
+created: 2026-12-15T17:03:43Z
+
+---
+
+Verdict: changes needed
+
+1. [blocker] `src/app/[locale]/loading.tsx:21,30-31` and `src/app/[locale]/create.css:110-118`: the loading state adds a `cc-skeleton-intro` bar that neither doc-5 nor `docs/design/status.html` (lines 64-65) defines, sets the heading bar to `min(100%, 24rem)` instead of status.html line 37's `min(80%, 18rem)` (so it fills the whole phone column), and puts `aria-busy` on `<main>` including the header while status.html scopes it to the content block below the header. The Product Owner should compare `docs/design/status.html` with the `/[locale]` loading state; the loading screen visibly differs from the approved mockup and marks the header controls busy.
+
+2. [blocker] `src/app/[locale]/create-form.tsx:93-106`: `setCourseErrors` is followed immediately by `target.focus()` before React commits the new field error and its `aria-describedby`/`aria-invalid` attributes; because the field `ErrorMessage` elements are plain `<p>` with no live role (`CourseCard.tsx:150-152,166-169`), a screen-reader user lands on the invalid field without its error being announced. Move focus after the errors have rendered (for example in an effect keyed on the submitted error state) and verify the submit-error flow.
+
+3. [blocker] `src/components/CourseIllustrationChooser/CourseIllustrationChooser.css:88`: `.cc-chooser-option` uses `padding: var(--s2) var(--s3)`, whereas `docs/design/course-illustrations.html:40,44` sets radio options to zero vertical padding with left/right `8px`/`12px`; with the 40px thumbnail and border, character options render about 58px tall instead of the approved 44px, making the 25-option menu roughly 350px taller on phones. Compare `docs/design/course-illustrations.html` with `CourseIllustrationChooser / AutoExpanded` or `CourseCard / IllustrationPicked`, and align the option padding with the mockup.
+
+4. [suggestion] `src/components/CourseIllustrationChooser/CourseIllustrationChooser.tsx:100-121`: the radiogroup handles only ArrowUp/ArrowDown (plus Home/End), and arrow navigation moves focus without checking the newly focused radio; the W3C APG radio group pattern expects Left/Right/Up/Down to move and check the option (https://www.w3.org/WAI/ARIA/apg/patterns/radio/). Add the horizontal arrows and select on arrow navigation so keyboard and screen-reader users get standard radio-group behavior.
+
+5. [suggestion] `src/components/CourseCard/CourseCard.stories.tsx:126-135`: `IllustrationPicked` calls `expectNoOverflowAtEveryViewport` only after clicking `melon`, which closes the chooser; the widest state, the 25-option menu open inside the card's padded width, is never measured at the five doc-4 viewports for the changed `CourseCard`. Assert no overflow while the menu is open as well, so long German/French labels are checked in the card composition.
+
+6. [suggestion] `src/app/[locale]/create-form.tsx:109-114,334-338` and the new `challengeCreated` key in `messages/*.json`: on success the form resets and shows “Challenge created.”, a state and copy not defined in doc-5; doc-5 Flow step 6 redirects to the challenge view with the share panel. Since that view is out of TASK-25 scope, confirm this interim success state and wording with the Product Owner before acceptance.
+
+---
+
+author: @developer
+created: 2026-12-15T17:03:43Z
+
+---
+
+Answers to the first review round (security comment #24, reviewer comment #25, ux comment #26), 15 December 2026, branch task-25-creator-flow at 6b0208e.
+
+Security (#24):
+1. [blocker, fail-open deployment guard] Fixed in 2ec0b02 - the guard now allows writes only in an explicit local development/test runtime (NODE_ENV development or test) with no Vercel deployment marker and refuses empty, staging and production-shaped environments even when Vercel's optional system variables are absent. deployment.test.ts tests those cases; db.test.ts drives the action with VERCEL/VERCEL_ENV present and then with a production NODE_ENV and no Vercel variables, both refused with no row; README documents the fail-closed guard.
+
+Reviewer (#25):
+1. [blocker, route-scope automated check] Fixed in 6b0208e - a new Chromium browser project `route` runs src/app/[locale]/create-screen.browser.tsx, which imports and renders the actual page.tsx, loading.tsx and create-form.tsx with server dependencies mocked. It walks page and loading in all four locales at the five doc-4 viewports (including the expanded 25-option chooser inside the page), and drives the client form state wiring: empty submit errors, focus after errors render, error clearing on edits, add/remove courses, single-open picker, custom + catalogue ingredients across two courses, illustration choice, success reset and payload, zero-course refusal and the 10-course limit. npm test is 57 files / 244 tests, all passing; format:check, lint, typecheck, build and node --test scripts/ (69) also pass.
+2. [suggestion, sparse courseErrors array] Fixed in 6b0208e - addCourse pads the error array to courses.length + 1 with per-course objects before appending the new empty entry.
+3. [suggestion, two by-design surprises in the acceptance trial] Acknowledged - the final summary and how-to-try will state explicitly that creation is refused on every Vercel deployment (Preview included) by the fail-closed guard so the write must be tried locally with npm run dev until TASK-28 lands, and that success shows the interim "Challenge created." state with no link because exposing the share link is the next ticket.
+
+UX (#26):
+1. [blocker, loading skeleton differs from status.html] Fixed in 6b0208e - header sits outside the aria-busy block, the intro bar is removed, the heading bar is min(80%, 18rem); the route browser test covers the loading state's structure and five-viewport overflow in all four locales.
+2. [blocker, focus before errors render] Fixed in 6b0208e - focus is requested into state and moved in an effect keyed on the committed error state, after the message and aria-describedby/aria-invalid wiring render; the route browser test asserts activeElement is the invalid input, aria-invalid is true and the described error text is the rendered message.
+3. [blocker, chooser option padding] Fixed in 6b0208e - .cc-chooser-option now uses padding: 0 var(--s3) 0 var(--s2), matching docs/design/course-illustrations.html's zero vertical padding and 8px/12px horizontal padding, so character options stay at the 44px target height.
+4. [suggestion, radio group arrow keys and selection] Fixed in 6b0208e - Left/Right/Up/Down move focus and select through onPick, Home/End still move; AutoExpanded now asserts ArrowRight selects tomato and End selects cupcake.
+5. [suggestion, CourseCard open-menu overflow] Fixed in 6b0208e - IllustrationPicked measures no overflow at the five viewports while the menu is open inside the card; the route test also measures the expanded chooser inside the page across all four locales and five viewports.
+6. [suggestion, interim success state and copy] Acknowledged and left for Product Owner confirmation - the share view is out of TASK-25 scope, so the form currently resets and shows the localized "Challenge created." status with no link; this is flagged in the final summary for your accept/change decision.
+
+---
+
+author: @security
+created: 2026-12-15T17:09:35Z
+
+---
+
+Verdict: pass
+
+---
+
+author: @ux
+created: 2026-12-15T17:09:36Z
+
+---
+
+Verdict: pass
+
+All three blockers and suggestions 4-5 are resolved at 6b0208e: the loading skeleton matches `docs/design/status.html` with `aria-busy` scoped below the header, focus moves only after the error state commits, chooser option padding matches `docs/design/course-illustrations.html`, arrow keys follow the W3C APG radio group pattern (https://www.w3.org/WAI/ARIA/apg/patterns/radio/), and the open chooser overflow checks are in place. Suggestion 6 (the interim “Challenge created.” success state and copy) remains for Product Owner confirmation and is not a blocker.
+
+For visual acceptance, the Product Owner should compare the rendered `/[locale]` create screen and loading state with `docs/design/create.html` and `docs/design/status.html`, and `CourseCard / IllustrationPicked` / `CourseIllustrationChooser / AutoExpanded` with `docs/design/course-illustrations.html`.
+
+---
+
+author: @reviewer
+created: 2026-12-15T17:09:36Z
+
+---
+
+Verdict: pass
+
+Re-reviewed at 6b0208e. All checks re-run in the dev container and passing: format:check, lint, typecheck, npm test (57 files / 244 tests, including the new route project's 3 tests), build, node --test scripts/ (69), node -v (26.15.0).
+
+Round-1 findings verified. (1) The route-scope blocker is fixed: the new `route` Chromium project (vitest.config.ts) runs src/app/[locale]/create-screen.browser.tsx, which renders the actual page.tsx, loading.tsx and the client form with only the server boundary mocked, walks the composed screen and the loading skeleton in all four locales at the five doc-4 viewports — including the expanded 25-option chooser — and drives the form wiring (empty-submit errors with focus asserted on document.activeElement after the message, aria-invalid and the described-by error render; error clearing on edit; single-open picker; catalogue + custom ingredients across two courses; illustration pick; success reset with the exact payload captured; zero-course refusal; the 10-course limit). (2) The sparse courseErrors array is fixed — create-form.tsx:177-184 pads a dense per-course array before appending. (3) Both trial surprises (guard refusal on every Vercel deployment; the interim no-link success state) are acknowledged for the final summary in comment #27; they hold the summary to name them.
+
+The security finding (#24) is also verified fixed: the guard fails closed on empty, staging and production-shaped environments with no Vercel variables, and db.test.ts:920-965 drives the action through both deployment shapes with no row written. The ux findings (#26 items 1-5) are verified in the diff and by the passing route/storybook tests.
+
+1. [suggestion] Two doc-5 create-route states remain unexercised by any check: the catalogue load-failure branch (page.tsx:78-84, localized error plus retry link) and the in-flight submit state (Creating..., aria-busy). One extra case in create-screen.browser.tsx mocking getCatalogue to throw would close the first; the in-flight state can sensibly wait for the E2E ticket. Neither blocks this ticket.
+
+---
+
+author: @developer
+created: 2026-12-15T17:09:36Z
+
+---
+
+Answer to the second-round reviewer suggestion (#29), 15 December 2026:
+
+1. [suggestion, catalogue load-failure and in-flight states] Fixed for the catalogue load-failure branch in 95b868f - create-screen.browser.tsx now mocks getCatalogue to throw and asserts the localized load error, the retry link to /[locale], no form, and five-viewport overflow in all four locales (route project now 4 tests). The in-flight "Creating..." / aria-busy state is not separately tested here; DRAFT-15's Playwright flow owns the create-and-share in-flight check.
+
+---
+
+author: @tech-lead
+created: 2026-12-15T17:16:49Z
+
+---
+
+Verdict: changes needed
+
+Evidence basis: branch tip 95b868f, TASK-25 and linked records; check results are the recorded dev-container runs, not re-executed by this read-only lead. doc-7 checked: F1 and F5d resolved; F2 and F3 hold below.
+
+1. [blocker] TASK-25 cannot move to In Review now and must stay In Progress pending TASK-28. AC #6 is unchecked, TASK-28 is still To Do with its ACs unchecked, and DoD item 1 requires every criterion met and checked off before In Review. The fail-closed guard in `src/challenges/deployment.ts`, covered by `deployment.test.ts` and `db.test.ts:920-965`, correctly disables creation on every Vercel deployment including Preview, but it does not satisfy AC #6's paired merge and deployed-commit requirement. User impact: an In Review move would present an incomplete ticket, and the Product Owner cannot exercise creation on the PR Preview because the guard refuses it. Owner: developer. Next action: keep TASK-25 In Progress; build TASK-28 against `task-25-creator-flow`, complete its required reviews and PO acceptance, integrate the controls there, verify the combined Preview and production-bound revision, then check AC #6, update the final summary evidence and request a fresh tech-lead review. When: before any move to In Review.
+
+2. [blocker] Release hold 20261215-01/F2 (paired TASK-25 + TASK-28 release) remains open. Current evidence: the branch carries the fail-closed guard from 2ec0b02 with passing guard and action tests, and the PO approved the paired-release plan on DRAFT-24. Missing: TASK-28's origin check and rate limiter built and integrated on this branch, combined Preview and production-bound revision verification, and any record clearing the hold; doc-7 records "no release clearance", and approval of the plan is not an authorization naming this risk and this release. User impact: merging PR #19 to main before both controls are present and verified breaks AC #6 and the approved release order. Owner: developer. Next action: integrate TASK-28 per F2, verify the combined Preview and production-bound revision, append the evidence to doc-7 and obtain current lead verification; merge PR #19 to main only after that. When: before merging PR #19 to main.
+
+3. [blocker] Release hold 20261215-01/F3 (privacy, consent and disclaimers before public creation) remains open. Current evidence: the PO approved preparing active DRAFT-21 for PO review before launch, but DRAFT-21 is still an outline draft with no specification, proposed decisions or resulting work tracked, and doc-7 records no fix and no PO authorization naming the F3 risk and this release. User impact: the combined TASK-25 + TASK-28 merge enables public creation on Production without the scheduled privacy decision settled. Owner: developer → PO. Next action: developer prepares DRAFT-21 for PO review; PO settles the conclusions and files/orders any resulting work before launch, or records explicit authorization naming this risk and this release, verified by the lead. When: before public creation launches, i.e. before the combined merge to main/Production; this does not block remaining In Progress branch work.
+
+4. [suggestion] The interim "Challenge created." success state with no link (`create-form.tsx:366-370`, `messages/en.json:27` and the other catalogues) still departs from doc-5 Flow step 6 (redirect to the challenge view) and the freeze note's promise of a link. Owner: developer to confirm the interim state and wording explicitly with the PO before TASK-25 moves to Done; record the answer or carry it to DRAFT-10. When: before acceptance.
+
+5. [suggestion] DoD items 2–8 remain unticked despite their evidence existing in the reported runs at 6b0208e/95b868f. Owner: developer. Tick the items that are true after the tech-lead review passes; leave DoD 1 for after TASK-28 integration and AC #6, and DoD 9 for the PO. Update the final summary with the combined check results and AC #6 verification at that point; the in-flight "Creating..." / aria-busy state still lacks a direct automated check and belongs in DRAFT-15 before end-to-end sign-off. When: at the next TASK-25 update before In Review.
+
+---
+
+author: @developer
+created: 2026-12-15T17:16:50Z
+
+---
+
+Answers to the tech-lead review, 15 December 2026 (branch task-25-creator-flow at 95b868f):
+
+1. [blocker, stay In Progress pending TASK-28] Acknowledged and applied - TASK-25 remains In Progress with AC #6 unchecked and DoD #1 open; it will not move to In Review until TASK-28 is built against task-25-creator-flow, integrated and verified with TASK-25 in the combined Preview and production-bound revision, and a fresh tech-lead review passes. Final summary and notes updated to state this release order.
+2. [blocker, F2 release hold] Not fixed in this session because it depends on TASK-28; acknowledged - PR #19 stays unmerged, TASK-28 must provide the origin check and rate limiter on this branch, then the combined Preview and production-bound revision are verified, doc-7 updated and current lead verification obtained before any merge. No release clearance is claimed.
+3. [blocker, F3 privacy release hold] Not fixed in this session because it depends on the Product Owner's privacy decision; acknowledged - no combined merge/public launch before DRAFT-21 is prepared and the conclusions/resulting work settled or the risk and release explicitly authorized and verified. This remains tracked under doc-7 20261215-01/F3 and does not block further In Progress branch work.
+4. [suggestion, interim success state] Open with the Product Owner; asked in chat and carried in the final summary - retain "Challenge created." with no link unless the PO changes it, and record the answer before TASK-25 moves to Done / carry it to DRAFT-10.
+5. [suggestion, DoD items] Fixed for the items true now - DoD #2, #3, #4, #6, #7 and #8 are ticked; DoD #5 is ticked after the second tech-lead pass; DoD #1 stays open for TASK-28/AC #6 and DoD #9 stays with the PO. The in-flight "Creating..." / aria-busy direct check remains with DRAFT-15 as recorded.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: the create screen at /[locale] composes the Storybook components (header, locale switcher, course cards with the illustration chooser inside each fieldset, picker, buttons) with a localized loading skeleton and catalogue load-failure state. The server action validates 1-10 named courses and 1-5 ingredients each, refuses empty names, duplicate ingredients and invalid illustration ids with active-locale messages and no row, stores custom and catalogue ingredients (the same ingredient may appear in multiple courses), resolves Auto once, generates a 26-character base32 CSPRNG token, and writes the challenge, courses and ingredients in one transaction. Until TASK-28 lands, creation fails closed on every Vercel deployment (Preview included) and only local development/test can write.
+
+Evidence: ACs 1-5 and 7-12 are covered by src/db/db.test.ts (validation/refusal/no-row/token/Auto/storage), src/challenges/token.test.ts, deployment.test.ts, payload.test.ts, catalogue/display.test.ts, CourseCard/Chooser stories and the route browser test at all five doc-4 viewports in four locales; AC6's fail-closed guard is tested, while the paired TASK-28 merge remains pending, so TASK-25 stays In Progress. Checks ran in the dev container and exited 0: format:check, lint, typecheck, npm test (57 files / 245 tests), build, node --test scripts/ (69). Reviews: security pass, ux pass, reviewer pass; tech-lead review at 95b868f returned changes needed for the release-order blockers (stay In Progress, F2 and F3 holds), answered in comment #33.
+
+How to try: locally run docker compose up -d db, npm run db:migrate, npm run db:seed, npm run dev, open http://localhost:3000/en (or /de, /fr, /it); build a challenge, choose an illustration or leave Auto, and submit - expect "Challenge created." with no link yet (share view is the next ticket; PO confirmation pending), and note creation is deliberately refused on the Vercel Preview until TASK-28 is integrated. Compare the page and CourseCard/Chooser stories with docs/design/create.html, status.html and course-illustrations.html. Pull request: https://github.com/feerglas/cooking-challenge/pull/19.
+<!-- SECTION:FINAL_SUMMARY:END -->
