@@ -4,7 +4,7 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-15T17:30:58Z'
 labels:
   - security
   - frontend
@@ -106,6 +106,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5b — Prefill waits for creator and the promoted share view. Recheck the share task ID.
+
+---
+
+author: @developer
+created: 2026-12-15T17:30:58Z
+
+---
+
+Carried from TASK-25 (Product Owner confirmation, 15 December 2026): TASK-25's interim "Challenge created." success state and wording with no link is accepted for now, on condition that it changes when this share view lands. This ticket replaces the interim reset/status with doc-5 Flow step 6's redirect to the challenge view and share panel.
 
 ---
 <!-- COMMENTS:END -->

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T17:16:50Z'
+updated_date: '2026-12-15T17:30:57Z'
 labels:
   - frontend
 dependencies:
@@ -61,7 +61,7 @@ Order: after the schema ticket (TASK-19), hosted seeding (TASK-27), the four com
 - [x] #2 Automated tests cover the change and the full test suite passes
 - [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
@@ -88,6 +88,8 @@ Checks in the dev container, all exit 0: format:check, lint, typecheck, npm test
 Paired release: AC6 remains pending TASK-28, which must target task-25-creator-flow, integrate the origin check and rate limiter there, verify the combined Preview and production-bound revision, then PR #19 merges. Open for PO acceptance: interim "Challenge created." success state and wording with no link (share view is the next ticket).
 
 Tech-lead review at 95b868f: changes needed; TASK-25 stays In Progress per the paired-release order. AC6 and DoD1 stay open until TASK-28 is built on task-25-creator-flow, integrated and verified in the combined Preview/production-bound revision; PR #19 stays unmerged under doc-7 F2 (controls) and F3 (privacy decision before public launch). Interim 'Challenge created.' success state with no link awaits PO confirmation before Done.
+
+PO confirmed 15 Dec 2026: interim 'Challenge created.' success state/wording with no link accepted for now; change it when the share view (DRAFT-10) lands.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -503,6 +505,32 @@ Answers to the tech-lead review, 15 December 2026 (branch task-25-creator-flow a
 5. [suggestion, DoD items] Fixed for the items true now - DoD #2, #3, #4, #6, #7 and #8 are ticked; DoD #5 is ticked after the second tech-lead pass; DoD #1 stays open for TASK-28/AC #6 and DoD #9 stays with the PO. The in-flight "Creating..." / aria-busy direct check remains with DRAFT-15 as recorded.
 
 ---
+
+author: @tech-lead
+created: 2026-12-15T17:18:01Z
+
+---
+
+Verdict: pass
+
+Second-round verification at branch tip 95b868f: the response resolves the review at the current In Progress gate. Findings 1–3 are correctly acknowledged and applied in the record, not claimed as fixed: TASK-25 remains In Progress with AC #6 and DoD #1 open, the notes and final summary state the paired TASK-28 release order, and no merge or release clearance is claimed. Finding 4 is accurately recorded as pending PO confirmation in the notes and final summary. Finding 5 is resolved for the items true now: DoD #2–4 and #6–8 are ticked accurately; DoD #5 may be ticked once this pass is recorded, while DoD #1 stays open for AC #6/TASK-28 and DoD #9 stays with the PO. No further ticket or branch change is needed now.
+
+The release holds remain in force and are not cleared by this pass:
+- **20261215-01/F2** — scope: paired TASK-25 + TASK-28 release before merge to main. Current evidence of mitigation: the fail-closed guard at 2ec0b02 with passing guard/action tests. Still missing: TASK-28's origin check and rate limiter integrated on `task-25-creator-flow`, combined Preview and production-bound revision verification, updated doc-7 evidence, and current lead verification; no PO authorization naming this risk and release. Owner: developer. Next action: build, integrate and verify TASK-28 per F2; PR #19 must stay unmerged until then.
+- **20261215-01/F3** — scope: privacy, consent and disclaimers before public creation/launch. Current evidence: DRAFT-21 remains an outline with no prepared decision; no fix and no PO authorization naming this risk and this release. Owner: developer → PO. Next action: prepare DRAFT-21 for PO review; PO settles the conclusions and resulting work, or records explicit authorization naming the risk and this release before the combined merge to main/Production.
+
+A fresh technical-lead review is required after TASK-28 is integrated and the combined Preview and production-bound revision are verified, before AC #6 is ticked or TASK-25 moves to In Review.
+
+---
+
+author: @developer
+created: 2026-12-15T17:30:57Z
+
+---
+
+Product Owner decision, 15 December 2026: the interim "Challenge created." success state and wording with no link is accepted for now; keep in mind it must change when the share view lands. Recorded as resolved for TASK-25 acceptance and carried to DRAFT-10.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -510,7 +538,7 @@ Answers to the tech-lead review, 15 December 2026 (branch task-25-creator-flow a
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 What changed: the create screen at /[locale] composes the Storybook components (header, locale switcher, course cards with the illustration chooser inside each fieldset, picker, buttons) with a localized loading skeleton and catalogue load-failure state. The server action validates 1-10 named courses and 1-5 ingredients each, refuses empty names, duplicate ingredients and invalid illustration ids with active-locale messages and no row, stores custom and catalogue ingredients (the same ingredient may appear in multiple courses), resolves Auto once, generates a 26-character base32 CSPRNG token, and writes the challenge, courses and ingredients in one transaction. Until TASK-28 lands, creation fails closed on every Vercel deployment (Preview included) and only local development/test can write.
 
-Evidence: ACs 1-5 and 7-12 are covered by src/db/db.test.ts (validation/refusal/no-row/token/Auto/storage), src/challenges/token.test.ts, deployment.test.ts, payload.test.ts, catalogue/display.test.ts, CourseCard/Chooser stories and the route browser test at all five doc-4 viewports in four locales; AC6's fail-closed guard is tested, while the paired TASK-28 merge remains pending, so TASK-25 stays In Progress. Checks ran in the dev container and exited 0: format:check, lint, typecheck, npm test (57 files / 245 tests), build, node --test scripts/ (69). Reviews: security pass, ux pass, reviewer pass; tech-lead review at 95b868f returned changes needed for the release-order blockers (stay In Progress, F2 and F3 holds), answered in comment #33.
+Evidence: ACs 1-5 and 7-12 are covered by src/db/db.test.ts (validation/refusal/no-row/token/Auto/storage), src/challenges/token.test.ts, deployment.test.ts, payload.test.ts, catalogue/display.test.ts, CourseCard/Chooser stories and the route browser test at all five doc-4 viewports in four locales; AC6's fail-closed guard is tested, while the paired TASK-28 merge remains pending, so TASK-25 stays In Progress. Checks ran in the dev container and exited 0: format:check, lint, typecheck, npm test (57 files / 245 tests), build, node --test scripts/ (69). Reviews: security pass, ux pass, reviewer pass, tech-lead pass after one answered round (comment #34); release holds doc-7 F2 and F3 remain.
 
 How to try: locally run docker compose up -d db, npm run db:migrate, npm run db:seed, npm run dev, open http://localhost:3000/en (or /de, /fr, /it); build a challenge, choose an illustration or leave Auto, and submit - expect "Challenge created." with no link yet (share view is the next ticket; PO confirmation pending), and note creation is deliberately refused on the Vercel Preview until TASK-28 is integrated. Compare the page and CourseCard/Chooser stories with docs/design/create.html, status.html and course-illustrations.html. Pull request: https://github.com/feerglas/cooking-challenge/pull/19.
 <!-- SECTION:FINAL_SUMMARY:END -->
