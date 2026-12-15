@@ -1,11 +1,11 @@
 ---
 id: TASK-29
 title: Add a Technical Lead to check end-to-end delivery across tickets
-status: In Progress
+status: In Review
 assignee:
   - '@cursor'
 created_date: '2026-12-15T11:53:37Z'
-updated_date: '2026-12-15T12:14:13Z'
+updated_date: '2026-12-15T12:14:35Z'
 labels:
   - process
   - agents
@@ -171,11 +171,11 @@ created: 2026-12-15T12:14:13Z
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Added a read-only Technical Lead for end-to-end reviews and cross-ticket audits. No application, subscription or other model changes.
+Added a read-only Technical Lead for end-to-end reviews and delivery audits. No application, account or other model changes.
 
-Evidence: #1/#7 OpenCode 2.5.0 reload and debug agents piped into check-agent-models.mjs and check-ui-designer.mjs passed: Go Flash #high, seven routes, no shell or mixed edits, environment files denied but TASK-22 title readable. #2/#6 compared role routing, rules, docs, gates and checklist: fresh lead after specialists, small exception, two rounds, PO acceptance. #3/#4 live lead blocked missing hosted seeding, flagged a stale prerequisite with an owner and passed the verified release. #5 initial live audit and 25-Done checkpoint in doc-7; reported issues only.
+Evidence: #1/#7 OpenCode 2.5.0 reload and debug agents piped into check-agent-models.mjs and check-ui-designer.mjs passed: Go Flash #high, seven routes, no shell or mixed edits, environment files denied but TASK-22 title readable. #2/#6 checked role routing, rules, docs, gates and checklist: fresh lead after specialists, small exception, two rounds, PO acceptance. Reviewer, architect and final live lead passed; verdict recorded verbatim. #3/#4 live lead blocked missing hosted seeding, flagged a stale prerequisite with an owner and passed the verified release. #5 initial audit and 25-Done checkpoint in doc-7; no audited tickets edited.
 
-Passed in dev: npm test (218), node --test scripts/ (65), npm run lint, format:check, typecheck and build. IDE diagnostics clean; git diff --check passed. No UI change.
+Passed in dev: npm test (218), node --test scripts/ (65), npm run lint, format:check, typecheck and build. IDE diagnostics clean; git diff --check passed.
 
-Try: sbx run --name cooking-challenge, /new, ask Build to run a Technical Lead delivery audit. Expect findings and a new doc-7 checkpoint, no audited ticket edits. Or read doc-7 on the board without another run. PR and preview links follow after review.
+Try: sbx run --name cooking-challenge, /new, ask Build to run a Technical Lead delivery audit. Expect findings and a new doc-7 checkpoint, no audited ticket edits. Or read doc-7 on the board without another run. [PR #14](https://github.com/feerglas/cooking-challenge/pull/14) · [Vercel preview](https://cooking-challenge-git-task-29-te-a0a772-yves-tscherrys-projects.vercel.app) (unchanged UI).
 <!-- SECTION:FINAL_SUMMARY:END -->
