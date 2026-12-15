@@ -34,6 +34,16 @@
     "duplicateIngredient": "Diese Zutat ist in diesem Gang bereits enthalten.",
     "ingredientLimitNote": "Ein Gang hat höchstens 5 Zutaten.",
     "courseNameError": "Gib diesem Gang einen Namen.",
-    "courseIngredientError": "Wähle mindestens eine Zutat für diesen Gang."
+    "courseIngredientError": "Wähle mindestens eine Zutat für diesen Gang.",
+    "shareHeading": "Deine Challenge ist fertig.",
+    "shareBody": "Schicke diesen Link an die Person, die du herausforderst. Die Challenge ist eingefroren und kann nicht mehr verändert werden.",
+    "shareKeep": "Behalte den Link: er ist der einzige Weg zurück zu dieser Challenge.",
+    "copyFailed": "Kopieren fehlgeschlagen. Markiere den Link oben und kopiere ihn manuell.",
+    "languageNames": {
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "it": "Italiano"
+    }
   }
 }

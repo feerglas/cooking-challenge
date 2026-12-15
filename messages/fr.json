@@ -34,6 +34,16 @@
     "duplicateIngredient": "Cet ingrédient est déjà dans ce plat.",
     "ingredientLimitNote": "Un plat comporte au maximum 5 ingrédients.",
     "courseNameError": "Donne un nom à ce plat.",
-    "courseIngredientError": "Choisis au moins un ingrédient pour ce plat."
+    "courseIngredientError": "Choisis au moins un ingrédient pour ce plat.",
+    "shareHeading": "Ton défi est prêt.",
+    "shareBody": "Envoie ce lien à la personne que tu défies. Le défi est figé et ne peut plus être modifié.",
+    "shareKeep": "Garde le lien : c'est le seul moyen de revenir à ce défi.",
+    "copyFailed": "Échec de la copie. Sélectionne le lien ci-dessus et copie-le manuellement.",
+    "languageNames": {
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "it": "Italiano"
+    }
   }
 }

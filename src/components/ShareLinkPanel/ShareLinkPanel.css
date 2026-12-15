@@ -1,0 +1,61 @@
+/*
+ * The share panel of doc-6 (TASK-15): a surface panel in the success
+ * family - success edge, 20 px corners on the small solid offset
+ * shadow - holding the link in a wrapping, select-all block and the
+ * share-family button that becomes Copied with its check. Colocated
+ * with the component per decision-4; tokens come from
+ * src/app/globals.css, the button families from
+ * src/components/Button/, the check glyph from src/components/Check/.
+ */
+.cc-panel {
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--success);
+  border-radius: var(--card);
+  box-shadow: var(--lift);
+  max-width: 100%;
+}
+.cc-panel-heading {
+  font: var(--title);
+}
+.cc-panel-text {
+  color: var(--muted);
+  max-width: var(--measure);
+  margin-top: var(--s2);
+}
+/* The approved rhythm sets the link apart: 16 px above it, 12 px
+   under it, the one block the creator must read and select. */
+.cc-panel-url {
+  overflow-wrap: anywhere;
+  background: var(--page);
+  border: 1px solid var(--ui);
+  border-radius: var(--corner);
+  padding: var(--s3);
+  margin: var(--s4) 0 var(--s3);
+  user-select: all;
+}
+/* The error atom carries its own skin (src/components/ErrorMessage/);
+   only its place in the panel's flow is laid out here. */
+.cc-panel .cc-error {
+  margin-top: var(--s2);
+}
+
+/*
+ * copy-confirm (doc-6): the Copied check fades in once the link is on
+ * the clipboard. It plays only with no reduced-motion preference, and
+ * the announcement itself is never delayed by it.
+ */
+@keyframes cc-copy-confirm {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-anim-copy-confirm {
+    animation: cc-copy-confirm 140ms ease-out;
+  }
+}

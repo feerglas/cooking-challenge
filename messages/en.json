@@ -34,6 +34,16 @@
     "duplicateIngredient": "This ingredient is already in this course.",
     "ingredientLimitNote": "A course has at most 5 ingredients.",
     "courseNameError": "Give this course a name.",
-    "courseIngredientError": "Choose at least one ingredient for this course."
+    "courseIngredientError": "Choose at least one ingredient for this course.",
+    "shareHeading": "Your challenge is ready.",
+    "shareBody": "Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed.",
+    "shareKeep": "Keep the link: it is the only way back to this challenge.",
+    "copyFailed": "Copy failed. Select the link above and copy it manually.",
+    "languageNames": {
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "it": "Italiano"
+    }
   }
 }

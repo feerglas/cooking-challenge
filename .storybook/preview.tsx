@@ -1,6 +1,12 @@
 import "../src/app/globals.css";
 
-import { useParams, usePathname } from "@storybook/nextjs-vite/navigation.mock";
+import {
+  createNavigation,
+  getRouter,
+  useParams,
+  usePathname,
+  useRouter,
+} from "@storybook/nextjs-vite/navigation.mock";
 import type { Decorator, Preview } from "@storybook/react";
 import { NextIntlClientProvider } from "next-intl";
 
@@ -23,13 +29,18 @@ const localeNames: Record<Locale, string> = {
 
 // decision-1: every story is wrapped in NextIntlClientProvider, and the
 // next/navigation hooks the stories call are the nextjs-vite framework's
-// mocks, because there is no app router in Storybook. The decorator keeps
-// those mocks in step with the locale selected in the toolbar.
+// mocks, because there is no app router in Storybook. createNavigation
+// initializes the shared mock router, and the decorator keeps the mocks
+// in step with the locale selected in the toolbar; a story can assert
+// where the switcher wants to go through getRouter().push.
+createNavigation();
+
 const withIntl: Decorator = (Story, context) => {
   const locale = (context.globals.locale as Locale) ?? routing.defaultLocale;
 
   usePathname.mockImplementation(() => `/${locale}`);
   useParams.mockImplementation(() => ({ locale }));
+  useRouter.mockImplementation(() => getRouter());
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages[locale]}>
