@@ -1,0 +1,1135 @@
+{
+  "categories": [
+    {
+      "slug": "vegetables",
+      "names": {
+        "en": "Vegetables",
+        "de": "Gemüse",
+        "fr": "Légumes",
+        "it": "Verdure"
+      }
+    },
+    {
+      "slug": "fruits",
+      "names": {
+        "en": "Fruits",
+        "de": "Obst",
+        "fr": "Fruits",
+        "it": "Frutta"
+      }
+    },
+    {
+      "slug": "meat-poultry",
+      "names": {
+        "en": "Meat & poultry",
+        "de": "Fleisch & Geflügel",
+        "fr": "Viandes & volailles",
+        "it": "Carne & pollame"
+      }
+    },
+    {
+      "slug": "fish-seafood",
+      "names": {
+        "en": "Fish & seafood",
+        "de": "Fisch & Meeresfrüchte",
+        "fr": "Poissons & fruits de mer",
+        "it": "Pesce & frutti di mare"
+      }
+    },
+    {
+      "slug": "dairy-eggs",
+      "names": {
+        "en": "Dairy & eggs",
+        "de": "Milchprodukte & Eier",
+        "fr": "Produits laitiers & œufs",
+        "it": "Latticini & uova"
+      }
+    },
+    {
+      "slug": "grains-starches",
+      "names": {
+        "en": "Grains & starches",
+        "de": "Getreide & stärkehaltige Beilagen",
+        "fr": "Céréales & féculents",
+        "it": "Cereali & amidi"
+      }
+    },
+    {
+      "slug": "pasta-noodles",
+      "names": {
+        "en": "Pasta & noodles",
+        "de": "Pasta & Nudeln",
+        "fr": "Pâtes & nouilles",
+        "it": "Pasta & noodles"
+      }
+    },
+    {
+      "slug": "legumes",
+      "names": {
+        "en": "Legumes",
+        "de": "Hülsenfrüchte",
+        "fr": "Légumes secs",
+        "it": "Legumi"
+      }
+    },
+    {
+      "slug": "nuts-seeds",
+      "names": {
+        "en": "Nuts & seeds",
+        "de": "Nüsse & Samen",
+        "fr": "Fruits à coque & graines",
+        "it": "Frutta secca & semi"
+      }
+    },
+    {
+      "slug": "herbs-spices",
+      "names": {
+        "en": "Herbs & spices",
+        "de": "Kräuter & Gewürze",
+        "fr": "Herbes & épices",
+        "it": "Erbe & spezie"
+      }
+    },
+    {
+      "slug": "pantry-condiments",
+      "names": {
+        "en": "Pantry & condiments",
+        "de": "Vorrat & Würzmittel",
+        "fr": "Épicerie & condiments",
+        "it": "Dispensa & condimenti"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "slug": "tomato",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Tomato",
+        "de": "Tomate",
+        "fr": "Tomate",
+        "it": "Pomodoro"
+      }
+    },
+    {
+      "slug": "potato",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Potato",
+        "de": "Kartoffel",
+        "fr": "Pomme de terre",
+        "it": "Patata"
+      }
+    },
+    {
+      "slug": "carrot",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Carrot",
+        "de": "Karotte",
+        "fr": "Carotte",
+        "it": "Carota"
+      }
+    },
+    {
+      "slug": "onion",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Onion",
+        "de": "Zwiebel",
+        "fr": "Oignon",
+        "it": "Cipolla"
+      }
+    },
+    {
+      "slug": "garlic",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Garlic",
+        "de": "Knoblauch",
+        "fr": "Ail",
+        "it": "Aglio"
+      }
+    },
+    {
+      "slug": "bell-pepper",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Bell pepper",
+        "de": "Paprika",
+        "fr": "Poivron",
+        "it": "Peperone"
+      }
+    },
+    {
+      "slug": "zucchini",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Zucchini",
+        "de": "Zucchini",
+        "fr": "Courgette",
+        "it": "Zucchina"
+      }
+    },
+    {
+      "slug": "eggplant",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Eggplant",
+        "de": "Aubergine",
+        "fr": "Aubergine",
+        "it": "Melanzana"
+      }
+    },
+    {
+      "slug": "broccoli",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Broccoli",
+        "de": "Brokkoli",
+        "fr": "Brocoli",
+        "it": "Broccoli"
+      }
+    },
+    {
+      "slug": "spinach",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Spinach",
+        "de": "Spinat",
+        "fr": "Épinard",
+        "it": "Spinaci"
+      }
+    },
+    {
+      "slug": "cucumber",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Cucumber",
+        "de": "Gurke",
+        "fr": "Concombre",
+        "it": "Cetriolo"
+      }
+    },
+    {
+      "slug": "mushroom",
+      "categorySlug": "vegetables",
+      "names": {
+        "en": "Mushroom",
+        "de": "Pilz",
+        "fr": "Champignon",
+        "it": "Funghi"
+      }
+    },
+    {
+      "slug": "apple",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Apple",
+        "de": "Apfel",
+        "fr": "Pomme",
+        "it": "Mela"
+      }
+    },
+    {
+      "slug": "banana",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Banana",
+        "de": "Banane",
+        "fr": "Banane",
+        "it": "Banana"
+      }
+    },
+    {
+      "slug": "orange",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Orange",
+        "de": "Orange",
+        "fr": "Orange",
+        "it": "Arancia"
+      }
+    },
+    {
+      "slug": "lemon",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Lemon",
+        "de": "Zitrone",
+        "fr": "Citron",
+        "it": "Limone"
+      }
+    },
+    {
+      "slug": "strawberry",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Strawberry",
+        "de": "Erdbeere",
+        "fr": "Fraise",
+        "it": "Fragola"
+      }
+    },
+    {
+      "slug": "pear",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Pear",
+        "de": "Birne",
+        "fr": "Poire",
+        "it": "Pera"
+      }
+    },
+    {
+      "slug": "peach",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Peach",
+        "de": "Pfirsich",
+        "fr": "Pêche",
+        "it": "Pesca"
+      }
+    },
+    {
+      "slug": "cherry",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Cherry",
+        "de": "Kirsche",
+        "fr": "Cerise",
+        "it": "Ciliegia"
+      }
+    },
+    {
+      "slug": "grape",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Grape",
+        "de": "Traube",
+        "fr": "Raisin",
+        "it": "Uva"
+      }
+    },
+    {
+      "slug": "avocado",
+      "categorySlug": "fruits",
+      "names": {
+        "en": "Avocado",
+        "de": "Avocado",
+        "fr": "Avocat",
+        "it": "Avocado"
+      }
+    },
+    {
+      "slug": "chicken",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Chicken",
+        "de": "Hähnchen",
+        "fr": "Poulet",
+        "it": "Pollo"
+      }
+    },
+    {
+      "slug": "beef",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Beef",
+        "de": "Rindfleisch",
+        "fr": "Bœuf",
+        "it": "Manzo"
+      }
+    },
+    {
+      "slug": "pork",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Pork",
+        "de": "Schweinefleisch",
+        "fr": "Porc",
+        "it": "Maiale"
+      }
+    },
+    {
+      "slug": "lamb",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Lamb",
+        "de": "Lammfleisch",
+        "fr": "Agneau",
+        "it": "Agnello"
+      }
+    },
+    {
+      "slug": "turkey",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Turkey",
+        "de": "Truthahn",
+        "fr": "Dinde",
+        "it": "Tacchino"
+      }
+    },
+    {
+      "slug": "duck",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Duck",
+        "de": "Ente",
+        "fr": "Canard",
+        "it": "Anatra"
+      }
+    },
+    {
+      "slug": "bacon",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Bacon",
+        "de": "Speck",
+        "fr": "Bacon",
+        "it": "Pancetta affumicata"
+      }
+    },
+    {
+      "slug": "sausage",
+      "categorySlug": "meat-poultry",
+      "names": {
+        "en": "Sausage",
+        "de": "Wurst",
+        "fr": "Saucisse",
+        "it": "Salsiccia"
+      }
+    },
+    {
+      "slug": "salmon",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Salmon",
+        "de": "Lachs",
+        "fr": "Saumon",
+        "it": "Salmone"
+      }
+    },
+    {
+      "slug": "tuna",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Tuna",
+        "de": "Thunfisch",
+        "fr": "Thon",
+        "it": "Tonno"
+      }
+    },
+    {
+      "slug": "cod",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Cod",
+        "de": "Kabeljau",
+        "fr": "Cabillaud",
+        "it": "Merluzzo"
+      }
+    },
+    {
+      "slug": "shrimp",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Shrimp",
+        "de": "Garnele",
+        "fr": "Crevette",
+        "it": "Gamberi"
+      }
+    },
+    {
+      "slug": "mussel",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Mussel",
+        "de": "Miesmuschel",
+        "fr": "Moule",
+        "it": "Cozza"
+      }
+    },
+    {
+      "slug": "squid",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Squid",
+        "de": "Tintenfisch",
+        "fr": "Calmar",
+        "it": "Calamaro"
+      }
+    },
+    {
+      "slug": "trout",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Trout",
+        "de": "Forelle",
+        "fr": "Truite",
+        "it": "Trota"
+      }
+    },
+    {
+      "slug": "anchovy",
+      "categorySlug": "fish-seafood",
+      "names": {
+        "en": "Anchovy",
+        "de": "Sardelle",
+        "fr": "Anchois",
+        "it": "Acciuga"
+      }
+    },
+    {
+      "slug": "egg",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Egg",
+        "de": "Ei",
+        "fr": "Œuf",
+        "it": "Uovo"
+      }
+    },
+    {
+      "slug": "milk",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Milk",
+        "de": "Milch",
+        "fr": "Lait",
+        "it": "Latte"
+      }
+    },
+    {
+      "slug": "butter",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Butter",
+        "de": "Butter",
+        "fr": "Beurre",
+        "it": "Burro"
+      }
+    },
+    {
+      "slug": "cream",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Cream",
+        "de": "Sahne",
+        "fr": "Crème",
+        "it": "Panna"
+      }
+    },
+    {
+      "slug": "yogurt",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Yogurt",
+        "de": "Joghurt",
+        "fr": "Yaourt",
+        "it": "Yogurt"
+      }
+    },
+    {
+      "slug": "cheese",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Cheese",
+        "de": "Käse",
+        "fr": "Fromage",
+        "it": "Formaggio"
+      }
+    },
+    {
+      "slug": "parmesan",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Parmesan",
+        "de": "Parmesan",
+        "fr": "Parmesan",
+        "it": "Parmigiano"
+      }
+    },
+    {
+      "slug": "mozzarella",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Mozzarella",
+        "de": "Mozzarella",
+        "fr": "Mozzarella",
+        "it": "Mozzarella"
+      }
+    },
+    {
+      "slug": "goat-cheese",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Goat cheese",
+        "de": "Ziegenkäse",
+        "fr": "Fromage de chèvre",
+        "it": "Formaggio di capra"
+      }
+    },
+    {
+      "slug": "buttermilk",
+      "categorySlug": "dairy-eggs",
+      "names": {
+        "en": "Buttermilk",
+        "de": "Buttermilch",
+        "fr": "Babeurre",
+        "it": "Latticello"
+      }
+    },
+    {
+      "slug": "rice",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Rice",
+        "de": "Reis",
+        "fr": "Riz",
+        "it": "Riso"
+      }
+    },
+    {
+      "slug": "wheat-flour",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Wheat flour",
+        "de": "Weizenmehl",
+        "fr": "Farine de blé",
+        "it": "Farina di frumento"
+      }
+    },
+    {
+      "slug": "bread",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Bread",
+        "de": "Brot",
+        "fr": "Pain",
+        "it": "Pane"
+      }
+    },
+    {
+      "slug": "rolled-oats",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Rolled oats",
+        "de": "Haferflocken",
+        "fr": "Flocons d'avoine",
+        "it": "Fiocchi d'avena"
+      }
+    },
+    {
+      "slug": "couscous",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Couscous",
+        "de": "Couscous",
+        "fr": "Couscous",
+        "it": "Cuscus"
+      }
+    },
+    {
+      "slug": "barley",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Barley",
+        "de": "Gerste",
+        "fr": "Orge",
+        "it": "Orzo"
+      }
+    },
+    {
+      "slug": "spelt",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Spelt",
+        "de": "Dinkel",
+        "fr": "Épeautre",
+        "it": "Farro"
+      }
+    },
+    {
+      "slug": "cornmeal",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Cornmeal",
+        "de": "Maismehl",
+        "fr": "Semoule de maïs",
+        "it": "Farina di mais"
+      }
+    },
+    {
+      "slug": "breadcrumbs",
+      "categorySlug": "grains-starches",
+      "names": {
+        "en": "Breadcrumbs",
+        "de": "Paniermehl",
+        "fr": "Chapelure",
+        "it": "Pangrattato"
+      }
+    },
+    {
+      "slug": "spaghetti",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Spaghetti",
+        "de": "Spaghetti",
+        "fr": "Spaghettis",
+        "it": "Spaghetti"
+      }
+    },
+    {
+      "slug": "penne",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Penne",
+        "de": "Penne",
+        "fr": "Penne",
+        "it": "Penne"
+      }
+    },
+    {
+      "slug": "fusilli",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Fusilli",
+        "de": "Fusilli",
+        "fr": "Fusilli",
+        "it": "Fusilli"
+      }
+    },
+    {
+      "slug": "tagliatelle",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Tagliatelle",
+        "de": "Tagliatelle",
+        "fr": "Tagliatelles",
+        "it": "Tagliatelle"
+      }
+    },
+    {
+      "slug": "lasagna-sheets",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Lasagna sheets",
+        "de": "Lasagneblätter",
+        "fr": "Feuilles de lasagnes",
+        "it": "Sfoglie per lasagne"
+      }
+    },
+    {
+      "slug": "macaroni",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Macaroni",
+        "de": "Makkaroni",
+        "fr": "Macaronis",
+        "it": "Maccheroni"
+      }
+    },
+    {
+      "slug": "rice-noodles",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Rice noodles",
+        "de": "Reisnudeln",
+        "fr": "Nouilles de riz",
+        "it": "Noodles di riso"
+      }
+    },
+    {
+      "slug": "egg-noodles",
+      "categorySlug": "pasta-noodles",
+      "names": {
+        "en": "Egg noodles",
+        "de": "Eiernudeln",
+        "fr": "Nouilles aux œufs",
+        "it": "Noodles all'uovo"
+      }
+    },
+    {
+      "slug": "lentil",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Lentil",
+        "de": "Linse",
+        "fr": "Lentille",
+        "it": "Lenticchia"
+      }
+    },
+    {
+      "slug": "chickpea",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Chickpea",
+        "de": "Kichererbse",
+        "fr": "Pois chiche",
+        "it": "Cece"
+      }
+    },
+    {
+      "slug": "white-bean",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "White bean",
+        "de": "Weiße Bohne",
+        "fr": "Haricot blanc",
+        "it": "Fagiolo bianco"
+      }
+    },
+    {
+      "slug": "kidney-bean",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Kidney bean",
+        "de": "Kidneybohne",
+        "fr": "Haricot rouge",
+        "it": "Fagiolo rosso"
+      }
+    },
+    {
+      "slug": "black-bean",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Black bean",
+        "de": "Schwarze Bohne",
+        "fr": "Haricot noir",
+        "it": "Fagiolo nero"
+      }
+    },
+    {
+      "slug": "green-pea",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Green pea",
+        "de": "Erbse",
+        "fr": "Petit pois",
+        "it": "Pisello"
+      }
+    },
+    {
+      "slug": "green-bean",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Green bean",
+        "de": "Grüne Bohne",
+        "fr": "Haricot vert",
+        "it": "Fagiolino"
+      }
+    },
+    {
+      "slug": "broad-bean",
+      "categorySlug": "legumes",
+      "names": {
+        "en": "Broad bean",
+        "de": "Dicke Bohne",
+        "fr": "Fève",
+        "it": "Fava"
+      }
+    },
+    {
+      "slug": "almond",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Almond",
+        "de": "Mandel",
+        "fr": "Amande",
+        "it": "Mandorla"
+      }
+    },
+    {
+      "slug": "hazelnut",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Hazelnut",
+        "de": "Haselnuss",
+        "fr": "Noisette",
+        "it": "Nocciola"
+      }
+    },
+    {
+      "slug": "walnut",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Walnut",
+        "de": "Walnuss",
+        "fr": "Noix",
+        "it": "Noce"
+      }
+    },
+    {
+      "slug": "peanut",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Peanut",
+        "de": "Erdnuss",
+        "fr": "Cacahuète",
+        "it": "Arachide"
+      }
+    },
+    {
+      "slug": "cashew",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Cashew",
+        "de": "Cashew",
+        "fr": "Noix de cajou",
+        "it": "Anacardo"
+      }
+    },
+    {
+      "slug": "pistachio",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Pistachio",
+        "de": "Pistazie",
+        "fr": "Pistache",
+        "it": "Pistacchio"
+      }
+    },
+    {
+      "slug": "sunflower-seed",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Sunflower seed",
+        "de": "Sonnenblumenkerne",
+        "fr": "Graines de tournesol",
+        "it": "Semi di girasole"
+      }
+    },
+    {
+      "slug": "sesame-seed",
+      "categorySlug": "nuts-seeds",
+      "names": {
+        "en": "Sesame seed",
+        "de": "Sesam",
+        "fr": "Graines de sésame",
+        "it": "Semi di sesamo"
+      }
+    },
+    {
+      "slug": "basil",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Basil",
+        "de": "Basilikum",
+        "fr": "Basilic",
+        "it": "Basilico"
+      }
+    },
+    {
+      "slug": "parsley",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Parsley",
+        "de": "Petersilie",
+        "fr": "Persil",
+        "it": "Prezzemolo"
+      }
+    },
+    {
+      "slug": "thyme",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Thyme",
+        "de": "Thymian",
+        "fr": "Thym",
+        "it": "Timo"
+      }
+    },
+    {
+      "slug": "rosemary",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Rosemary",
+        "de": "Rosmarin",
+        "fr": "Romarin",
+        "it": "Rosmarino"
+      }
+    },
+    {
+      "slug": "oregano",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Oregano",
+        "de": "Oregano",
+        "fr": "Origan",
+        "it": "Origano"
+      }
+    },
+    {
+      "slug": "mint",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Mint",
+        "de": "Minze",
+        "fr": "Menthe",
+        "it": "Menta"
+      }
+    },
+    {
+      "slug": "dill",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Dill",
+        "de": "Dill",
+        "fr": "Aneth",
+        "it": "Aneto"
+      }
+    },
+    {
+      "slug": "cinnamon",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Cinnamon",
+        "de": "Zimt",
+        "fr": "Cannelle",
+        "it": "Cannella"
+      }
+    },
+    {
+      "slug": "nutmeg",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Nutmeg",
+        "de": "Muskatnuss",
+        "fr": "Muscade",
+        "it": "Noce moscata"
+      }
+    },
+    {
+      "slug": "black-pepper",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Black pepper",
+        "de": "Schwarzer Pfeffer",
+        "fr": "Poivre noir",
+        "it": "Pepe nero"
+      }
+    },
+    {
+      "slug": "paprika",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Paprika",
+        "de": "Paprikapulver",
+        "fr": "Paprika",
+        "it": "Paprika dolce"
+      }
+    },
+    {
+      "slug": "cumin",
+      "categorySlug": "herbs-spices",
+      "names": {
+        "en": "Cumin",
+        "de": "Kreuzkümmel",
+        "fr": "Cumin",
+        "it": "Cumino"
+      }
+    },
+    {
+      "slug": "olive-oil",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Olive oil",
+        "de": "Olivenöl",
+        "fr": "Huile d'olive",
+        "it": "Olio d'oliva"
+      }
+    },
+    {
+      "slug": "sunflower-oil",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Sunflower oil",
+        "de": "Sonnenblumenöl",
+        "fr": "Huile de tournesol",
+        "it": "Olio di girasole"
+      }
+    },
+    {
+      "slug": "vinegar",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Vinegar",
+        "de": "Essig",
+        "fr": "Vinaigre",
+        "it": "Aceto"
+      }
+    },
+    {
+      "slug": "tomato-paste",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Tomato paste",
+        "de": "Tomatenmark",
+        "fr": "Concentré de tomate",
+        "it": "Concentrato di pomodoro"
+      }
+    },
+    {
+      "slug": "mustard",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Mustard",
+        "de": "Senf",
+        "fr": "Moutarde",
+        "it": "Senape"
+      }
+    },
+    {
+      "slug": "mayonnaise",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Mayonnaise",
+        "de": "Mayonnaise",
+        "fr": "Mayonnaise",
+        "it": "Maionese"
+      }
+    },
+    {
+      "slug": "honey",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Honey",
+        "de": "Honig",
+        "fr": "Miel",
+        "it": "Miele"
+      }
+    },
+    {
+      "slug": "sugar",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Sugar",
+        "de": "Zucker",
+        "fr": "Sucre",
+        "it": "Zucchero"
+      }
+    },
+    {
+      "slug": "soy-sauce",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Soy sauce",
+        "de": "Sojasauce",
+        "fr": "Sauce soja",
+        "it": "Salsa di soia"
+      }
+    },
+    {
+      "slug": "vegetable-stock",
+      "categorySlug": "pantry-condiments",
+      "names": {
+        "en": "Vegetable stock",
+        "de": "Gemüsebrühe",
+        "fr": "Bouillon de légumes",
+        "it": "Brodo vegetale"
+      }
+    }
+  ]
+}
