@@ -1,11 +1,11 @@
 ---
 id: TASK-21
 title: Create the categorized, localized ingredient catalogue
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T10:21:26Z'
-updated_date: '2026-12-15T10:27:32Z'
+updated_date: '2026-12-15T10:31:16Z'
 labels:
   - content
   - localization
@@ -20,6 +20,7 @@ modified_files:
   - src/catalogue/ingredients.test.ts
   - docs/setup.md
 type: feature
+ordinal: 23000
 ---
 
 ## Description
@@ -53,7 +54,7 @@ Order: after DRAFT-5 provides the test and project-check tooling, and before DRA
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
