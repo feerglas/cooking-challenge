@@ -79,12 +79,12 @@ When the thing under review is a decision record or a document, also check that 
 Write one comment on the ticket, and change nothing else: no status, no checkbox, no text, no file.
 
 ```bash
-backlog task edit <id> --comment-author @architect --comment $'Verdict: changes needed\n\n1. [blocker] ...\n2. [suggestion] ...'
+backlog task edit <id> --comment-author @architect --comment $'Verdict: changes needed\nProposal round 1, revision ...\nproposal/architect/1 [blocker] ...\nproposal/architect/2 [suggestion] ...'
 ```
 
 For a draft, use `backlog draft edit` with the same options.
 
-- The first line is `Verdict: pass` or `Verdict: changes needed`. "Changes needed" means there is at least one blocker.
-- Report every blocker, and at most three suggestions: the ones that matter most. Number the findings, blockers first. Each finding says where (ticket section, or file and line), what is wrong, and why it matters, in one or two sentences.
+- Follow **Review loop** in AGENTS.md. Start `Verdict: changes needed` for any open `[blocker]` or `[suggestion]`; `Verdict: pass` only with none. `[observation]` requests no action.
+- Give each action a stable ID, ticket section or file and line, problem and impact. On re-review verify each prior open ID against the revised material or explicit PO exception, citing evidence. Check changes and regressions. A developer reply alone is not closure.
 - Report only what you have read evidence for. No praise and no summary of the ticket.
 - Reply to whoever called you with the verdict and the number of blockers and suggestions, nothing more.
