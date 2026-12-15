@@ -65,6 +65,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run tests
         run: npm test
+      - name: Run toolchain tests
+        run: node --test scripts/
       - name: Build
         run: npm run build
 
@@ -91,7 +93,7 @@ jobs:
       # secrets are passed directly, so a missing one is an empty connection
       # string that fails loudly instead of falling through to the other.
       - name: Seed preview catalogue
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
         run: npm run db:seed

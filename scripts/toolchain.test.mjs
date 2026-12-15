@@ -529,6 +529,7 @@ test("the CI workflow runs every required check", async () => {
     "npm run lint",
     "npm run typecheck",
     "npm test",
+    "node --test scripts/",
     "npm run build",
   ]) {
     assert.ok(
@@ -601,8 +602,13 @@ test("the hosted seed job seeds preview and production from their own secrets", 
   assert.ok(production, "the workflow must seed the production branch");
   // TASK-27 AC #1 and #4: pull requests seed Neon's preview branch with
   // PREVIEW_DATABASE_URL; pushes to main seed the main branch with
-  // PROD_DATABASE_URL. Each step names only its own secret.
-  assert.match(preview, /if:\s*github\.event_name == 'pull_request'/);
+  // PROD_DATABASE_URL. Each step names only its own secret. Fork pull
+  // requests receive no repository secrets, so only same-repository pull
+  // requests run the preview seed.
+  assert.match(
+    preview,
+    /if:\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name == github\.repository/,
+  );
   assert.match(
     preview,
     /DATABASE_URL:\s*\$\{\{\s*secrets\.PREVIEW_DATABASE_URL\s*\}\}/,
