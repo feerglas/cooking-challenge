@@ -1,11 +1,11 @@
 ---
 id: TASK-20
 title: Seed the ingredient catalogue
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T10:04:23Z'
-updated_date: '2026-12-15T10:52:50Z'
+updated_date: '2026-12-15T10:52:58Z'
 labels:
   - database
 dependencies:
