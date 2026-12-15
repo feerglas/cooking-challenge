@@ -20,6 +20,11 @@
 // and env:pull:preview / env:pull:prod run the Vercel CLI with the
 // environment and file their npm names promise.
 //
+// TASK-23 scopes the pulls to the vercel service: outside the
+// container they start a one-off vercel container, not a dev one, and
+// inside the plain dev service they refuse naming the vercel service —
+// only the VERCEL_CONTAINER marker lets the CLI run.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -93,10 +98,13 @@ const callsOf = async (dir) =>
 // hosted branches must override it from their own file (TASK-22). `cwd`
 // decides where the hosted branches look for their env file; the TASK-22
 // cases state it so they read fixtures in the sandbox, never a stray
-// file at the repository root.
+// file at the repository root. `vercelMarker` states the VERCEL_CONTAINER
+// marker TASK-23 adds: the vercel service sets it, the plain dev service
+// does not, so the env-pull branches must not depend on whichever
+// ambient value this run happens to carry.
 const spawn = (
   dir,
-  { marker = false, directUrl = null, cwd = null } = {},
+  { marker = false, vercelMarker = false, directUrl = null, cwd = null } = {},
   ...args
 ) => {
   const env = {
@@ -105,6 +113,8 @@ const spawn = (
   };
   if (marker) env.DEV_CONTAINER = "1";
   else delete env.DEV_CONTAINER;
+  if (vercelMarker) env.VERCEL_CONTAINER = "1";
+  else delete env.VERCEL_CONTAINER;
   if (directUrl === null) delete env.DIRECT_URL;
   else env.DIRECT_URL = directUrl;
   return execFileP("sh", [SCRIPT, ...args], { env, cwd: cwd ?? undefined });
@@ -499,10 +509,14 @@ test("outside the container, db:migrate:prod routes the same way", async (t) => 
   assert.deepEqual(await callsOf(dir), ["docker"]);
 });
 
-test("inside the container, env:pull:preview writes .env.preview from the preview environment", async (t) => {
+test("inside the vercel service, env:pull:preview writes .env.preview from the preview environment", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await spawn(dir, { marker: true, cwd: dir }, "env:pull:preview");
+  await spawn(
+    dir,
+    { marker: true, vercelMarker: true, cwd: dir },
+    "env:pull:preview",
+  );
   assert.deepEqual(await argvOf(dir, "vercel"), [
     "env",
     "pull",
@@ -514,10 +528,14 @@ test("inside the container, env:pull:preview writes .env.preview from the previe
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
-test("inside the container, env:pull:prod writes .env.prod from the production environment", async (t) => {
+test("inside the vercel service, env:pull:prod writes .env.prod from the production environment", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await spawn(dir, { marker: true, cwd: dir }, "env:pull:prod");
+  await spawn(
+    dir,
+    { marker: true, vercelMarker: true, cwd: dir },
+    "env:pull:prod",
+  );
   assert.deepEqual(await argvOf(dir, "vercel"), [
     "env",
     "pull",
@@ -528,7 +546,26 @@ test("inside the container, env:pull:prod writes .env.prod from the production e
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
-test("outside the container, env:pull:preview runs in a one-off dev container", async (t) => {
+test("inside the plain dev service, an env pull refuses naming the vercel service", async (t) => {
+  const dir = await stubSandbox();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  // TASK-23: the dev service carries no Vercel login state, so the
+  // wrapper refuses on the missing VERCEL_CONTAINER marker instead of
+  // letting the CLI fail on a token it cannot see.
+  await assert.rejects(
+    spawn(dir, { marker: true, cwd: dir }, "env:pull:preview"),
+    (err) => {
+      assert.equal(err.code, 1);
+      assert.match(String(err.stderr), /vercel service/);
+      return true;
+    },
+  );
+  // Nothing may run: neither the CLI nor a nested container.
+  await assert.rejects(argvOf(dir, "vercel"), /ENOENT/);
+  await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
+});
+
+test("outside the container, env:pull:preview runs in a one-off vercel container", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
   await spawn(dir, { marker: false, cwd: dir }, "env:pull:preview");
@@ -536,7 +573,7 @@ test("outside the container, env:pull:preview runs in a one-off dev container", 
     "compose",
     "run",
     "--rm",
-    "dev",
+    "vercel",
     "npm",
     "run",
     "env:pull:preview",
@@ -545,11 +582,11 @@ test("outside the container, env:pull:preview runs in a one-off dev container", 
   assert.deepEqual(await callsOf(dir), ["docker"]);
 });
 
-test("inside the container, the wrapper exits with vercel's failure", async (t) => {
+test("inside the vercel service, the wrapper exits with vercel's failure", async (t) => {
   const dir = await stubSandbox({ vercel: 8 });
   t.after(() => rm(dir, { recursive: true, force: true }));
   await assert.rejects(
-    spawn(dir, { marker: true, cwd: dir }, "env:pull:prod"),
+    spawn(dir, { marker: true, vercelMarker: true, cwd: dir }, "env:pull:prod"),
     (err) => {
       assert.equal(err.code, 8);
       return true;

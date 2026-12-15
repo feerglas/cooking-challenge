@@ -20,14 +20,18 @@
 #     env file alone — .env.preview and .env.prod, the hosted reference
 #     beside .env.local (TASK-22) — refusing when the file is missing or
 #     lacks DIRECT_URL, never falling back to the ambient local value;
-#     `env:pull:preview` and `env:pull:prod` run the Vercel CLI, whose
-#     login state the compose vercel-cli volume keeps across one-off
-#     containers;
+#     `env:pull:preview` and `env:pull:prod` run the Vercel CLI inside
+#     the vercel service — the only one mounting the compose vercel-cli
+#     volume that keeps the one-time login alive across one-off
+#     containers — and refuse when the VERCEL_CONTAINER marker is
+#     absent, because the plain dev service never sees the token
+#     (TASK-23);
 #   - anywhere else — the repository root on the host, say — every
 #     runnable command starts a one-off dev container and exits with
-#     its result, and `npm run build:dev` builds the image with
-#     `docker compose build dev`, because the host's Node is not trusted
-#     for application work (decision-2).
+#     its result, the two env pulls starting the one-off vercel
+#     container instead (TASK-23), and `npm run build:dev` builds the
+#     image with `docker compose build dev`, because the host's Node is
+#     not trusted for application work (decision-2).
 #
 # Migrations are a deliberate pre-release step (decision-1): Neon's
 # preview branch first, then main, never during a Vercel build, never
@@ -114,6 +118,15 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
       exec drizzle-kit generate "$@"
       ;;
     env:pull:preview|env:pull:prod)
+      # TASK-23: pulls run only in the vercel service, the one service
+      # mounting the CLI's auth volume. Inside the plain dev service
+      # there is no login state, so refuse naming the vercel service
+      # instead of failing on a missing token; the VERCEL_CONTAINER
+      # marker distinguishes the two, never a probe of the mounted path.
+      if [ "${VERCEL_CONTAINER:-}" != "1" ]; then
+        echo "npm run $name: this dev container carries no Vercel login state — env pulls run in the vercel service. Run it from the repository root (the wrapper starts the one-off vercel container), or docker compose run --rm vercel npm run $name." >&2
+        exit 1
+      fi
       # Write the hosted env files from the linked project's variables
       # (TASK-22): the Neon integration's DATABASE_URL and DIRECT_URL,
       # TASK-18's hand-set SITE_URL and RATE_LIMIT_SALT. --environment
@@ -122,8 +135,8 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
       # file already holds for keys Vercel cannot return: Secret
       # values are write-only, so a pull leaves them as they are or
       # writes a placeholder; README says how to check. Requires the
-      # one-time `vercel login`, kept on the compose vercel-cli
-      # volume, and the one-time `vercel link`, whose
+      # one-time `vercel login`, kept on the compose vercel-cli volume
+      # of the vercel service, and the one-time `vercel link`, whose
       # .vercel/repo.json is committed.
       case "$name" in
         env:pull:preview)
@@ -147,7 +160,13 @@ case "$name" in
   build:dev)
     exec docker compose build dev
     ;;
-  db:migrate|db:generate|db:migrate:preview|db:migrate:prod|env:pull:preview|env:pull:prod)
+  db:migrate|db:generate|db:migrate:preview|db:migrate:prod)
     exec docker compose run --rm dev npm run "$name" -- "$@"
+    ;;
+  env:pull:preview|env:pull:prod)
+    # The only routed command that needs the CLI's auth state (TASK-23):
+    # it starts the one-off vercel container, where the login volume
+    # lives, instead of a dev one.
+    exec docker compose run --rm vercel npm run "$name" -- "$@"
     ;;
 esac

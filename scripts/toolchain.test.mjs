@@ -32,10 +32,16 @@
 // appear outside the data-access module.
 //
 // TASK-22 adds the hosted-migration facts: the Vercel CLI is an exact
-// dev dependency, the dev service keeps the CLI's auth state on the
-// named vercel-cli volume so a one-time login survives one-off
-// containers, and .vercel — the committed link identity — stays out of
-// .gitignore while the two hosted env files stay ignored by .env*.
+// dev dependency, the CLI's auth state keeps a one-time login alive
+// across one-off containers on the named vercel-cli volume, and
+// .vercel — the committed link identity — stays out of .gitignore
+// while the two hosted env files stay ignored by .env*.
+//
+// TASK-23 scopes that volume to the run-only vercel service: the dev
+// service mounts none of it — no test, build or unrelated command in a
+// dev container can read the CLI's token — while the vercel service
+// mounts it with the markers the wrapper routes on and a profile that
+// keeps bare `docker compose up -d` from ever starting it.
 //
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
@@ -322,31 +328,79 @@ test("the Vercel CLI is an exact dev dependency", async () => {
   assert.match(pkg.devDependencies.vercel, /^\d+\.\d+\.\d+$/);
 });
 
-test("the compose dev service keeps the Vercel CLI's auth state on a named volume", async () => {
+test("the vercel service alone mounts the Vercel CLI's auth volume", async () => {
   const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
   const lines = compose.split("\n");
-  const start = lines.findIndex((line) => line === "  dev:");
-  assert.ok(start !== -1, "compose.yaml has no dev: service");
-  const block = [];
-  for (const line of lines.slice(start + 1)) {
-    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) break;
-    block.push(line);
-  }
-  // A one-time `vercel login` is only one-time if one-off containers —
-  // every pull and hosted migration runs in one — still see the auth
-  // state, so it lives on the vercel-cli volume at the XDG data path
-  // the CLI writes to.
+  const serviceBlock = (name) => {
+    const start = lines.findIndex((line) => line === `  ${name}:`);
+    assert.ok(start !== -1, `compose.yaml has no ${name}: service`);
+    const block = [];
+    for (const line of lines.slice(start + 1)) {
+      if (line.trim() !== "" && line.length - line.trimStart().length <= 2)
+        break;
+      block.push(line);
+    }
+    return block;
+  };
+  // TASK-23: auth.json is a token with account-wide access, so it may
+  // be mounted only where the Vercel CLI's authenticated commands run.
+  // The dev service mounts no vercel-cli volume — npm test, next build
+  // and every other dev-container run cannot read it — while the
+  // run-only vercel service mounts it at the XDG data path the CLI
+  // writes to, so a one-time login still survives one-off containers.
   assert.ok(
-    block.some(
+    !serviceBlock("dev").some(
       (line) =>
         line.trim() === "- vercel-cli:/root/.local/share/com.vercel.cli",
     ),
-    "the dev service must mount the vercel-cli volume at the CLI's data path",
+    "the dev service must not mount the vercel-cli volume",
   );
-  // The dev service mounts vercel-cli, so the top-level volumes: key
+  const vercel = serviceBlock("vercel");
+  assert.ok(
+    vercel.some(
+      (line) =>
+        line.trim() === "- vercel-cli:/root/.local/share/com.vercel.cli",
+    ),
+    "the vercel service must mount the vercel-cli volume at the CLI's data path",
+  );
+  // Same image, same working directory, same repository mount as dev: the
+  // service is the dev toolchain's second entry point, not a second
+  // toolchain, so the Node pin and the committed link identity
+  // (.vercel/repo.json) apply to it unchanged.
+  assert.ok(
+    vercel.some((line) => line.trim() === "image: dev-agents-dev:26.15.0"),
+    "the vercel service reuses the dev image, so the Node pin applies",
+  );
+  assert.ok(
+    vercel.some((line) => line.trim() === "working_dir: /workspace"),
+    "the vercel service works inside the mounted repository",
+  );
+  assert.ok(
+    vercel.some((line) => line.trim() === "- .:/workspace"),
+    "the vercel service mounts the repository, so the link identity stays committable",
+  );
+  // The wrapper tells the two services apart by compose-set markers,
+  // never a probe of the mounted path, so an env pull inside the plain
+  // dev service refuses instead of failing on a missing token; and the
+  // profile keeps the service out of bare `docker compose up -d` (the
+  // board start) while `docker compose run --rm vercel …` still
+  // reaches it without extra flags.
+  assert.ok(
+    vercel.some((line) => line.trim() === 'DEV_CONTAINER: "1"'),
+    "the vercel service carries the DEV_CONTAINER marker like dev",
+  );
+  assert.ok(
+    vercel.some((line) => line.trim() === 'VERCEL_CONTAINER: "1"'),
+    "the vercel service carries the VERCEL_CONTAINER marker the wrapper gates pulls on",
+  );
+  assert.ok(
+    vercel.some((line) => line.trim() === 'profiles: ["vercel"]'),
+    "the vercel service declares the profile that keeps it out of bare up",
+  );
+  // Something still mounts vercel-cli, so the top-level volumes: key
   // must declare it, or docker compose fails to start the service.
   assert.ok(
-    compose.split("\n").some((line) => line === "  vercel-cli:"),
+    lines.some((line) => line === "  vercel-cli:"),
     "compose.yaml must declare the vercel-cli volume",
   );
 });
