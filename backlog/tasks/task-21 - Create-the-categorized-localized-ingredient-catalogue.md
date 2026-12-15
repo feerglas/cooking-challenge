@@ -1,11 +1,11 @@
 ---
 id: TASK-21
 title: Create the categorized, localized ingredient catalogue
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T10:21:26Z'
-updated_date: '2026-12-15T10:27:25Z'
+updated_date: '2026-12-15T10:27:32Z'
 labels:
   - content
   - localization
