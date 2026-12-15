@@ -918,11 +918,13 @@ describe("the creator flow (TASK-25)", () => {
   });
 
   it("keeps creation disabled on Vercel deployments until TASK-28 lands", async () => {
-    const previousVercel = process.env.VERCEL;
-    const previousEnv = process.env.VERCEL_ENV;
+    const env = process.env as Record<string, string | undefined>;
+    const previousVercel = env.VERCEL;
+    const previousEnv = env.VERCEL_ENV;
+    const previousNodeEnv = env.NODE_ENV;
     try {
-      process.env.VERCEL = "1";
-      process.env.VERCEL_ENV = "preview";
+      env.VERCEL = "1";
+      env.VERCEL_ENV = "preview";
       const before = await tokensNow();
       const result = await runCreate(payloadOf([course()]));
       expect(result).toEqual({
@@ -930,16 +932,34 @@ describe("the creator flow (TASK-25)", () => {
         formError: enMessages.ui.createFailed,
       });
       expect(await tokensNow()).toHaveLength(before.length);
+
+      // Fail closed even when Vercel's optional system variables are
+      // absent: a production-shaped runtime is refused too.
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      env.NODE_ENV = "production";
+      const productionBefore = await tokensNow();
+      const productionResult = await runCreate(payloadOf([course()]));
+      expect(productionResult).toEqual({
+        status: "error",
+        formError: enMessages.ui.createFailed,
+      });
+      expect(await tokensNow()).toHaveLength(productionBefore.length);
     } finally {
       if (previousVercel === undefined) {
-        delete process.env.VERCEL;
+        delete env.VERCEL;
       } else {
-        process.env.VERCEL = previousVercel;
+        env.VERCEL = previousVercel;
       }
       if (previousEnv === undefined) {
-        delete process.env.VERCEL_ENV;
+        delete env.VERCEL_ENV;
       } else {
-        process.env.VERCEL_ENV = previousEnv;
+        env.VERCEL_ENV = previousEnv;
+      }
+      if (previousNodeEnv === undefined) {
+        delete env.NODE_ENV;
+      } else {
+        env.NODE_ENV = previousNodeEnv;
       }
     }
   });
