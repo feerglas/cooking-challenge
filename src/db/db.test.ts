@@ -1156,10 +1156,66 @@ describe("the creator flow (TASK-25)", () => {
     }
   });
 
-  it("fails closed without a client IP or the rate-limit salt", async () => {
+  it("allows a direct local dev request without proxy IP headers under the loopback fallback", async () => {
     const env = process.env as Record<string, string | undefined>;
-    const previousSalt = env.RATE_LIMIT_SALT;
+    const previous = {
+      NODE_ENV: env.NODE_ENV,
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+    };
+    const restore = (key: "NODE_ENV" | "VERCEL" | "VERCEL_ENV") => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
     try {
+      env.NODE_ENV = "development";
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      const headers = new Headers({
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      });
+      const before = await tokensNow();
+      const result = await runCreate(payloadOf([course()]), "en", { headers });
+      expect(result).toEqual({
+        status: "success",
+        message: enMessages.ui.challengeCreated,
+      });
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+      const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.ipHash).toBe(
+        hashClientIp("127.0.0.1", process.env.RATE_LIMIT_SALT!),
+      );
+    } finally {
+      restore("NODE_ENV");
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+    }
+  });
+
+  it("fails closed without a client IP on a deployed runtime, or without the salt", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      NODE_ENV: env.NODE_ENV,
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+      RATE_LIMIT_SALT: env.RATE_LIMIT_SALT,
+    };
+    const restore = (key: keyof typeof previous) => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
+    try {
+      env.NODE_ENV = "production";
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
       const noIp = headersFor("203.0.113.95");
       noIp.delete("x-forwarded-for");
       const before = await tokensNow();
@@ -1183,11 +1239,10 @@ describe("the creator flow (TASK-25)", () => {
         [],
       );
     } finally {
-      if (previousSalt === undefined) {
-        delete env.RATE_LIMIT_SALT;
-      } else {
-        env.RATE_LIMIT_SALT = previousSalt;
-      }
+      restore("NODE_ENV");
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+      restore("RATE_LIMIT_SALT");
     }
   });
 });

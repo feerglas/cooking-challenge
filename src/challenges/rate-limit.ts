@@ -20,7 +20,7 @@ export function hashClientIp(ip: string, salt: string): string {
 /**
  * The client address: the first entry of `x-forwarded-for`, which
  * Vercel overwrites, with `x-real-ip` as the local fallback
- * (decision-1). Missing headers yield null so the action fails closed.
+ * (decision-1). Missing headers yield null.
  */
 export function clientIpFromHeaders(headers: Headers): string | null {
   const forwarded = headers.get("x-forwarded-for");
@@ -32,6 +32,31 @@ export function clientIpFromHeaders(headers: Headers): string | null {
   }
   const realIp = headers.get("x-real-ip")?.trim();
   return realIp ? realIp : null;
+}
+
+/**
+ * The client address used by the creation rate limiter (TASK-28).
+ * Deployed runtimes must carry the Vercel proxy headers and fail closed
+ * when they are absent. A direct local `next dev` connection has no
+ * proxy and sends neither header, so the explicitly local development
+ * runtime (NODE_ENV=development with no Vercel marker) falls back to
+ * the loopback address; the local bucket is still salted and limited
+ * like any other. Any production-shaped or Vercel runtime keeps the
+ * fail-closed refusal.
+ */
+export function clientIpForCreation(
+  headers: Headers,
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  const ip = clientIpFromHeaders(headers);
+  if (ip) {
+    return ip;
+  }
+  const deployed = env.VERCEL === "1" || Boolean(env.VERCEL_ENV);
+  if (!deployed && env.NODE_ENV === "development") {
+    return "127.0.0.1";
+  }
+  return null;
 }
 
 /** The start of the one-hour window containing `now`. */

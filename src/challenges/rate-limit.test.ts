@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
+  clientIpForCreation,
   clientIpFromHeaders,
   hashClientIp,
   purgeBeforeFor,
@@ -36,6 +37,22 @@ describe("the creation rate limiter helpers (TASK-28)", () => {
       clientIpFromHeaders(new Headers({ "x-real-ip": "198.51.100.1" })),
     ).toBe("198.51.100.1");
     expect(clientIpFromHeaders(new Headers())).toBeNull();
+  });
+
+  it("uses loopback only for a direct local dev request, never deployed", () => {
+    const empty = new Headers();
+    expect(clientIpForCreation(empty, { NODE_ENV: "development" })).toBe(
+      "127.0.0.1",
+    );
+    expect(
+      clientIpForCreation(empty, {
+        NODE_ENV: "development",
+        VERCEL: "1",
+        VERCEL_ENV: "preview",
+      }),
+    ).toBeNull();
+    expect(clientIpForCreation(empty, { NODE_ENV: "production" })).toBeNull();
+    expect(clientIpForCreation(empty, { NODE_ENV: "test" })).toBeNull();
   });
 
   it("uses one-hour windows and purges windows that ended over an hour earlier", () => {

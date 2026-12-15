@@ -16,7 +16,7 @@ import { isShippedCharacterId, pickAutoCharacter } from "./illustration";
 import { isAllowedOrigin } from "./origin";
 import { parseChallengePayload } from "./payload";
 import {
-  clientIpFromHeaders,
+  clientIpForCreation,
   hashClientIp,
   purgeBeforeFor,
   RATE_LIMIT_MAX_CREATIONS,
@@ -93,7 +93,7 @@ export async function createChallenge(
     return { status: "error", formError: t("createFailed") };
   }
 
-  const clientIp = clientIpFromHeaders(requestHeaders);
+  const clientIp = clientIpForCreation(requestHeaders);
   const salt = process.env.RATE_LIMIT_SALT;
   if (!clientIp || !salt) {
     return { status: "error", formError: t("createFailed") };
