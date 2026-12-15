@@ -1,11 +1,11 @@
 ---
 id: TASK-19
 title: Add the database schema, migrations and data-access module
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T07:26:09Z'
+updated_date: '2026-12-15T07:26:11Z'
 labels:
   - database
 dependencies: []
