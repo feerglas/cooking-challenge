@@ -1,11 +1,11 @@
 ---
 id: TASK-26
 title: Run the lint, format, type and test checks in CI
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T11:49:53Z'
+updated_date: '2026-12-15T11:52:18Z'
 labels:
   - infrastructure
 dependencies: []
@@ -15,7 +15,7 @@ documentation:
   - decision-1
   - decision-2
 type: chore
-ordinal: 1000
+ordinal: 25000
 ---
 
 ## Description
@@ -51,7 +51,7 @@ decision-2 is accepted (13 December 2026, amended that day to npm's native min-r
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
