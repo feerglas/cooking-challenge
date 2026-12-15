@@ -10,8 +10,11 @@ services:
       # Published on this machine's loopback only: the web UI has no login.
       - "127.0.0.1:6420:6420"
 
-  # Development-only Node toolchain (decision-2). Every node/npm command for
-  # the application runs in this service, on the version pinned in .nvmrc.
+  # Development-only Node toolchain (decision-2). Every application command
+  # runs in this service on the version pinned in .nvmrc — except the
+  # Vercel CLI's authenticated commands (login, link, env pulls), which
+  # run in the vercel service below (TASK-23) so this service never
+  # carries the CLI's token.
   dev:
     build:
       context: .
@@ -39,15 +42,41 @@ services:
       # downloads its chromium build here, and a named volume keeps that
       # multi-hundred-megabyte download across container recreations.
       - playwright-browsers:/root/.cache/ms-playwright
-      # The Vercel CLI's login state (TASK-22): `vercel login` writes its
-      # auth under the XDG data directory, and one-off containers — every
-      # pull and every hosted migration runs in one — keep reading it from
-      # this named volume, so the one-time browser login survives them.
-      - vercel-cli:/root/.local/share/com.vercel.cli
     # Prints the pinned version on start, then stays up for
     # `docker compose exec dev ...`; one-off commands use
     # `docker compose run --rm dev <cmd>` instead.
     command: ["sh", "-c", "node -v && tail -f /dev/null"]
+
+  # Run-only Vercel CLI service (TASK-23): same image and version pin as
+  # dev, and the only service that mounts the CLI's auth volume — the
+  # account-wide token never reaches a dev container, so no test, build
+  # or unrelated command can read it. It exists for the one-time
+  # `vercel login` and `vercel link` and for the env pulls (npm run
+  # env:pull:preview / env:pull:prod route here); the profile keeps it
+  # out of bare `docker compose up -d`, so it never runs beside the
+  # board, dev or db — `docker compose run --rm vercel …` reaches it
+  # without extra flags.
+  vercel:
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+    image: dev-agents-dev:26.15.0
+    working_dir: /workspace
+    profiles: ["vercel"]
+    # Both markers are what scripts/dev-tasks.sh routes on: DEV_CONTAINER
+    # like dev, plus VERCEL_CONTAINER marking the one service that may
+    # hold the CLI's auth — an env pull inside the plain dev service
+    # refuses on this marker, never a probe of the mounted path.
+    environment:
+      DEV_CONTAINER: "1"
+      VERCEL_CONTAINER: "1"
+    volumes:
+      - .:/workspace
+      # The Vercel CLI's login state (TASK-22): `vercel login` writes its
+      # auth under the XDG data directory, and one-off containers keep
+      # reading it from this named volume, so the one-time browser login
+      # survives them.
+      - vercel-cli:/root/.local/share/com.vercel.cli
 
   # Local PostgreSQL for development (decision-1, TASK-18). Neon serves
   # Preview and Production; this container serves every local run. The
@@ -75,8 +104,9 @@ services:
 
 volumes:
   playwright-browsers:
-  # The Vercel CLI's auth state (the dev service): survives container
-  # recreation, keeping the one-time `vercel login` alive.
+  # The Vercel CLI's auth state (the vercel service, TASK-23): survives
+  # container recreation, keeping the one-time `vercel login` alive —
+  # and mounted by no other service.
   vercel-cli:
   # Postgres data (the db service): survives container recreation.
   db-data:
