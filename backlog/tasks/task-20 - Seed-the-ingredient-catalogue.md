@@ -1,7 +1,7 @@
 ---
-id: DRAFT-17
+id: TASK-20
 title: Seed the ingredient catalogue
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T10:04:23Z'
 updated_date: '2026-12-13T10:25:52Z'

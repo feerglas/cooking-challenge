@@ -1,7 +1,7 @@
 ---
-id: DRAFT-7
+id: TASK-19
 title: Add the database schema, migrations and data-access module
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
 updated_date: '2026-12-14T13:25:25Z'
