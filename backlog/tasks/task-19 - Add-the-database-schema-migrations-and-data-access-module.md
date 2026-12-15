@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T07:23:20Z'
+updated_date: '2026-12-15T07:26:09Z'
 labels:
   - database
 dependencies: []
@@ -31,25 +31,25 @@ Order: after the database ticket, before the seed and the creator flow.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Committed migrations create challenges with a unique share token of at least 26 base32 characters, courses, categories and catalogue ingredients each carrying a name in en, de, fr and it, per-course ingredients that reference a catalogue row or carry their own name, and a rate-limit table keyed by salted IP hash with a window start
-- [ ] #2 npm run db:migrate applies them to an empty database, and a second run makes no changes
-- [ ] #3 Database constraints reject more than 10 courses per challenge and more than 5 ingredients per course; the messages shown to a creator are tested in the creator-flow ticket
-- [ ] #4 The same ingredient can be linked to two courses in one challenge, and a test proves it
-- [ ] #5 Every table is reached through one data-access module that connects with the pooled URL and prepare disabled, and no query exists outside it
-- [ ] #6 npm run db:migrate is documented as a pre-release step against Neon's preview branch first and main second, never during a Vercel build
-- [ ] #7 Committed migrations give each course an illustration column storing one shipped character id, written once by the creation write and never updated after the challenge commits
+- [x] #1 Committed migrations create challenges with a unique share token of at least 26 base32 characters, courses, categories and catalogue ingredients each carrying a name in en, de, fr and it, per-course ingredients that reference a catalogue row or carry their own name, and a rate-limit table keyed by salted IP hash with a window start
+- [x] #2 npm run db:migrate applies them to an empty database, and a second run makes no changes
+- [x] #3 Database constraints reject more than 10 courses per challenge and more than 5 ingredients per course; the messages shown to a creator are tested in the creator-flow ticket
+- [x] #4 The same ingredient can be linked to two courses in one challenge, and a test proves it
+- [x] #5 Every table is reached through one data-access module that connects with the pooled URL and prepare disabled, and no query exists outside it
+- [x] #6 npm run db:migrate is documented as a pre-release step against Neon's preview branch first and main second, never during a Vercel build
+- [x] #7 Committed migrations give each course an illustration column storing one shipped character id, written once by the creation write and never updated after the challenge commits
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -68,6 +68,8 @@ Order: after the database ticket, before the seed and the creator flow.
 
 <!-- SECTION:NOTES:BEGIN -->
 Dependencies added under the settle window, per decision-1: drizzle-orm ^0.45.4 and postgres ^4.3.0 (runtime), drizzle-kit ^0.31.11 (dev). npm audit reports 4 moderate advisories in drizzle-kit's deprecated @esbuild-kit chain (old esbuild, GHSA-67mh-4wv8-2f99, a dev-server vulnerability): dev-only CLI, no dev server runs, never shipped to Vercel; audit fix --force would downgrade drizzle-kit to 0.18 and was refused. Recorded for the security review.
+
+Review round: reviewer and security both returned changes needed (test-only delete in the production module, a concurrency hole in the limits, unrestricted ip_hash); all findings fixed in commit 0a2bca4 and both roles passed the second round.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -172,4 +174,61 @@ ipHash (review finding 3): recordRateLimitHit validates ^[0-9a-f]{64}$ at the bo
 Checks after the fixes, all exit 0 in the dev container: format:check, lint, typecheck, node --test scripts/ (42 pass), npx vitest run src/db/db.test.ts --project node (18 pass), next build. The full npm test run and the module-level details are in the answer comments below.
 
 ---
+
+author: @developer
+created: 2026-12-15T07:23:27Z
+
+---
+
+Security review answered (comment #5), 15 December 2026:
+
+1. Fixed: deleteAllRowsForTests no longer exists in the production module; the suite's own throwaway drizzle connection in src/db/db.test.ts (a test file, never importable as application code) resets the tables around a run. The module exposes no delete or update path to a challenge.
+2. Fixed: course_ingredients gains unique (course_id, position) — the pair courses already had — and the position range check 1 to 5 stays, so racing writes cannot exceed the ceiling the trigger names; the migration was regenerated and re-applied. Tests race eleven courses and eight ingredients and prove exactly ten and five land.
+3. Fixed: the migrated CHECK rate_limit_windows_ip_hash_sha256_hex pins ip_hash to ^[0-9a-f]{64}$, and recordRateLimitHit validates the same shape at the boundary; tests reject a raw IPv4 address, a raw IPv6 address, an uppercase digest and a half digest.
+4. Fixed (suggestion, adopted): getChallengeByShareToken returns display fields only — StoredChallenge carries shareToken, createdAt and courses; courses carry position, name, illustrationId and ingredients; no UUIDs cross the boundary. Insert functions still return ids on the write path, where the creator flow needs them to link rows.
+
+---
+
+author: @developer
+created: 2026-12-15T07:23:32Z
+
+---
+
+Reviewer answered (comment #6), 15 December 2026:
+
+1. Fixed: as answered to security finding 1 — deleteAllRowsForTests is gone from the production module; the suite's own throwaway connection in src/db/db.test.ts resets fixtures, and no delete path is importable by application code.
+2. Fixed: as answered to security finding 2 — unique (course_id, position) plus the range check hold the ceiling under concurrency, and tests race eleven courses and eight ingredients to prove it.
+3. Fixed: as answered to security finding 3 — the sha256 hex shape is enforced at the boundary and by the migrated CHECK, with IPv4/IPv6 rejection tests.
+4. Acknowledged, not yet due: the final summary is written after the review round per the workflow (docs/team.md), and it will carry the how-to-try and the pull request's Vercel preview link; this comment thread already records the evidence half of DoD #8.
+5. The runtime outputs are quoted verbatim in comment #4 and re-quoted post-fix in comment #7, per the TASK-18 precedent (its comment #6): the reviewer sandbox session is denied docker by the permission layer, so recorded evidence is the contract — the commands are the README's own, re-runnable anywhere. The full suite passing does exercise migrateDatabase; the CLI runs quoted in #7 are the db:migrate evidence, including the second run's already-exists NOTICEs and no-op apply.
+
+---
+
+author: @reviewer
+created: 2026-12-15T07:24:51Z
+
+---
+
+Verdict: pass
+
+---
+
+author: @security
+created: 2026-12-15T07:24:53Z
+
+---
+
+Verdict: pass
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: the schema, its committed migrations and the single data-access module. Six tables — challenges with a unique share token of at least 26 base32 characters, courses with a frozen illustration id, slug-keyed categories and catalogue ingredients named in en, de, fr and it, per-course ingredients referencing a catalogue row or carrying their own name, and rate-limit windows keyed by the sha256-hex salted IP hash and a window start. Triggers in the migration reject an 11th course and a 6th ingredient; unique positions plus range checks hold both under concurrent writes. src/db/index.ts reaches every table — pooled DATABASE_URL, prepare disabled, exported functions only, ESLint guarding the boundary — with no update or delete path to a stored challenge. npm run db:migrate routes through the dev container, and README records it as the deliberate pre-release step: Neon preview first, then main, never during a Vercel build.
+
+Evidence: command outputs quoted verbatim on the ticket (comments #4 and #7): an empty database migrated, the second run applying nothing; constraint, index and trigger listings. 18 database tests — limits, their concurrency races, the token rule, roster validation, ip-hash rejections — pass inside the full suite (51 files, 206 tests); format:check, lint, typecheck, 42 toolchain tests and next build all exit 0. Not run: db:migrate against Neon — the sandbox network is closed; that pre-release run is the Product Owner's. Reviews: reviewer and security both pass after one answered round.
+
+How to try: pull request https://github.com/feerglas/cooking-challenge/pull/6 — its Vercel preview builds unchanged, since no page touches the database yet. Locally: docker compose up -d db, npm run db:migrate (run it twice; the second applies nothing), then docker compose exec db psql -U postgres -d cooking_challenge -c "\dt" lists the six tables. Before the next release: point DIRECT_URL at the Neon preview branch and run npm run db:migrate from your machine.
+<!-- SECTION:FINAL_SUMMARY:END -->
