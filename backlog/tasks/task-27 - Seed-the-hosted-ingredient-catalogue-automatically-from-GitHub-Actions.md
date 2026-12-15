@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-15T16:02:29Z'
+updated_date: '2026-12-15T16:07:25Z'
 labels:
   - database
   - infrastructure
@@ -219,6 +219,15 @@ created: 2026-12-15T16:02:29Z
 ---
 
 Product Owner confirmed acceptance of TASK-27 in chat and moved it to Done on 15 December 2026.
+
+---
+
+author: @developer
+created: 2026-12-15T16:07:25Z
+
+---
+
+doc-7 20261215-01/F1 — resolved after merge: PR #17 merged as e173fe8; push-to-main run 49584396373 green and Seed production succeeded with 11 categories and 103 ingredients; preview/prod counts verified earlier; TASK-25 remains behind F2 and F3.
 
 ---
 <!-- COMMENTS:END -->

@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-15T15:45:37Z'
+updated_date: '2026-12-15T16:07:25Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -46,6 +46,8 @@ Evidence limit: the lead could not read TASK-22 because its title mentions .env.
 - **20261215-01/F3** · 2026-12-15 · tracked · developer → PO · [DRAFT-21](../drafts/draft-21%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — PO approved DRAFT-25 on 15 December 2026 (card comment: "Approved by the PO"): prepare active privacy DRAFT-21 for PO review before TASK-25 goes public. This schedules the cookies, consent, privacy and disclaimer investigation only; it does not decide the conclusions or permit publication. Remaining: developer prepares DRAFT-21 for PO review; PO settles the conclusions and any resulting work before launch. Release gate remains before public creation/launch; no release exception recorded.
 - **20261215-01/F5d** · 2026-12-15 · resolved · developer · [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — PO approved DRAFT-26 on 15 December 2026 (card comment: "Approved by the PO"). Verified decision-4 added to TASK-25 Documentation alongside doc-3, decision-1, doc-4, doc-5, doc-6 and decision-3. No remaining action.
 - **20261215-01/F1** · 2026-12-15 · tracked · developer · [TASK-27](../tasks/task-27%20-%20Seed-the-hosted-ingredient-catalogue-automatically-from-GitHub-Actions.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — TASK-27 implemented on PR #17 (branch task-27-hosted-catalogue-seeding, commits b5cd8c2 and b94f4c4): CI job seeds preview via PREVIEW_DATABASE_URL on same-repository pull requests and main via PROD_DATABASE_URL on pushes to main, using unmodified npm run db:seed with no DIRECT_URL; README and decision-1 amended. Verified hosted counts: scratch probe runs 49576325138 and repeat 49576817290 show preview and prod each hold 11 categories and 103 catalogue ingredients with all four locale names after repeat seeds; deliberate missing-secret scratch PR #18 run 49575693079 is red at Seed preview catalogue; PR #17 run 49579328991 green. Remaining: TASK-27 Product Owner acceptance and merge, then the push-to-main workflow run; no release clearance.
+
+- **20261215-01/F1** · 2026-12-15 · resolved · developer · [TASK-27](../tasks/task-27%20-%20Seed-the-hosted-ingredient-catalogue-automatically-from-GitHub-Actions.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — Product Owner accepted TASK-27 and it is Done; PR #17 merged to main as e173fe8. Push-to-main CI run [49584396373](https://github.com/feerglas/cooking-challenge/actions/runs/49584396373) is green: Checks succeeded, Seed preview skipped, Seed production succeeded with "Seeded 11 categories and 103 catalogue ingredients from data/ingredients.json". Preview and production were verified at 11 categories and 103 catalogue ingredients with all four locale names after repeat seeds (probe runs 49576325138 and 49576817290); the deliberate missing-secret scratch run 49575693079 was red. No remaining F1 action; TASK-25 creator verification/release remains behind F2 (paired TASK-25 + TASK-28) and F3 (privacy) until recorded and released.
 
 #### PO inbox — 20261215-01 · 2026-12-15
 
