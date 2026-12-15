@@ -9,12 +9,6 @@ assert.deepEqual(designer.model, {
   providerID: "opencode",
   id: "gpt-6.3-astra",
 });
-for (const id of ["ux", "architect", "reviewer", "security"]) {
-  assert.ok(
-    agents.some((agent) => agent.id === id),
-    `Missing ${id}`,
-  );
-}
 
 // Evaluate examples against the resolved rules, not just the role file.
 // https://opencode.ai/docs/permissions/ — last match wins; * includes slashes.
@@ -24,14 +18,29 @@ function matches(pattern, value) {
     .replaceAll("\\?", ".");
   return new RegExp(`^${expression}$`, "s").test(value);
 }
-function check(action, resource, expected) {
-  const rule = designer.permissions.findLast(
+function check(action, resource, expected, agent = designer) {
+  const rule = agent.permissions.findLast(
     (entry) =>
       matches(entry.action, action) && matches(entry.resource, resource),
   );
-  assert.equal(rule?.effect, expected, `${action} ${resource}`);
+  assert.equal(rule?.effect, expected, `${agent.id}: ${action} ${resource}`);
 }
 
+for (const id of [
+  "build",
+  "ux",
+  "architect",
+  "reviewer",
+  "security",
+  "ui-designer",
+]) {
+  const agent = agents.find((entry) => entry.id === id);
+  assert.ok(agent, `Missing ${id}`);
+  check("websearch", "accessible buttons", "allow", agent);
+  check("webfetch", "https://www.w3.org/WAI/", "allow", agent);
+}
+check("webfetch", "http://www.w3.org/WAI/", "deny");
+check("read", "AGENTS.md", "allow");
 check("read", "backlog/drafts/draft-1 - Example.md", "allow");
 check("read", "backlog/docs/doc-4 - Viewports.md", "allow");
 check("read", "src/app/globals.css", "allow");
@@ -56,5 +65,5 @@ check("subagent", "build", "deny");
 check("external_directory", "/tmp/*", "deny");
 check("execute", "*", "deny");
 console.log(
-  "UI Designer model, mode and permission examples passed (offline).",
+  "Web permissions for all six roles and UI Designer checks passed (offline).",
 );

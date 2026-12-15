@@ -25,6 +25,7 @@ So the ticket's comments are the conversation, and you can read all of it on the
 
 What holds this in place:
 
+- **[Web research](../AGENTS.md#web-research):** all six roles search for current guidance, check primary sources and link the evidence they use. If the sandbox blocks a host, the developer asks you in chat with the reason and a command for your Mac. Only you decide whether to [allow that host](setup.md#web-access).
 - **OpenCode permissions:** no specialist can delegate or edit application code. The four original roles can run `backlog` and read-only `git` commands; `reviewer` can also run checks. The UI Designer has no shell or Backlog editing rights. It reads selected project files and developer-supplied PNGs and can only write HTML under `docs/design/`.
 - **Rules in `AGENTS.md`:** who writes and who reviews what, in which order, and that a review is repeated at most once. The limit keeps the cost down, because every call of a role is a full extra agent session. Taking one interface draft through design and reviews took about ten minutes in a trial.
 

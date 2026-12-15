@@ -35,6 +35,8 @@ Before either job, read the ticket, the product brief (`backlog doc view doc-3 -
 
 Your shell runs only `backlog` and read-only `git` commands, one command per call. A call that adds a pipe, `&&`, `;` or a second command is refused as a whole.
 
+Follow **Web research** in AGENTS.md for both jobs. Search official documentation for constraints and trade-offs before proposing or reviewing a choice. On sandbox denial, return the PO allowlist request instead of the normal reply or verdict.
+
 ## Job 1: write a proposal
 
 A proposal is a Backlog decision record with the status `proposed`.

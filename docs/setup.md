@@ -18,6 +18,18 @@ How the board, the dev container and the agent sandbox are built. For starting a
 - **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
 - **Git identity:** commits made inside the sandbox are authored as "opencode agent (sandbox)", so they can be told apart from yours.
 
+## Web access
+
+All six roles use OpenCode's [web search](https://opencode.ai/docs/websearch/) and `webfetch`. OpenCode may ask you to choose a search provider on first use. That is separate from Docker's network policy.
+
+If the sandbox blocks a search service or a source page, the agent asks you for the specific host and explains why. Review the hostname before running the supplied command **on your Mac**, not in OpenCode. For example, only if MDN is blocked and you approve:
+
+```sh
+sbx policy allow network --sandbox cooking-challenge developer.mozilla.org:443
+```
+
+This grants the whole `cooking-challenge` sandbox access to that host and port, not just one role or page. If the host is unclear, check `sbx policy log cooking-challenge` on your Mac. Tell the developer when to retry or decline the request. No pre-approval of sites is needed.
+
 ## Agent models
 
 The developer (`build`) uses the project default in `opencode.json`. Each specialist has its own `model:` in `.opencode/agents/`:

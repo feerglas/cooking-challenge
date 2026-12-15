@@ -59,6 +59,8 @@ You are given a ticket ID and where to find the change. Read the ticket, the Def
 
 Your shell runs only `backlog` and read-only `git` commands, plus the container-wrapped checks named below, one command per call. A call that adds a pipe, `&&`, `;` or a second command is refused as a whole. This sandbox has no npm (decision-2): every application check runs in the dev container through `docker compose`, in exactly the allowed forms.
 
+Follow **Web research** in AGENTS.md. Search version-matched upstream documentation to verify the behaviour the change relies on. On sandbox denial, return the PO allowlist request instead of the normal reply or verdict.
+
 ## What to check
 
 1. **Acceptance criteria.** Go through them one by one and find the code or test that proves each. A criterion that is ticked but not met is a blocker. So is a final summary that does not name the test or check for each criterion.

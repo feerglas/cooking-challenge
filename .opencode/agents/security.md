@@ -37,6 +37,8 @@ The application has no accounts. Anyone may write to it, and a share link is the
 
 Your shell runs only `backlog` and read-only `git` commands, one command per call. A call that adds a pipe, `&&`, `;` or a second command is refused as a whole.
 
+Follow **Web research** in AGENTS.md. Search official standards and vendor guidance for the relevant safeguards. On sandbox denial, return the PO allowlist request instead of the normal reply or verdict.
+
 ## What to check
 
 1. **Input.** Everything a visitor sends is validated on the server: type, length and the limits from the product brief. Client-side checks do not count.

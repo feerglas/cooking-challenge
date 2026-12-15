@@ -35,6 +35,8 @@ Before either job, read the ticket and the documents it links, the product brief
 
 Your shell runs only `backlog` and read-only `git` commands, one command per call. A call that adds a pipe, `&&`, `;` or a second command is refused as a whole.
 
+Follow **Web research** in AGENTS.md for both jobs. Search current accessibility standards and interaction guidance for the relevant pattern. On sandbox denial, return the PO allowlist request instead of the normal reply or verdict.
+
 You cannot look at rendered screens. Judge from text, code, stories and recorded test results. When something can only be settled by looking, say so and name the story the Product Owner should open.
 
 ## Job 1: write the design
