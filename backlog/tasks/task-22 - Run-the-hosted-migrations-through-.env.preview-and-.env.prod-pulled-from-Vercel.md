@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T08:47:34Z'
+updated_date: '2026-12-15T08:50:18Z'
 labels:
   - database
 dependencies:
@@ -36,26 +36,26 @@ Order: after TASK-19, whose committed migrations these commands apply.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 npm run db:migrate:preview applies the committed migrations using DIRECT_URL from .env.preview, and npm run db:migrate:prod using DIRECT_URL from .env.prod; each takes DIRECT_URL from its file alone and refuses when the file exists without it, never falling back to the ambient local value
-- [ ] #2 Both migrate commands route through scripts/dev-tasks.sh into the dev container like npm run db:migrate, and each refuses with a message naming its missing env file before any migration runs
-- [ ] #3 The migrate commands are environment-agnostic: from the repository root they start the one-off dev container, and inside an agent session, with the Neon host allowed, they run drizzle-kit directly
-- [ ] #4 The Vercel CLI is a pinned devDependency installed under the settle window, and npm run env:pull:preview writes .env.preview and npm run env:pull:prod writes .env.prod from the linked project after a one-time login that survives one-off dev containers on a named volume, so each file then carries DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT
-- [ ] #5 Behavioral tests cover the new wrapper branches - migrate and pull alike: their routing into the dev container and their per-environment arguments, and the missing-file refusal - the way scripts/dev-tasks.test.mjs covers the existing commands
-- [ ] #6 Every place that today teaches the hand-pointed step names the new commands: README's pre-release step, scripts/dev-tasks.sh's refusal message, drizzle.config.ts's comment, docs/setup.md, and .env.example, which documents the two hosted files and the pulls that write them; README also documents the one-time vercel login and link and how the Product Owner checks each pulled file carries the four variables, with the Sensitive-marked exception
-- [ ] #7 The hosted branches are migrated in the recorded order once the Product Owner has logged in and the files exist: preview first with its output quoted on the ticket, then prod, and a repeat run on either applies nothing
-- [ ] #8 decision-1 gains a dated amendment restating all three clauses of the rule it records - preview first then prod, never during a Vercel build, never concurrently - recording that hosted migrations run through .env.preview and .env.prod: from an agent session when the Neon host is allowed, otherwise from the repository root; and recording the two hosted files, their four variables and the pulls that write them in the record's Environment variables section, beside .env.local and .env.example
+- [x] #1 npm run db:migrate:preview applies the committed migrations using DIRECT_URL from .env.preview, and npm run db:migrate:prod using DIRECT_URL from .env.prod; each takes DIRECT_URL from its file alone and refuses when the file exists without it, never falling back to the ambient local value
+- [x] #2 Both migrate commands route through scripts/dev-tasks.sh into the dev container like npm run db:migrate, and each refuses with a message naming its missing env file before any migration runs
+- [x] #3 The migrate commands are environment-agnostic: from the repository root they start the one-off dev container, and inside an agent session, with the Neon host allowed, they run drizzle-kit directly
+- [x] #4 The Vercel CLI is a pinned devDependency installed under the settle window, and npm run env:pull:preview writes .env.preview and npm run env:pull:prod writes .env.prod from the linked project after a one-time login that survives one-off dev containers on a named volume, so each file then carries DATABASE_URL, DIRECT_URL, SITE_URL and RATE_LIMIT_SALT
+- [x] #5 Behavioral tests cover the new wrapper branches - migrate and pull alike: their routing into the dev container and their per-environment arguments, and the missing-file refusal - the way scripts/dev-tasks.test.mjs covers the existing commands
+- [x] #6 Every place that today teaches the hand-pointed step names the new commands: README's pre-release step, scripts/dev-tasks.sh's refusal message, drizzle.config.ts's comment, docs/setup.md, and .env.example, which documents the two hosted files and the pulls that write them; README also documents the one-time vercel login and link and how the Product Owner checks each pulled file carries the four variables, with the Sensitive-marked exception
+- [x] #7 The hosted branches are migrated in the recorded order once the Product Owner has logged in and the files exist: preview first with its output quoted on the ticket, then prod, and a repeat run on either applies nothing
+- [x] #8 decision-1 gains a dated amendment restating all three clauses of the rule it records - preview first then prod, never during a Vercel build, never concurrently - recording that hosted migrations run through .env.preview and .env.prod: from an agent session when the Neon host is allowed, otherwise from the repository root; and recording the two hosted files, their four variables and the pulls that write them in the record's Environment variables section, beside .env.local and .env.example
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -69,6 +69,8 @@ Order: after TASK-19, whose committed migrations these commands apply.
 
 <!-- SECTION:NOTES:BEGIN -->
 Implemented: vercel 69.1.0 (exact, settled) as devDep; vercel-cli volume on the dev service; four routed npm scripts; per-file DIRECT_URL extraction with both refusals; 11 new dev-tasks tests + 3 toolchain tests (56 pass); README/setup/.env.example/drizzle.config.ts reworded off the hand-pointed step; decision-1 amended (Context, Environment variables, migration bullets).
+
+Hosted runs executed in-session 15 Dec (Neon hosts allowed): preview, then prod, then repeats that applied nothing. Link identity committed: .vercel/repo.json (a repository link; the CLI auto-added .vercel to .gitignore and it was removed again per the accepted decision).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -186,4 +188,28 @@ created: 2026-12-15T08:37:20Z
 Product Owner decisions while re-adding the Vercel variables, 15 December 2026: all four variables (DATABASE_URL, DIRECT_URL, SITE_URL, RATE_LIMIT_SALT) are re-added to both environments as Config, not Sensitive, so the pulls write complete files with no placeholders. Preview SITE_URL is deliberately a placeholder (the production URL): every preview deployment has its own per-PR URL and its challenges live in the Neon preview branch, so a fixed origin cannot be the share-link origin there. The consequence is recorded on DRAFT-10: the share-link ticket must resolve the origin from VERCEL_URL in previews regardless of SITE_URL, with a dated note on decision-1 when implemented. Each environment carries its own fresh RATE_LIMIT_SALT (openssl rand -hex 32), safe because nothing depends on the old value and the hosted tables do not exist yet.
 
 ---
+
+author: @developer
+created: 2026-12-15T08:49:02Z
+
+---
+
+AC #7, the hosted migrations in the recorded order, run from this agent session with the Neon hosts allowed in the sandbox network policy on 15 December 2026 (the files were pulled by the Product Owner on their machine; the in-session path is the one the amendment records):
+
+- npm run db:migrate:preview → "[✓] migrations applied successfully!" against DIRECT_URL from .env.preview (Neon preview branch ep-withered-cake-…eu-central-1.aws.neon.tech:5432).
+- npm run db:migrate:prod → "[✓] migrations applied successfully!" against DIRECT_URL from .env.prod (ep-sweet-cherry-…eu-central-1.aws.neon.tech:5432).
+- Repeat npm run db:migrate:preview → NOTICE 42P06 schema "drizzle" already exists, skipping; NOTICE 42P07 relation "__drizzle_migrations" already exists, skipping; "[✓] migrations applied successfully!" — no migration applied.
+- Repeat npm run db:migrate:prod → the same two NOTICEs and the success line — no migration applied.
+
+Both first runs went through scripts/dev-tasks.sh inside the dev container, each taking DIRECT_URL from its file alone (the reachability probes confirmed the connection targets were the files endpoints, never the local db). All four variables are Config in both Vercel environments, so the pulls wrote complete files with no placeholders.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: hosted migrations are two commands reading their own files. npm run db:migrate:preview / db:migrate:prod route through scripts/dev-tasks.sh like every npm script, take DIRECT_URL from .env.preview / .env.prod alone - refusing on a missing file or a missing value, never falling back to the local variable - and run drizzle-kit in the dev container (one-off from the repository root, direct in-session). npm run env:pull:preview / env:pull:prod write those files from the linked project through the Vercel CLI, pinned 69.1.0 under the settle window, its one-time login kept on the vercel-cli named volume; the link identity .vercel/repo.json is committed. decision-1 carries the dated amendment (all three clauses, the two hosted files in Environment variables); README, docs/setup.md, .env.example and drizzle.config.ts teach the new flow. No interface components, no mockup.
+Evidence: 11 new wrapper tests (routing, per-environment arguments, both refusals, the no-fallback DIRECT_URL recording) inside 56 toolchain tests - pass; full suite 51 files / 206 tests, lint, typecheck, format:check and build - all exit 0, rerun on the final state. AC #7 ran live from this session with the Neon hosts allowed: preview [✓], prod [✓], repeats no-op (42P06/42P07 NOTICEs) - output quoted in comment #10. Not run in-session: a live env pull (needs vercel.com in the policy; the Product Owner ran both pulls from the repository root, and each file carries all four Config variables).
+How to try: pull request <PR-LINK> - its Vercel preview builds unchanged, no page touches the database yet. From the repository root: npm run env:pull:preview, npm run db:migrate:preview (a repeat applies nothing), the same pair for prod; npm run db:migrate stays the local command. Leftover work: DRAFT-22 (auth-volume scoping, security review suggestion).
+<!-- SECTION:FINAL_SUMMARY:END -->
