@@ -1,11 +1,11 @@
 ---
 id: TASK-28
 title: Add the origin check and rate limiter to challenge creation
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T18:33:37Z'
+updated_date: '2026-12-15T18:37:12Z'
 labels:
   - security
 dependencies:
@@ -48,7 +48,7 @@ Order: after the creator flow (TASK-25) and schema (TASK-19), landing in the sam
 - [x] #2 Automated tests cover the change and the full test suite passes
 - [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
@@ -290,6 +290,40 @@ Regression check: ACs #1-#6 re-verified on the current revision - the origin ref
 [observation] Records check, no action requested: decision-1's rate-limit line still names x-real-ip as the local development fallback, which a3d5c65 preserves as header precedence without falsifying it; the PO-settled loopback tier for the direct-dev runtime is recorded in comment #12 and README.md:74, where the round-1 finding asked for the outcome.
 
 Checks I ran in the dev container at a3d5c65, all exit 0: node -v (v26.15.0), npm test (58 files / 259 tests), npm run lint, npm run format:check, npm run typecheck, npm run build, node --test scripts/ (69 passed).
+
+---
+
+author: @tech-lead
+created: 2026-12-15T18:37:12Z
+
+---
+
+Verdict: pass
+
+Fresh technical-lead built-work review (build round 1, DoD #5) for TASK-28 on `task-25-creator-flow` at code revision a3d5c65 (commits b83f577 and a3d5c65 on parent f499ed2; ticket records through tip 566d57e). Reviewed TASK-28, TASK-25, doc-3, doc-5, decision-1, doc-1, doc-2, doc-7, README and the changed sources and tests; ignored unrelated uncommitted board files. Evidence basis: the recorded dev-container runs at a3d5c65 (format:check, lint, typecheck, npm test 58 files / 259 tests, build, node --test scripts/ 69), not re-executed by this read-only lead. No blockers or suggestions.
+
+Prior findings are closed and no ID remains open:
+- Draft: draft/architect/1–3 verified closed and the earlier tech-lead draft check passed (comment #8); draft/architect/4 remains information only.
+- Build: ux #9 pass at b83f577 (a3d5c65 changes no interface); security #13 pass round 2 on the a3d5c65 delta; reviewer #14 pass round 2 verifying build/reviewer/1 at a3d5c65; build/reviewer/2 remains an observation with no action.
+
+Built outcome checked against ACs #1–#6:
+- #1: `src/challenges/origin.ts` refuses missing, null, malformed and foreign Origins; `src/challenges/create.ts:92-94` runs before client-IP, payload parsing, catalogue read or any DB call; proven by `origin.test.ts` and the four-locale no-row assertions in `db.test.ts:948-978`.
+- #2: one exported `RATE_LIMIT_MAX_CREATIONS = 10` (`rate-limit.ts:9`); atomic conditional upsert in `consumeRateLimit` (`src/db/index.ts:464-507`) refuses the 11th without writing; `db.test.ts:980-1018` proves 10 allowed, 11th refused with no row and fresh next window.
+- #3: `hashClientIp` stores `sha256(RATE_LIMIT_SALT || ip)`; schema CHECK remains the backstop; `db.test.ts:1045-1071` proves hash-only storage, and `:1159-1198` extends it to the loopback fallback.
+- #4: `purgeBeforeFor` deletes windows that ended more than one hour earlier inside the same transaction; `db.test.ts:1073-1108` proves 09:00 purged and 11:00 kept at 12:30.
+- #5: `rateLimitError` matches doc-5 English in all four catalogues; `create-form.tsx:371-375` renders it above the submit button while keeping input; `db.test.ts:1020-1043` and `create-screen.browser.tsx:382-415` cover all four locales, placement, preserved input and five-viewport overflow.
+- #6: the pre-TASK-28 guard and its test are removed with no dangling references; `db.test.ts:1110-1157` proves Preview-shaped and production-shaped success under `NODE_ENV=production`.
+
+Journey and handoffs checked:
+- Local fresh setup remains workable: `.env.example` carries the local `RATE_LIMIT_SALT`; the loopback fallback applies only to `NODE_ENV=development` without Vercel markers; deployed missing-IP and missing-salt paths stay fail-closed.
+- Hosted setup is covered by completed TASK-22 (preview-first migrations including `rate_limit_windows`, `RATE_LIMIT_SALT` in both Vercel environments) and CI carries `RATE_LIMIT_SALT` (`.github/workflows/ci.yml:44`).
+- Origin comparison uses the request's own `host`/`x-forwarded-host` and `x-forwarded-proto`, so per-PR Preview URLs work. Primary sources re-checked: Vercel request headers (https://vercel.com/docs/headers/request-headers: `x-forwarded-host` equals `host`, `x-forwarded-for` is overwritten and `x-real-ip` is identical), Vercel system environment variables (https://vercel.com/docs/environment-variables/system-environment-variables), and Next.js Server Actions security (https://nextjs.org/docs/app/guides/server-actions: framework CSRF compares Origin to Host/X-Forwarded-Host and states framework protections are not a substitute for application-level checks).
+
+Release holds — none cleared by this pass:
+- **20261215-01/F2** (paired TASK-25 + TASK-28 release): TASK-28 is now built and reviewed on the paired branch, but combined Preview and production-bound revision verification, updated doc-7 evidence and current lead verification remain missing. Owner: developer. Next: PO accepts TASK-28, developer verifies the combined Preview and production-bound revision on `task-25-creator-flow`, appends the evidence to doc-7 and obtains fresh lead verification before any merge. PR #19 must remain unmerged; TASK-25 AC #6 and DoD #1 stay open and TASK-25 stays In Progress until then.
+- **20261215-01/F3** (privacy, consent and disclaimers before public creation): unchanged; DRAFT-21 is still an outline with no settled conclusions, resulting work or explicit PO authorization naming this risk and this release. Blocks the combined merge to main/Production/public launch, not TASK-28 In Review or branch work. Owner: developer → PO.
+
+With this pass, DoD #5 is true: the developer may tick it and move TASK-28 to In Review for the Product Owner (DoD #9). The Product Owner's acceptance step is to compare the create screen's rate-limit error with `docs/design/create.html` and try the local flow; no new manual PO setup is required for TASK-28 itself. This pass does not authorize merging PR #19.
 
 ---
 <!-- COMMENTS:END -->
