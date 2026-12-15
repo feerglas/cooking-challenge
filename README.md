@@ -35,6 +35,8 @@ Prerequisite: Docker is running (this machine uses OrbStack).
 
 The board does not start by itself. After a reboot or a Docker restart, run `docker compose up -d` again.
 
+**Decisions waiting for you:** open **Drafts** and look for `PO decision` cards labelled `po-decision`. Comment with your answer or tell Build the full key. Don't promote these cards. [How to approve, decline or defer](docs/workflow.md#po-decision-inbox).
+
 ### Agent
 
 | What                                      | How                                                                               |

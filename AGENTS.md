@@ -95,6 +95,8 @@ Small changes: a draft may carry the label `small` when it is a fix or a wording
 
 After each completed audit, record the dated report and Done IDs in `doc-7` and immediately follow up in the same session. Preserve reports; append keyed dispositions and ensure one reciprocal comment per active item and key. Reuse work, verify promotions, draft gaps, propose approved-ticket changes for consent. Send one PO summary of corrections, tracked work, decisions, manual actions and blocked gates with unblock steps. Never start the follow-up work automatically.
 
+**PO inbox.** At every developer workflow entry and after audit follow-up, even when no audit is due, [reconcile the decision cards](docs/workflow.md#po-decision-inbox). Keep one `po-decision` draft per latest `pending PO` finding, matched by full key and subject. These are questions, never implementation tickets. Process explicit PO replies against the current proposal; record evidence in `doc-7` before archiving. Keep partial or uncertain replies open and reopen due deferrals. Never infer approval or waive a gate from card state.
+
 Rules:
 
 - Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.

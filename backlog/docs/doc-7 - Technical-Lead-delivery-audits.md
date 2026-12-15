@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-15T14:34:53Z'
+updated_date: '2026-12-15T14:56:12Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -40,3 +40,12 @@ Evidence limit: the lead could not read TASK-22 because its title mentions .env.
 - **20261215-01/F6** · 2026-12-15 · resolved · developer · TASK-22 / TASK-29 (completed) — Evidence note: TASK-22 implementation notes record Preview then Production migrations and no-op repeats on 15 December. TASK-29 added a ticket-title exception; resolved OpenCode permission checks passed. This closes the evidence-access gap only, not F1. No database touched.
 
 - **20261215-01/F2** · 2026-12-15 · pending PO · PO → developer · [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md), [TASK-28](../tasks/task-28%20-%20Add-the-origin-check-and-rate-limiter-to-challenge-creation.md) — Updated proposal, before either starts: approve correcting DRAFT-14 to TASK-28 in TASK-25 including AC 6, linking TASK-19 and documenting the creator prerequisite for TASK-28. Keep creation disabled on every deployment from the [first branch push](https://vercel.com/docs/deployments/environments), including creator-only Preview, until both origin check and rate limiter are present. Target the controls PR at the creator branch; accept and integrate controls there first, then verify the combined Preview and production-bound revision before merging the accepted creator PR to main. No approval or verification yet.
+
+#### PO inbox — 20261215-01 · 2026-12-15
+
+Backlog → Drafts → `po-decision`. Reply on the card or in chat using its key. Do not promote these cards. This index does not change any disposition or release hold.
+
+- 20261215-01/F1 · [DRAFT-23](../drafts/draft-23%20-%20PO-decision-20261215-01-F1-Seed-both-hosted-catalogues-before-creator-work.md) — Seed both hosted catalogues before creator work?
+- 20261215-01/F2 · [DRAFT-24](../drafts/draft-24%20-%20PO-decision-20261215-01-F2-Ship-creation-and-abuse-controls-together.md) — Ship creation and abuse controls together?
+- 20261215-01/F3 · [DRAFT-25](../drafts/draft-25%20-%20PO-decision-20261215-01-F3-Schedule-the-privacy-investigation-before-launch.md) — Schedule the privacy investigation before launch?
+- 20261215-01/F5d · [DRAFT-26](../drafts/draft-26%20-%20PO-decision-20261215-01-F5d-Link-the-accepted-CSS-decision-to-the-creator-ticket.md) — Link the accepted CSS decision to the creator ticket?
