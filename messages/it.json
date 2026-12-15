@@ -44,6 +44,35 @@
       "de": "Deutsch",
       "fr": "Français",
       "it": "Italiano"
+    },
+    "illustration": "Illustrazione",
+    "illustrationAuto": "Automatica",
+    "illustrationHelper": "Sceglieremo una figurina una volta, quando crei la sfida.",
+    "characterNames": {
+      "tomato": "Pomodoro che si inchina",
+      "mushroom": "Fungo che balla",
+      "pear": "Pera con gli occhiali da sole",
+      "basil": "Basilico che saluta",
+      "pot": "Pentola che sobbolle",
+      "lemon": "Limone che salta",
+      "toast": "Toast con basco di burro",
+      "carrot": "Carota sui pattini",
+      "peas": "Piselli che cantano",
+      "egg": "Uovo assonnato",
+      "berry": "Fragola con l'hula hoop",
+      "dumpling": "Gnocco con i cucchiai",
+      "cherries": "Ciliegie che si danno il cinque",
+      "pancakes": "Pancake con una ciliegia",
+      "avocado": "Avocado che abbraccia",
+      "kettle": "Bollitore che fischia",
+      "croissant": "Croissant volante",
+      "broccoli": "Broccolo forzuto",
+      "melon": "Cocomero marinaio",
+      "bowl": "Ciotola di frutta giocoliera",
+      "garlic": "Aglio con la sciarpa",
+      "taco": "Taco con le maracas",
+      "apple": "Mela che legge",
+      "cupcake": "Cupcake festaiolo"
     }
   }
 }

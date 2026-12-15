@@ -1,0 +1,74 @@
+/*
+ * The artwork skin of doc-6 (TASK-16): the shared pen line work, the
+ * character fills and the scene washes, in the folder the Product
+ * Owner's instruction of 14 December 2026 fixes as the artwork's
+ * central home. The size and the wash reach a character through the
+ * className the consuming component assigns (decision-3); the
+ * character files import this skin so each stays self-sufficient.
+ */
+.cc-art {
+  display: block;
+  width: min(100%, var(--sketch));
+  height: auto;
+  margin: auto;
+  stroke: var(--pen);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.cc-art-panel {
+  width: min(100%, var(--small-sketch));
+}
+/*
+ * The scene wash paints the block around a character, not the
+ * character: a container that fills the surrounding box, rounded to
+ * the card's inner corner (doc-6, .scene of the accepted mockups).
+ */
+.cc-scene {
+  border-radius: calc(var(--card) - var(--s2));
+}
+/* The one exception is the chooser's thumbnail, where the accepted
+ * mockup paints the wash directly on the compact svg, pill-rounded. */
+.cc-art-thumb {
+  width: var(--thumb);
+  flex: none;
+  margin: 0;
+  border-radius: var(--pill);
+}
+.cc-wash-a {
+  background: var(--wash-a);
+}
+.cc-wash-b {
+  background: var(--wash-b);
+}
+.cc-wash-c {
+  background: var(--wash-c);
+}
+.cc-red {
+  fill: var(--tomato);
+}
+.cc-green {
+  fill: var(--pea);
+}
+.cc-mint {
+  fill: var(--basil);
+}
+.cc-gold {
+  fill: var(--lemon);
+}
+.cc-cream {
+  fill: var(--cream);
+}
+.cc-eyes {
+  stroke: var(--pen);
+  stroke-width: 5;
+}
+.cc-cheeks {
+  stroke: var(--blush);
+  stroke-width: 5;
+}
+.cc-flourish {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}

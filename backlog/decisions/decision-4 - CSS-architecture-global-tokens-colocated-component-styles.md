@@ -1,9 +1,9 @@
 ---
-updated_date: '2026-12-14T17:12:25Z'
+updated_date: '2026-12-15T06:43:48Z'
 id: decision-4
 title: 'CSS architecture: global tokens, colocated component styles'
 date: '2026-12-14T16:54:55Z'
-status: proposed
+status: accepted
 ---
 ## Context
 

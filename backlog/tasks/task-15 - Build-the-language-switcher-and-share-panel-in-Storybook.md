@@ -1,11 +1,11 @@
 ---
 id: TASK-15
 title: Build the language switcher and share panel in Storybook
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-14T20:24:58Z'
+updated_date: '2026-12-15T06:51:19Z'
 labels:
   - frontend
 dependencies: []
@@ -17,6 +17,7 @@ documentation:
   - doc-6
   - decision-4
 type: feature
+ordinal: 17000
 ---
 
 ## Description
@@ -51,7 +52,7 @@ Order: after the design proposal and Storybook. The share view needs ShareLinkPa
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

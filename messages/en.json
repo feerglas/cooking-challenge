@@ -44,6 +44,35 @@
       "de": "Deutsch",
       "fr": "Français",
       "it": "Italiano"
+    },
+    "illustration": "Illustration",
+    "illustrationAuto": "Auto",
+    "illustrationHelper": "We'll pick a character once, when you create the challenge.",
+    "characterNames": {
+      "tomato": "Bowing tomato",
+      "mushroom": "Dancing mushroom",
+      "pear": "Pear in sunglasses",
+      "basil": "Waving basil",
+      "pot": "Simmering pot",
+      "lemon": "Skipping lemon",
+      "toast": "Toast in a butter beret",
+      "carrot": "Skating carrot",
+      "peas": "Singing peas",
+      "egg": "Sleepy egg",
+      "berry": "Hula-hooping strawberry",
+      "dumpling": "Dumpling with spoons",
+      "cherries": "High-fiving cherries",
+      "pancakes": "Pancakes with a cherry",
+      "avocado": "Avocado hug",
+      "kettle": "Whistling kettle",
+      "croissant": "Flying croissant",
+      "broccoli": "Strong broccoli",
+      "melon": "Watermelon sailor",
+      "bowl": "Juggling fruit bowl",
+      "garlic": "Garlic in a scarf",
+      "taco": "Taco with maracas",
+      "apple": "Reading apple",
+      "cupcake": "Party cupcake"
     }
   }
 }
