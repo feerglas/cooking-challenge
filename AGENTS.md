@@ -48,7 +48,7 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 
 ## Team
 
-The default agent is the developer: it writes tickets and code, and calls the five roles in `.opencode/agents/` as subagents. Only the developer changes application code.
+The default agent is the developer: it writes tickets and code, and calls the six roles in `.opencode/agents/` as subagents. Only the developer changes application code.
 
 ### Web research
 
@@ -72,6 +72,7 @@ Before telling the Product Owner that a draft is ready for review, in this order
 2. For a new screen, redesign, new visual pattern (including components without a precedent), theme or explicit visual request, call `ui-designer` for the mockup. Never for outlines; skip routine reuse, minor fixes and backend work unless explicitly requested. A required visual rules out `small`.
 3. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
 4. `architect` reviews the draft and its linked designs, including the visual handoff when required.
+5. A fresh `tech-lead` reviews the full draft and linked decisions together for end-to-end delivery. For a standalone proposal, link a tracking draft or task before reviews; use it for the architect review, then the lead review, responses and any second rounds.
 
 **Visual handoff.** Follow [the preview instructions](docs/setup.md#ui-designer). `ui-designer` uses paid Console Astra outside Go. Every run — creating or revising mockups, or inspecting renders — needs the Product Owner's yes for that run, asked before it starts; no earlier yes covers a later run. Never buy credits or substitute a model. Only this role writes mockup HTML under `docs/design/`. It has no shell: the developer handles all Backlog commands, including the overview, on its behalf. As developer, render every revision in `dev` and send all five PNG paths per file back to the designer for image inspection, not a review verdict. Link the final HTML paths, opening instructions and inspection result on the draft. Missing authorization, access, credits, mockup, renders or inspection: record the blocker and stop before readiness. Keep approved references stable across promotion.
 
@@ -83,8 +84,13 @@ Before moving a ticket to "In Review", each one that applies:
 - `ux` reviews what was built against the linked UX and approved visuals when the ticket adds or changes anything a user sees. Include the mockup and matching page or story in the final summary for the Product Owner to compare visually.
 - `security` reviews, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies.
 - `architect` reviews, when the result of the ticket is a decision record or a document.
+- **Last**, after the applicable reviews are resolved, a fresh `tech-lead` checks the built outcome across tickets and environments.
 
-Small changes: a draft may carry the label `small` when it is a fix or a wording change that adds no screen, component, dependency, stored data or decision, and touches nothing that calls for `security`. Skip the design and the review of the draft, and tell the Product Owner that it is on the small path. After building it, only `reviewer` reviews. If the work turns out larger than that, stop and tell the Product Owner.
+Small changes: a draft may carry the label `small` when it is a fix or a wording change that adds no screen, component, dependency, stored data or decision, and touches nothing that calls for `security`. Skip the design and the review of the draft, and tell the Product Owner that it is on the small path. The developer checks completeness at both gates; only `reviewer` reviews the build. If the work turns out larger than that, stop and tell the Product Owner.
+
+**Delivery checks.** `tech-lead` is read-only. The developer handles all CLI work including the overview, posts the lead's exact review as one `@tech-lead` comment, and follows the same response and two-round rules below. Resolve blockers before handoff; track excluded prerequisites with an owner, ticket and release order. Take scope changes to the Product Owner. For tickets promoted before this gate, obtain any missing full-spec check before starting, without rewriting approved scope.
+
+**Delivery audit.** Before starting work, check [the audit checkpoint](docs/workflow.md#delivery-audits) in `doc-7`. Run a fresh `tech-lead` audit before the first feature if none recorded, after every five new Done tickets, or on PO request. Check again after acceptance. Record the report separately in `doc-7`, not on audited tickets. A blocked audit does not reset the count.
 
 Rules:
 

@@ -3,7 +3,7 @@ id: doc-1
 title: Definition of Ready
 type: guide
 created_date: '2026-12-11T14:44:02Z'
-updated_date: '2026-12-14T11:50:54Z'
+updated_date: '2026-12-15T11:58:24Z'
 ---
 A ticket may move from **To Do** to **In Progress** only when every item below is true.
 If an item fails, the ticket stays in To Do, and whoever checked it records in the ticket what is missing.
@@ -13,7 +13,7 @@ If an item fails, the ticket stays in To Do, and whoever checked it records in t
 3. **The scope is small.** The work fits one agent session and one change a human can review in one sitting. Larger work is split into separate tickets first.
 4. **Boundaries are stated.** Anything a reader might assume is included, but is not, is listed as out of scope.
 5. **Decisions are made.** Architecture, UX and security decisions the ticket depends on are written down as documents or decision records and linked from the ticket. New screens, redesigns, new visual patterns, themes and explicit visual requests also require linked HTML mockups, viewing instructions and recorded UI Designer image inspection at all five doc-4 widths. Missing or blocked visual work prevents readiness.
-6. **Nothing blocks it.** Every ticket it depends on is Done, it has no unanswered questions, and it does not carry the label `outline`.
+6. **Nothing blocks it.** Every ticket it depends on is Done, it has no unanswered questions, and it does not carry the label `outline`. After architect review, a fresh `tech-lead` checks the full draft and linked decisions for delivery gaps. Required follow-ups have owners, tickets and release order. The developer posts the exact @tech-lead verdict; blockers require a pass or Product Owner resolution after a second round. For earlier promotions, obtain the missing check before work. Check delivery audits due under doc-7.
 7. **The Product Owner has approved it.** The Product Owner has read the description and acceptance criteria and put the ticket in To Do themselves, by promoting its draft on the board. Promotion also accepts the linked UX specification, mockups and proposals. Agents create new tickets as drafts and never promote them.
 
-A ticket labelled `small` is a fix or a wording change that adds no screen, component, dependency, stored data or decision and requires neither a visual mockup nor security review. It needs no design and no review of its draft; all seven items still apply.
+A ticket labelled `small` is a fix or a wording change that adds no screen, component, dependency, stored data or decision and requires neither a visual mockup nor security review. It needs no design and no review of its draft; the developer checks completeness instead. All seven items still apply.

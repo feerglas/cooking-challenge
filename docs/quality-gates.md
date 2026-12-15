@@ -4,6 +4,8 @@ The board has four columns: To Do, In Progress, In Review and Done. Work flows t
 
 New tickets start as drafts. The Product Owner approves a ticket by promoting its draft to To Do on the board.
 
+For full drafts and linked decisions, a fresh `tech-lead` checks delivery after `architect`. For built work, it reviews last, after applicable specialists. Before either handoff the developer posts the lead's exact verdict as `@tech-lead` and resolves blockers under the [two-round rule](team.md). For earlier promotions, obtain the missing spec check before work. Standalone proposals need a tracking ticket. Outlines wait; `small` uses a developer completeness check and only `reviewer` reviews the build. [Delivery audits](workflow.md#delivery-audits) are recorded separately in doc-7.
+
 When [visual design is required](workflow.md#visual-design), the developer must link the mockup and opening instructions and record image inspection at the five doc-4 widths. Missing or blocked work is not ready. Promotion accepts the linked visual. `ux` checks the implementation against it from source; you compare the actual page or story before accepting the result. A Playwright render alone is not visual inspection.
 
 | Move                    | Gate                                                     | Read it with                     |

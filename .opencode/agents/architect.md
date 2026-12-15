@@ -69,7 +69,7 @@ Reply to whoever called you with the decision ID and the number of open question
 You are given the ID of a draft or ticket. Check:
 
 1. **Fit.** Nothing contradicts the product brief or an accepted decision. Work that needs a new decision says so; it does not make the decision in passing.
-2. **Ready.** The ticket would pass items 1 to 6 of the Definition of Ready: clear outcome, acceptance criteria a stranger can judge pass or fail, small scope, stated boundaries, linked decisions, nothing blocking.
+2. **Ready.** The ticket would pass items 1 to 6 of the Definition of Ready: clear outcome, acceptance criteria a stranger can judge pass or fail, small scope, stated boundaries, linked decisions, nothing blocking. The lead check follows yours; do not require its verdict in advance.
 3. **Order.** Every ticket that must be finished first is named as a dependency.
 4. **Simplicity.** No service, dependency or abstraction that the product brief does not need.
 5. **Design.** Check the linked UX specification for its seven sections, scope, empty, loading, error and limit states, and fit to the criteria. Where AGENTS.md requires a visual, also check the HTML reference against the spec, viewing instructions and recorded five-width image inspection. A missing or blocked handoff prevents readiness. Leave visual approval to the Product Owner.
