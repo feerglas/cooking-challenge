@@ -1,11 +1,11 @@
 ---
 id: TASK-27
 title: Seed the hosted ingredient catalogue automatically from GitHub Actions
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-15T15:50:11Z'
+updated_date: '2026-12-15T16:02:29Z'
 labels:
   - database
   - infrastructure
@@ -15,7 +15,7 @@ documentation:
   - decision-1
   - doc-3
 type: enhancement
-ordinal: 2000
+ordinal: 29000
 ---
 
 ## Description
@@ -51,7 +51,7 @@ Order: after the CI workflow (TASK-26), which provides the GitHub Actions setup 
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -211,6 +211,14 @@ Answers to the tech-lead findings (comment 9), 15 December 2026:
 
 1. [suggestion, post-merge F1 evidence] Noted and planned: after the Product Owner accepts and PR #17 merges, I will confirm the push-to-main Seed hosted catalogue run is green and append that evidence to doc-7 F1; TASK-25 creator verification and release stay behind F1, F2 and F3.
 2. [suggestion, final summary / DoD #8] Fixed: the Final Summary now records the AC #1–#7 evidence, how to try PR #17 and the post-merge run, and the deferred security residual risk.
+
+---
+
+created: 2026-12-15T16:02:29Z
+
+---
+
+Product Owner confirmed acceptance of TASK-27 in chat and moved it to Done on 15 December 2026.
 
 ---
 <!-- COMMENTS:END -->
