@@ -1,4 +1,4 @@
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { asc, eq, inArray, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
@@ -449,6 +449,61 @@ export async function recordRateLimitHit(input: {
     })
     .returning({ hits: schema.rateLimitWindows.hits });
   return row;
+}
+
+/**
+ * Atomically consumes one creation from a rate-limit window (TASK-28
+ * AC #2 and #4, decision-1). The conditional upsert inserts a new
+ * window at one hit or increments an existing window only while it is
+ * below `limit`; when the window is already at the limit PostgreSQL
+ * returns no row, so the refusal writes nothing. A creation that gets
+ * a hit then lazily deletes rows whose one-hour window ended more than
+ * one hour before `purgeBefore`'s reference time — the caller computes
+ * that boundary from `now`. Both statements share one transaction.
+ */
+export async function consumeRateLimit(input: {
+  ipHash: string;
+  windowStart: Date;
+  purgeBefore: Date;
+  limit: number;
+}): Promise<{ allowed: boolean; hits: number }> {
+  if (!IP_HASH_SHA256_HEX.test(input.ipHash)) {
+    throw new Error(
+      "ipHash must be the 64-character lowercase hex sha256 digest of the salted client IP",
+    );
+  }
+  if (!Number.isInteger(input.limit) || input.limit < 1) {
+    throw new Error("rate-limit limit must be a positive integer");
+  }
+
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(schema.rateLimitWindows)
+      .values({
+        ipHash: input.ipHash,
+        windowStart: input.windowStart,
+        hits: 1,
+      })
+      .onConflictDoUpdate({
+        target: [
+          schema.rateLimitWindows.ipHash,
+          schema.rateLimitWindows.windowStart,
+        ],
+        set: { hits: sql`${schema.rateLimitWindows.hits} + 1` },
+        setWhere: lt(schema.rateLimitWindows.hits, input.limit),
+      })
+      .returning({ hits: schema.rateLimitWindows.hits });
+
+    if (!row) {
+      return { allowed: false, hits: input.limit };
+    }
+
+    await tx
+      .delete(schema.rateLimitWindows)
+      .where(lt(schema.rateLimitWindows.windowStart, input.purgeBefore));
+
+    return { allowed: true, hits: row.hits };
+  });
 }
 
 /** The challenge a share token addresses, with all its courses and

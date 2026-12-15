@@ -86,6 +86,12 @@ export default defineConfig({
       "next/server": "next/server.js",
     },
   },
+  // TASK-28's server action wrapper imports next/headers. Pre-bundle it so
+  // the Vite optimizer does not discover it mid-run and reload a browser
+  // test that mocks the action module instead (the route test).
+  optimizeDeps: {
+    include: ["next/headers"],
+  },
   test: {
     projects: [
       {

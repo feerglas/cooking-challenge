@@ -17,11 +17,11 @@ import type { IngredientCatalogueGroup } from "@/components/IngredientPicker/Ing
 import type { CharacterId } from "@/illustrations/roster";
 import type { Locale } from "@/i18n/routing";
 
-import {
-  createChallengeAction,
-  type CourseErrorMessages,
-  type CreateChallengeState,
-} from "@/challenges/actions";
+import { createChallengeAction } from "@/challenges/actions";
+import type {
+  CourseErrorMessages,
+  CreateChallengeState,
+} from "@/challenges/create";
 
 type SelectedIngredient =
   | {

@@ -23,6 +23,7 @@
     "catalogueLoadError": "The ingredients could not be loaded. Please try again.",
     "retry": "Try again",
     "createFailed": "The challenge could not be created. Please try again.",
+    "rateLimitError": "Too many challenges were created from this network in the last hour. Try again later.",
     "illustrationError": "Choose an illustration from the list.",
     "challengeCreated": "Challenge created.",
     "loading": "Loading...",

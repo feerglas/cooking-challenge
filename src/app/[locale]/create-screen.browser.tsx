@@ -69,6 +69,7 @@ const mocks = vi.hoisted(() => {
         return { status: "idle" };
       },
       captured: [] as Array<{ payload: unknown; locale: string }>,
+      failWithRateLimit: false,
     },
     failCatalogue: false,
   };
@@ -272,6 +273,9 @@ function installActionMock() {
     const locale = String(formData.get("locale")) as Locale;
     mocks.actionHarness.captured.push({ payload, locale });
     const ui = messagesByLocale[locale].ui;
+    if (mocks.actionHarness.failWithRateLimit) {
+      return { status: "error", formError: ui.rateLimitError };
+    }
     if (payload.courses.length === 0) {
       return { status: "error", formError: ui.addAtLeastOneCourse };
     }
@@ -296,6 +300,7 @@ function installActionMock() {
 
 beforeEach(() => {
   mocks.actionHarness.captured = [];
+  mocks.actionHarness.failWithRateLimit = false;
   mocks.failCatalogue = false;
   installActionMock();
 });
@@ -370,6 +375,41 @@ describe("the create route at the five doc-4 viewports in four locales (TASK-25 
       }
     } finally {
       mocks.failCatalogue = false;
+    }
+  });
+});
+
+describe("the create form rate-limit refusal (TASK-28 AC #5)", () => {
+  it("shows the translated refusal above the submit button and keeps what was typed", async () => {
+    mocks.actionHarness.failWithRateLimit = true;
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const labels = uiLabelsFor(locale);
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      const nameInput =
+        container.querySelector<HTMLInputElement>('input[type="text"]')!;
+      await typeInto(nameInput, "Garden starter");
+      await click(buttonByText(container, labels.create));
+      await waitFor(() => {
+        expect(container.textContent).toContain(labels.rateLimitError);
+      });
+
+      const error = container.querySelector(".cc-create-form-error");
+      const submit = buttonByText(container, labels.create);
+      expect(error?.textContent).toBe(labels.rateLimitError);
+      expect(error).not.toBeNull();
+      expect(
+        error!.compareDocumentPosition(submit) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        container.querySelector<HTMLInputElement>('input[type="text"]')?.value,
+      ).toBe("Garden starter");
+      expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(1);
+      await expectNoOverflowAtEveryViewport(container);
+      await unmountAll();
     }
   });
 });

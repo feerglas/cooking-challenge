@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -11,7 +11,11 @@ import {
 } from "../catalogue/ingredients";
 import { seedCatalogue, seedCatalogueFromFile } from "../catalogue/seed";
 import { groupCatalogueForLocale } from "../catalogue/display";
-import { createChallengeAction } from "../challenges/actions";
+import { createChallenge } from "../challenges/create";
+import {
+  hashClientIp,
+  RATE_LIMIT_MAX_CREATIONS,
+} from "../challenges/rate-limit";
 import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
 import deMessages from "../../messages/de.json";
 import enMessages from "../../messages/en.json";
@@ -654,6 +658,10 @@ describe("the creator flow (TASK-25)", () => {
     await seedCatalogueFromFile();
   });
 
+  beforeEach(async () => {
+    await cleanupDb.delete(schema.rateLimitWindows);
+  });
+
   const formDataFor = (payload: unknown, locale = "en"): FormData => {
     const formData = new FormData();
     formData.set("locale", locale);
@@ -664,8 +672,28 @@ describe("the creator flow (TASK-25)", () => {
     return formData;
   };
 
-  const runCreate = (payload: unknown, locale = "en") =>
-    createChallengeAction({ status: "idle" }, formDataFor(payload, locale));
+  const headersFor = (
+    ip: string,
+    values: Record<string, string> = {},
+  ): Headers =>
+    new Headers({
+      origin: "http://localhost:3000",
+      host: "localhost:3000",
+      "x-forwarded-for": ip,
+      ...values,
+    });
+
+  const runCreate = (
+    payload: unknown,
+    locale = "en",
+    options: { headers?: Headers; ip?: string; now?: Date } = {},
+  ) =>
+    createChallenge(
+      { status: "idle" },
+      formDataFor(payload, locale),
+      options.headers ?? headersFor(options.ip ?? "198.51.100.1"),
+      options.now ?? new Date("2026-12-15T12:30:00.000Z"),
+    );
 
   const tokensNow = async () => {
     const rows = await cleanupDb
@@ -917,49 +945,248 @@ describe("the creator flow (TASK-25)", () => {
     expect(await tokensNow()).toHaveLength(before.length);
   });
 
-  it("keeps creation disabled on Vercel deployments until TASK-28 lands", async () => {
+  it("refuses a foreign, missing, null or malformed Origin before writing any row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const missing = headersFor("203.0.113.50");
+      missing.delete("origin");
+      const foreign = headersFor("203.0.113.50", {
+        origin: "https://evil.example",
+      });
+      const nullOrigin = headersFor("203.0.113.50", { origin: "null" });
+      const malformed = headersFor("203.0.113.50", {
+        origin: "http://localhost:3000/path",
+      });
+
+      for (const headers of [missing, foreign, nullOrigin, malformed]) {
+        const challengesBefore = await tokensNow();
+        const rateRowsBefore = await cleanupDb
+          .select()
+          .from(schema.rateLimitWindows);
+        const result = await runCreate(payloadOf([course()]), locale, {
+          headers,
+        });
+        expect(result).toEqual({
+          status: "error",
+          formError: messages[locale].ui.createFailed,
+        });
+        expect(await tokensNow()).toHaveLength(challengesBefore.length);
+        expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+          rateRowsBefore,
+        );
+      }
+    }
+  });
+
+  it("refuses more than the exported hourly limit from one client, and the 11th writes no row", async () => {
+    expect(RATE_LIMIT_MAX_CREATIONS).toBe(10);
+    const headers = headersFor("203.0.113.20");
+    const now = new Date("2026-12-15T10:05:00.000Z");
+
+    for (let hit = 1; hit <= RATE_LIMIT_MAX_CREATIONS; hit += 1) {
+      const before = await tokensNow();
+      const result = await runCreate(payloadOf([course()]), "en", {
+        headers,
+        now,
+      });
+      expect(result.status).toBe("success");
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+    }
+
+    const beforeEleventh = await tokensNow();
+    const rateRowsBefore = await cleanupDb
+      .select()
+      .from(schema.rateLimitWindows);
+    const eleventh = await runCreate(payloadOf([course()]), "en", {
+      headers,
+      now,
+    });
+    expect(eleventh).toEqual({
+      status: "error",
+      formError: enMessages.ui.rateLimitError,
+    });
+    expect(await tokensNow()).toHaveLength(beforeEleventh.length);
+    expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+      rateRowsBefore,
+    );
+
+    // The next hourly window starts fresh for the same client.
+    const nextHour = await runCreate(payloadOf([course()]), "en", {
+      headers,
+      now: new Date("2026-12-15T11:05:00.000Z"),
+    });
+    expect(nextHour.status).toBe("success");
+  });
+
+  it("shows the rate-limit refusal in each active locale", async () => {
+    let client = 30;
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      client += 1;
+      const headers = headersFor(`203.0.113.${client}`);
+      const now = new Date("2026-12-15T10:05:00.000Z");
+      for (let hit = 1; hit <= RATE_LIMIT_MAX_CREATIONS; hit += 1) {
+        expect(
+          (
+            await runCreate(payloadOf([course()]), locale, {
+              headers,
+              now,
+            })
+          ).status,
+        ).toBe("success");
+      }
+      expect(
+        await runCreate(payloadOf([course()]), locale, { headers, now }),
+      ).toEqual({
+        status: "error",
+        formError: messages[locale].ui.rateLimitError,
+      });
+    }
+  });
+
+  it("stores no readable IP address, only sha256(salt || ip)", async () => {
     const env = process.env as Record<string, string | undefined>;
-    const previousVercel = env.VERCEL;
-    const previousEnv = env.VERCEL_ENV;
-    const previousNodeEnv = env.NODE_ENV;
+    const previousSalt = env.RATE_LIMIT_SALT;
+    try {
+      env.RATE_LIMIT_SALT = "task-28-test-salt";
+      const ip = "203.0.113.77";
+      const result = await runCreate(payloadOf([course()]), "en", {
+        headers: headersFor(ip),
+      });
+      expect(result.status).toBe("success");
+
+      const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+      const expected = createHash("sha256")
+        .update(`${env.RATE_LIMIT_SALT}${ip}`)
+        .digest("hex");
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.ipHash).toBe(expected);
+      expect(rows[0]?.ipHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(JSON.stringify(rows)).not.toContain(ip);
+    } finally {
+      if (previousSalt === undefined) {
+        delete env.RATE_LIMIT_SALT;
+      } else {
+        env.RATE_LIMIT_SALT = previousSalt;
+      }
+    }
+  });
+
+  it("deletes rate-limit windows that ended more than one hour earlier", async () => {
+    const oldWindow = new Date("2026-12-15T09:00:00.000Z");
+    const recentWindow = new Date("2026-12-15T11:00:00.000Z");
+    const now = new Date("2026-12-15T12:30:00.000Z");
+    await recordRateLimitHit({
+      ipHash: ipHashOf("old client"),
+      windowStart: oldWindow,
+    });
+    await recordRateLimitHit({
+      ipHash: ipHashOf("recent client"),
+      windowStart: recentWindow,
+    });
+
+    const result = await runCreate(payloadOf([course()]), "en", {
+      ip: "203.0.113.88",
+      now,
+    });
+    expect(result.status).toBe("success");
+
+    const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+    const starts = rows.map((row) => row.windowStart.getTime());
+    expect(starts).not.toContain(oldWindow.getTime());
+    expect(starts).toContain(recentWindow.getTime());
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ipHash: hashClientIp("203.0.113.88", process.env.RATE_LIMIT_SALT!),
+          windowStart: new Date("2026-12-15T12:00:00.000Z"),
+        }),
+        expect.objectContaining({
+          ipHash: ipHashOf("recent client"),
+          windowStart: recentWindow,
+        }),
+      ]),
+    );
+  });
+
+  it("allows a valid creation on a production-shaped or Vercel runtime once controls pass", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+      NODE_ENV: env.NODE_ENV,
+    };
+    const restore = (key: "VERCEL" | "VERCEL_ENV" | "NODE_ENV") => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
     try {
       env.VERCEL = "1";
       env.VERCEL_ENV = "preview";
+      env.NODE_ENV = "production";
+      const headers = headersFor("203.0.113.90", {
+        origin: "https://cooking-challenge-preview.vercel.app",
+        host: "cooking-challenge-preview.vercel.app",
+        "x-forwarded-host": "cooking-challenge-preview.vercel.app",
+        "x-forwarded-proto": "https",
+      });
       const before = await tokensNow();
-      const result = await runCreate(payloadOf([course()]));
-      expect(result).toEqual({
+      const preview = await runCreate(payloadOf([course()]), "en", { headers });
+      expect(preview.status).toBe("success");
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+
+      // A production-shaped runtime without Vercel's optional system
+      // variables is no longer refused by the removed TASK-25 guard.
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      const productionHeaders = headersFor("203.0.113.91", {
+        origin: "https://cooking-challenge.example",
+        host: "cooking-challenge.example",
+        "x-forwarded-proto": "https",
+      });
+      const production = await runCreate(payloadOf([course()]), "en", {
+        headers: productionHeaders,
+      });
+      expect(production.status).toBe("success");
+    } finally {
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+      restore("NODE_ENV");
+    }
+  });
+
+  it("fails closed without a client IP or the rate-limit salt", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previousSalt = env.RATE_LIMIT_SALT;
+    try {
+      const noIp = headersFor("203.0.113.95");
+      noIp.delete("x-forwarded-for");
+      const before = await tokensNow();
+      expect(
+        await runCreate(payloadOf([course()]), "en", { headers: noIp }),
+      ).toEqual({
         status: "error",
         formError: enMessages.ui.createFailed,
       });
       expect(await tokensNow()).toHaveLength(before.length);
 
-      // Fail closed even when Vercel's optional system variables are
-      // absent: a production-shaped runtime is refused too.
-      delete env.VERCEL;
-      delete env.VERCEL_ENV;
-      env.NODE_ENV = "production";
-      const productionBefore = await tokensNow();
-      const productionResult = await runCreate(payloadOf([course()]));
-      expect(productionResult).toEqual({
+      delete env.RATE_LIMIT_SALT;
+      expect(
+        await runCreate(payloadOf([course()]), "en", { ip: "203.0.113.96" }),
+      ).toEqual({
         status: "error",
         formError: enMessages.ui.createFailed,
       });
-      expect(await tokensNow()).toHaveLength(productionBefore.length);
+      expect(await tokensNow()).toHaveLength(before.length);
+      expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+        [],
+      );
     } finally {
-      if (previousVercel === undefined) {
-        delete env.VERCEL;
+      if (previousSalt === undefined) {
+        delete env.RATE_LIMIT_SALT;
       } else {
-        env.VERCEL = previousVercel;
-      }
-      if (previousEnv === undefined) {
-        delete env.VERCEL_ENV;
-      } else {
-        env.VERCEL_ENV = previousEnv;
-      }
-      if (previousNodeEnv === undefined) {
-        delete env.NODE_ENV;
-      } else {
-        env.NODE_ENV = previousNodeEnv;
+        env.RATE_LIMIT_SALT = previousSalt;
       }
     }
   });

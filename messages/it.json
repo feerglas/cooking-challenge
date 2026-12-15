@@ -23,6 +23,7 @@
     "catalogueLoadError": "Gli ingredienti non sono stati caricati. Riprova.",
     "retry": "Riprova",
     "createFailed": "La sfida non è stata creata. Riprova.",
+    "rateLimitError": "Troppe sfide sono state create da questa rete nell'ultima ora. Riprova più tardi.",
     "illustrationError": "Scegli un'illustrazione dall'elenco.",
     "challengeCreated": "Sfida creata.",
     "loading": "Caricamento...",

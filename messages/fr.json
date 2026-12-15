@@ -23,6 +23,7 @@
     "catalogueLoadError": "Les ingrédients n'ont pas pu être chargés. Réessaie s'il te plaît.",
     "retry": "Réessayer",
     "createFailed": "Le défi n'a pas pu être créé. Réessaie s'il te plaît.",
+    "rateLimitError": "Trop de défis ont été créés depuis ce réseau au cours de la dernière heure. Réessaie plus tard.",
     "illustrationError": "Choisis une illustration dans la liste.",
     "challengeCreated": "Défi créé.",
     "loading": "Chargement...",
