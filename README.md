@@ -89,18 +89,19 @@ Both server scripts work in either place: inside the dev container `scripts/dev-
 
 Development data lives in PostgreSQL 17 (decision-1): a local container here, Neon in Preview and Production.
 
-| What                        | How                                                            |
-| --------------------------- | -------------------------------------------------------------- |
-| Start the local database    | `docker compose up -d db`                                      |
-| Check it became healthy     | `docker compose ps db`                                         |
-| Open a SQL shell            | `docker compose exec db psql -U postgres -d cooking_challenge` |
-| Apply migrations (local)    | `npm run db:migrate`                                           |
-| Seed the catalogue (local)  | `npm run db:seed`                                              |
-| Pull Preview's variables    | `npm run env:pull:preview` (one-time login and link below)     |
-| Pull Production's variables | `npm run env:pull:prod` (one-time login and link below)        |
-| Migrate the preview branch  | `npm run db:migrate:preview`                                   |
-| Migrate production          | `npm run db:migrate:prod`                                      |
-| Generate migrations         | `npm run db:generate` (after a change to `src/db/schema.ts`)   |
+| What                        | How                                                             |
+| --------------------------- | --------------------------------------------------------------- |
+| Start the local database    | `docker compose up -d db`                                       |
+| Check it became healthy     | `docker compose ps db`                                          |
+| Open a SQL shell            | `docker compose exec db psql -U postgres -d cooking_challenge`  |
+| Apply migrations (local)    | `npm run db:migrate`                                            |
+| Seed the catalogue (local)  | `npm run db:seed`                                               |
+| Seed hosted catalogues      | automatic in GitHub Actions on PRs and pushes to `main` (below) |
+| Pull Preview's variables    | `npm run env:pull:preview` (one-time login and link below)      |
+| Pull Production's variables | `npm run env:pull:prod` (one-time login and link below)         |
+| Migrate the preview branch  | `npm run db:migrate:preview`                                    |
+| Migrate production          | `npm run db:migrate:prod`                                       |
+| Generate migrations         | `npm run db:generate` (after a change to `src/db/schema.ts`)    |
 
 Copy `.env.example` to `.env.local` (git-ignored) for the connection values. The database host is `db`, the Compose service name: the application runs in a container, where `localhost` would not reach it. The published port `127.0.0.1:5432` is for inspecting the database from this machine only. The dev Compose service also passes `.env.local` into the container as environment variables, so `npm test`, `npm run db:migrate` and `npm run db:seed` see `DATABASE_URL` and `DIRECT_URL` — Next.js reads the file itself, Vitest, drizzle-kit and the seed CLI do not.
 
@@ -110,6 +111,8 @@ The schema lives in `src/db/schema.ts` (Drizzle), every table is reached through
 
 **Migrations are a deliberate pre-release step** (decision-1): preview first, then prod — never during a Vercel build, never concurrently. Before promoting a release, run `npm run db:migrate:preview`, which applies the committed migrations to Neon's **`preview` branch** through `DIRECT_URL` from `.env.preview`; verify the preview deployment, then run `npm run db:migrate:prod`, which does the same against **`main`** through `.env.prod`. Each command takes `DIRECT_URL` from its own file alone: a missing file refuses, and so does a file without `DIRECT_URL` — never a fallback to the local value. A repeat run on either applies nothing.
 
+**Hosted seeding is automatic** (TASK-27): the GitHub Actions workflow (`.github/workflows/ci.yml`) runs a `seed-catalogue` job on pull requests and pushes to `main` — the same events as the Vercel deployment, beside it rather than ordered before or after it. A same-repository pull request runs the unchanged `npm run db:seed` against Neon's **`preview` branch** with `DATABASE_URL` set from the `PREVIEW_DATABASE_URL` repository secret; fork pull requests receive no repository secrets, so their preview seed step is skipped while the checks still run. A push to `main` runs it against Neon's **`main` branch** with `PROD_DATABASE_URL`. Each secret holds the pooled `DATABASE_URL` value (the Neon pooled connection ending `:6543`) already present in `.env.preview` or `.env.prod`. Only `DATABASE_URL` is passed and `DIRECT_URL` stays out of CI; the job reads the secret directly, so a missing one is an empty connection string and fails loudly instead of falling through to the other environment. Absent tables or a refused connection also exit non-zero, marking the run red. Because the seed depends on the manually migrated schema and upserts by slug in one transaction, the short window before the rows land heals in the same run, and a repeat run updates the catalogue in place without duplicating or deleting rows. Seeding never runs inside a Vercel build; schema migrations remain the deliberate pre-release step above, preview first then prod, never during a build and never concurrently.
+
 **One-time setup for the two hosted files** (TASK-22). The Vercel CLI is pinned as a devDependency, so every step runs through a pinned Compose service — the run-only `vercel` service (TASK-23), the only one that ever holds the CLI's login state:
 
 1. `docker compose run --rm vercel npx vercel login` — the CLI prints a URL; open it in your browser and sign in. The login state is kept on the `vercel-cli` named volume, mounted only by the `vercel` service, so the one login survives one-off containers and no unrelated dev run can read it.
@@ -118,7 +121,9 @@ The schema lives in `src/db/schema.ts` (Drizzle), every table is reached through
 
 Then check each pulled file: it must carry all four variables — `DATABASE_URL`, `DIRECT_URL`, `SITE_URL`, `RATE_LIMIT_SALT` — as real values. The exception is a variable stored as a **Secret (Sensitive)**: Secret values are write-only in Vercel and never returned by a pull, so the CLI keeps what the file already holds or writes a placeholder. Replace any placeholder by hand — the connection strings from the Neon branch pages, the rest from the Vercel dashboard. Filling the whole file by hand the same way is the fallback if you would rather not log in at all. Nothing secret is committed: both files are git-ignored, and `.env.example` stays the local template.
 
-The pulls and the two migrate commands are environment-agnostic like every routed script: from the repository root each pull starts a one-off `vercel` container and each migration a one-off `dev` container, and from an agent session they run through the sandbox's Docker the same way, provided the Neon host (for migrations) and `vercel.com` (for pulls) are allowed in the sandbox network policy. `npm run db:migrate` stays the local command: it applies the committed migrations to the `db` container from `.env.local`, and a second run applies nothing; `npm run db:seed` runs the catalogue seed against that database, and a second run neither duplicates nor deletes catalogue rows.
+**One-time setup for automatic hosted seeding** (TASK-27, done by the Product Owner): add two repository secrets under GitHub Settings → Secrets and variables → Actions (or with an authenticated `gh secret set`): `PREVIEW_DATABASE_URL` and `PROD_DATABASE_URL`, each holding the pooled `DATABASE_URL` value — the Neon pooled connection ending `:6543` — already present in `.env.preview` and `.env.prod` respectively. Only `DATABASE_URL` is needed because the seed reads it alone; `DIRECT_URL` is the migrations variable and stays out of CI with the manual migrations. No secret value is committed. Until a secret exists, its workflow step fails loudly rather than seeding the wrong database.
+
+The pulls and the two migrate commands are environment-agnostic like every routed script: from the repository root each pull starts a one-off `vercel` container and each migration a one-off `dev` container, and from an agent session they run through the sandbox's Docker the same way, provided the Neon host (for migrations) and `vercel.com` (for pulls) are allowed in the sandbox network policy. `npm run db:migrate` stays the local command: it applies the committed migrations to the `db` container from `.env.local`, and a second run applies nothing; the local `npm run db:seed` behavior is unchanged — it runs the catalogue seed against that database, and a second run neither duplicates nor deletes catalogue rows. Hosted catalogue seeding happens automatically in GitHub Actions as described above; only schema migrations stay manual.
 
 ### Dependencies and the settle window
 
@@ -155,4 +160,4 @@ The repository is hosted at [github.com/feerglas/cooking-challenge](https://gith
 | `cooking-challenge`           | the Next.js application, default build               | `main` → Production, pull requests → Preview |
 | `cooking-challenge-storybook` | `npm run build-storybook`, output `storybook-static` | `main` → Production, pull requests → Preview |
 
-Preview deployments run for every pull request on both projects. Finished work goes on one branch per ticket with one pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work.
+Preview deployments run for every pull request on both projects. Finished work goes on one branch per ticket with one pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work. On the same events as the Vercel deployment, the GitHub Actions workflow seeds the matching hosted catalogue automatically — the `preview` branch for pull requests and `main` for pushes to `main` (see [Database](#database)); seeding never runs inside a Vercel build.
