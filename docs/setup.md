@@ -16,8 +16,29 @@ How the board, the dev container and the agent sandbox are built. For starting a
 - **Sandbox:** named `cooking-challenge`, limited to 4 CPUs and 8 GB of memory. It contains opencode 2.5.0, git, its own Docker, and Backlog.md 1.57.4. It has no Node.js or npm: the application's Node runs in the `dev` container that decision-2 defines, not in the sandbox.
 - **Files:** this folder is shared with the sandbox at the same path, read-write. The agent cannot see anything else on this Mac.
 - **Network:** closed by default. The "balanced" policy allows common development services; `opencode.ai` is additionally allowed for this sandbox only, because the models are served from there.
-- **Go models:** `opencode.json` sets `opencode-go/glm-5.3` for the developer, `architect` and `ux`. The `model:` lines for `reviewer` and `security` select `opencode-go/kimi-k3.1-pro#high`. These models share the Go allowance (five-hour, weekly and monthly limits). Check usage in Console. For ordinary chat, `sbx exec cooking-challenge opencode models` lists alternatives including free models; `-m <model>` selects one for a run. If a configured model disappears, its role needs a new model ID. After changing project settings, run `sbx exec cooking-challenge opencode reload` and start a fresh chat.
 - **Git identity:** commits made inside the sandbox are authored as "opencode agent (sandbox)", so they can be told apart from yours.
+
+## Agent models
+
+The developer (`build`) uses the project default in `opencode.json`. Each specialist has its own `model:` in `.opencode/agents/`:
+
+- Developer and `ux`: `opencode-go/deepseek-v4.1-flash`.
+- `architect` and `reviewer`: `opencode-go/glm-5.3`.
+- `security`: `opencode-go/kimi-k3.1-pro#high`.
+- `ui-designer`: `opencode/gpt-6.3-astra` outside Go, with [approval before each run](#ui-designer).
+
+In [OpenCode Console](https://opencode.ai/console), a workspace owner or admin must allow **Settings → Privacy → Regions → Global** for DeepSeek (hosted in China). This applies to the workspace. Leave permission to train on request data off. [Go and Go Plus](https://opencode.ai/docs/console/go/) include Flash without another purchase. All Go roles share the five-hour, weekly and monthly limits. To stop at a limit instead of spending prepaid credits, leave **Use balance** (also called **Extra Usage**) off on the Go page.
+
+After changing project settings, run `sbx exec cooking-challenge opencode reload` on the Mac. Start a fresh chat with `/new` and check that Build shows **DeepSeek V4.1 Flash** under **OpenCode Go**, not Free or Console. If a previous manual choice persists, use `/models` to select that Go entry.
+
+To verify without sending a message, run these commands in the project root inside the sandbox (`sbx exec -it cooking-challenge bash`):
+
+```bash
+opencode debug agents | docker compose run --rm -T dev node scripts/check-agent-models.mjs
+opencode models
+```
+
+The first checks the project default and resolved role settings and prints all six assignments. The second lists available routes (look for the IDs above without `#high`). A listing does not prove live access. If a route is missing, report it and check the workspace, connection and region settings instead of substituting another provider.
 
 ## UI Designer
 
