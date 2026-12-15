@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@cursor'
 created_date: '2026-12-15T14:55:24Z'
-updated_date: '2026-12-15T15:00:27Z'
+updated_date: '2026-12-15T15:01:06Z'
 labels:
   - process
   - agents
@@ -45,7 +45,7 @@ Make pending audit decisions visible in Backlog Drafts without requiring the PO 
 - [ ] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -82,4 +82,6 @@ Build reconciles the PO decision inbox during active workflows and audit follow-
 Passed: backlog doctor, npm run format:check, IDE diagnostics and git diff --check. App tests, lint, typecheck and build not run locally (docs and board only, doc-2). No independent review requested per PO; item 5 remains unchecked.
 
 Try: open Backlog → Drafts → PO decision. See README and docs/workflow.md. In sbx run --name cooking-challenge use /new and ask Build to list pending decisions; expect four without duplicates. Reply by key, never promote the cards.
+
+[Draft PR #16](https://github.com/feerglas/cooking-challenge/pull/16) · [Vercel preview](https://cooking-challenge-git-task-31-po-inbox-yves-tscherrys-projects.vercel.app) (unchanged app; inbox lives on the local board).
 <!-- SECTION:FINAL_SUMMARY:END -->
