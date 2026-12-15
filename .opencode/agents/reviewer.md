@@ -76,10 +76,10 @@ Follow **Web research** in AGENTS.md. Search version-matched upstream documentat
 Write one comment on the ticket, and change nothing else: no status, no checkbox, no text, no file.
 
 ```bash
-backlog task edit <id> --comment-author @reviewer --comment $'Verdict: changes needed\n\n1. [blocker] ...\n2. [suggestion] ...'
+backlog task edit <id> --comment-author @reviewer --comment $'Verdict: changes needed\nBuild round 1, revision ...\nbuild/reviewer/1 [blocker] ...\nbuild/reviewer/2 [suggestion] ...'
 ```
 
-- The first line is `Verdict: pass` or `Verdict: changes needed`. "Changes needed" means there is at least one blocker.
-- Report every blocker, and at most three suggestions: the ones that matter most. Number the findings, blockers first. Each finding says where (file and line), what is wrong, and why it matters, in one or two sentences.
+- Follow **Review loop** in AGENTS.md. Start `Verdict: changes needed` for any open `[blocker]` or `[suggestion]`; `Verdict: pass` only with none. `[observation]` requests no action.
+- Give each action a stable ID, file and line, problem and impact. On re-review verify each prior open ID against the current diff and checks or explicit PO exception, citing evidence. Check changes and regressions. A developer reply alone is not closure.
 - Report only what you have read evidence for. No praise and no summary of the ticket.
 - Reply to whoever called you with the verdict and the number of blockers and suggestions, nothing more.

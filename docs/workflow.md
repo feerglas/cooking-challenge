@@ -10,6 +10,8 @@ How a wish becomes working software:
 
 The agent never changes code without a ticket, never promotes a draft, never merges a pull request before its ticket is Done, and never moves a ticket to Done. It also never weakens or removes a test to get a pass; if a test or an acceptance criterion looks wrong, it stops and asks you.
 
+**Reviews.** For drafts, proposals and built work, [the review loop](team.md#how-a-review-runs) continues until every blocker and suggestion is accounted for and verified by its originating role. Only you can decline or defer a suggestion. After three unsuccessful rounds by the same role in a phase, expect a question with the remaining findings and options. No handoff or merge while anything remains open. The developer batches fixes locally unless a remote check is needed.
+
 **Small changes.** A fix or wording change with no new screen, component, dependency, stored data, decision, security review or required visual can take the `small` path. It skips design and draft review. The developer checks completeness at both gates; only `reviewer` reviews the result. You still promote and accept it.
 
 **Retrospective.** About every five tickets, or after you had to send one back, tell the agent "run a retrospective". It reads the review findings and the `Lesson:` comments it left on tickets that needed a second review round, and writes one draft labelled `process` that proposes changes to the rules. Nothing changes until you promote that draft.
@@ -52,7 +54,7 @@ Build processes replies when you next work with it, not while it is closed. At e
 
 Before starting any ticket and again immediately before merging any PR, check current doc-7 entries against the actual change, prerequisites and release, including `small`. Finish missing triage. Stop at the affected gate for open blockers, ambiguous matches or missing verification. Record the key, owner and unblock step. Keep unrelated and remedial work moving; a release hold need not block development.
 
-The lead checks doc-7 at the next audit and every built-work review, even between audits. For a release blocker require current lead evidence covering this release. Reuse that review if still valid; if absent, stale or a blocker affects `small`, get a focused read-only lead verification before release. This is a release check, not another code review. Observe the existing two-round limit and escalate disputes.
+The lead checks doc-7 at the next audit and every built-work review, even between audits. For a release blocker require current lead evidence covering this release. Reuse that review if still valid; if absent, stale or a blocker affects `small`, get a focused read-only lead verification before release. This is a release check, not another code review. Apply the same review loop to that verification without changing which release holds apply.
 
 Tracking, rejection, ordinary deferral and ticket acceptance do **not** waive a release blocker. Without a verified fix, only an explicit recorded PO authorization naming **both risk and release**, verified by the lead, lifts that hold for that release alone. Append the decision and evidence under the key, preserving its disposition and follow-up. Never waive other gates or approved criteria. Recheck on the next release.
 
