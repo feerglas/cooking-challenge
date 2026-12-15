@@ -464,7 +464,10 @@ test("the CI workflow installs with npm ci on the .nvmrc Node pin", async () => 
   const workflow = await readCiWorkflow();
   // TASK-26 AC #3: npm ci runs at the repository root, where the committed
   // .npmrc (min-release-age=3) applies, on the Node version .nvmrc pins.
-  assert.match(workflow, /uses:\s*actions\/setup-node@/);
+  // Actions are pinned to full commit SHAs, not moving major tags, so a
+  // repointed tag cannot run unreviewed code in CI.
+  assert.match(workflow, /uses:\s*actions\/checkout@[0-9a-f]{40}\b/);
+  assert.match(workflow, /uses:\s*actions\/setup-node@[0-9a-f]{40}\b/);
   assert.match(workflow, /node-version-file:\s*\.nvmrc/);
   assert.match(workflow, /run:\s*npm ci\s*$/m);
   assert.doesNotMatch(
