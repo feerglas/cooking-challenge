@@ -1,11 +1,11 @@
 ---
 id: TASK-19
 title: Add the database schema, migrations and data-access module
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T07:26:11Z'
+updated_date: '2026-12-15T07:30:13Z'
 labels:
   - database
 dependencies: []
@@ -13,6 +13,7 @@ documentation:
   - doc-3
   - decision-1
 type: feature
+ordinal: 19000
 ---
 
 ## Description
@@ -50,7 +51,7 @@ Order: after the database ticket, before the seed and the creator flow.
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
