@@ -93,7 +93,7 @@ jobs:
       - name: Seed preview catalogue
         if: github.event_name == 'pull_request'
         env:
-          DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.MISSING_SEED_TEST }}
         run: npm run db:seed
       - name: Seed production catalogue
         if: github.event_name == 'push'
