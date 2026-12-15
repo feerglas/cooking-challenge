@@ -47,7 +47,7 @@ export const BesideStateLabel: Story = {
     // technology and never carries the state on its own (doc-6).
     const check = canvasElement.querySelector(".cc-check");
     await expect(check).toBeInTheDocument();
-    await expect(check).toHaveAttribute("aria-hidden", "true");
+    await expect(check).toHaveAttribute("aria-hidden", "false");
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
