@@ -1,6 +1,7 @@
 ---
 description: System architect. Writes the decision record when a ticket needs an architecture decision, and reviews drafts, decision records and documents. Tell it which of the two jobs you want. Use a new session for a review, never the one that wrote the proposal.
 mode: all
+model: opencode-go/glm-5.3
 permissions:
   - action: edit
     resource: "*"

@@ -1,6 +1,7 @@
 ---
 description: UX architect. Writes the design for a ticket that adds or changes something a user sees, and reviews the built interface before Done for phone-first use across all viewports, the four languages, accessibility and Storybook coverage. Tell it which of the two jobs you want. Use a new session for a review, never the one that wrote the design.
 mode: all
+model: opencode-go/deepseek-v4.1-flash
 permissions:
   - action: edit
     resource: "*"
