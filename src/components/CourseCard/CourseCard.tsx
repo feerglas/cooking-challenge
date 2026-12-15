@@ -7,8 +7,13 @@ import {
   IngredientPicker,
   type IngredientCatalogueGroup,
 } from "../IngredientPicker/IngredientPicker";
+import {
+  CourseIllustrationChooser,
+  type IllustrationChoice,
+} from "../CourseIllustrationChooser/CourseIllustrationChooser";
 import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { TextField } from "../TextField/TextField";
+import { CHARACTER_IDS, type CharacterId } from "../../illustrations/roster";
 
 import "./CourseCard.css";
 
@@ -40,10 +45,20 @@ export interface CourseCardProps {
   onToggleIngredient?: (name: string) => void;
   /** Editable: add an ingredient of the creator's own. */
   onAddCustomIngredient?: (name: string) => void;
+  /** Editable: the course illustration choice; auto is the default. */
+  illustration?: IllustrationChoice;
+  /** Editable: the roster the chooser offers, from the single source. */
+  illustrationRoster?: readonly CharacterId[];
+  /** Editable: the creator picked an illustration or returned to Auto. */
+  onPickIllustration?: (choice: IllustrationChoice) => void;
   /** Editable: submit refused the course name (doc-5 field errors). */
   nameError?: boolean;
-  /** Editable: submit refused the course's ingredient count. */
+  /** Editable: the localized refusal message for the name, when supplied. */
+  nameErrorMessage?: string;
+  /** Editable: submit refused the course's ingredients (doc-5 field errors). */
   ingredientError?: boolean;
+  /** Editable: the localized refusal message for the ingredients. */
+  ingredientErrorMessage?: string;
   /** Editable: the card was appended after the first render (doc-6). */
   justAdded?: boolean;
 }
@@ -68,8 +83,13 @@ export function CourseCard({
   onRemoveIngredient,
   onToggleIngredient,
   onAddCustomIngredient,
+  illustration = "auto",
+  illustrationRoster = CHARACTER_IDS,
+  onPickIllustration,
   nameError = false,
+  nameErrorMessage,
   ingredientError = false,
+  ingredientErrorMessage,
   justAdded = false,
 }: CourseCardProps) {
   const t = useTranslations("ui");
@@ -78,6 +98,9 @@ export function CourseCard({
   const nameErrorId = useId();
   const ingredientErrorId = useId();
   const limitReached = ingredients.length >= 5;
+  const nameErrorText = nameErrorMessage ?? t("courseNameError");
+  const ingredientErrorText =
+    ingredientErrorMessage ?? t("courseIngredientError");
 
   // The read-only card (challenge view): the course's name as the card
   // title, its ingredients as plain chips. The decorative illustration
@@ -125,7 +148,7 @@ export function CourseCard({
         onChange={(event) => onNameChange?.(event.target.value)}
       />
       {nameError && (
-        <ErrorMessage id={nameErrorId}>{t("courseNameError")}</ErrorMessage>
+        <ErrorMessage id={nameErrorId}>{nameErrorText}</ErrorMessage>
       )}
       <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
       {ingredients.length > 0 && (
@@ -142,7 +165,7 @@ export function CourseCard({
       )}
       {ingredientError && (
         <ErrorMessage id={ingredientErrorId}>
-          {t("courseIngredientError")}
+          {ingredientErrorText}
         </ErrorMessage>
       )}
       <Button
@@ -164,6 +187,11 @@ export function CourseCard({
           onAddCustom={(name) => onAddCustomIngredient?.(name)}
         />
       )}
+      <CourseIllustrationChooser
+        roster={illustrationRoster}
+        value={illustration}
+        onPick={(choice) => onPickIllustration?.(choice)}
+      />
     </fieldset>
   );
 }

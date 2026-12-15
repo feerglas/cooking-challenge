@@ -88,6 +88,29 @@ export type StoredChallenge = {
   courses: StoredCourse[];
 };
 
+/** One ingredient to write as part of a new challenge: a catalogue
+ * reference by stable slug or the creator's own trimmed name. */
+export type NewChallengeIngredient =
+  { kind: "catalogue"; slug: string } | { kind: "custom"; name: string };
+
+/** One course to write as part of a new challenge. */
+export type NewChallengeCourse = {
+  name: string;
+  illustrationId: CharacterId;
+  ingredients: NewChallengeIngredient[];
+};
+
+/** The seeded catalogue as the data-access module returns it: rows in
+ * stable slug order, with all four localized names. */
+export type StoredCatalogue = {
+  categories: Array<{ slug: string; names: LocalizedNames }>;
+  ingredients: Array<{
+    slug: string;
+    categorySlug: string;
+    names: LocalizedNames;
+  }>;
+};
+
 /**
  * Applies the committed migrations in `drizzle/` to the database
  * `DATABASE_URL` points at. The test suite runs this so a clean clone
@@ -282,6 +305,108 @@ export async function insertCourseIngredient(
     })
     .returning({ id: schema.courseIngredients.id });
   return row;
+}
+
+/**
+ * The seeded catalogue for the create screen (TASK-25), read through
+ * the one data-access module. Categories and ingredients are ordered
+ * by slug here; the display layer restores the shipped file's order.
+ */
+export async function getCatalogue(): Promise<StoredCatalogue> {
+  const categoryRows = await db
+    .select()
+    .from(schema.categories)
+    .orderBy(asc(schema.categories.slug));
+  const ingredientRows = await db
+    .select()
+    .from(schema.catalogueIngredients)
+    .orderBy(asc(schema.catalogueIngredients.slug));
+
+  return {
+    categories: categoryRows.map((row) => ({
+      slug: row.slug,
+      names: {
+        en: row.nameEn,
+        de: row.nameDe,
+        fr: row.nameFr,
+        it: row.nameIt,
+      },
+    })),
+    ingredients: ingredientRows.map((row) => ({
+      slug: row.slug,
+      categorySlug: row.categorySlug,
+      names: {
+        en: row.nameEn,
+        de: row.nameDe,
+        fr: row.nameFr,
+        it: row.nameIt,
+      },
+    })),
+  };
+}
+
+/**
+ * Writes one whole challenge - its challenge row, every course and
+ * every ingredient - in one transaction (TASK-25). A failure anywhere
+ * rolls the challenge back, so no half-built challenge or rowless
+ * course can ever exist. The application-level minimums (at least one
+ * course, at least one ingredient per course) are checked here too,
+ * beside the database's maximum triggers and unique position indexes.
+ */
+export async function createChallengeWithCourses(input: {
+  shareToken: string;
+  courses: NewChallengeCourse[];
+}): Promise<{ id: string; shareToken: string }> {
+  if (input.courses.length < 1 || input.courses.length > 10) {
+    throw new Error("a challenge must have between 1 and 10 courses");
+  }
+  for (const course of input.courses) {
+    if (!(CHARACTER_IDS as readonly string[]).includes(course.illustrationId)) {
+      throw new Error(
+        `illustrationId "${course.illustrationId}" is not in the shipped character roster`,
+      );
+    }
+    if (course.ingredients.length < 1 || course.ingredients.length > 5) {
+      throw new Error("a course must have between 1 and 5 ingredients");
+    }
+  }
+
+  return db.transaction(async (tx) => {
+    const [challenge] = await tx
+      .insert(schema.challenges)
+      .values({ shareToken: input.shareToken })
+      .returning({
+        id: schema.challenges.id,
+        shareToken: schema.challenges.shareToken,
+      });
+
+    for (const [courseIndex, course] of input.courses.entries()) {
+      const [courseRow] = await tx
+        .insert(schema.courses)
+        .values({
+          challengeId: challenge.id,
+          position: courseIndex + 1,
+          name: course.name,
+          illustrationId: course.illustrationId,
+        })
+        .returning({ id: schema.courses.id });
+
+      for (const [
+        ingredientIndex,
+        ingredient,
+      ] of course.ingredients.entries()) {
+        await tx.insert(schema.courseIngredients).values({
+          courseId: courseRow.id,
+          position: ingredientIndex + 1,
+          catalogueSlug:
+            ingredient.kind === "catalogue" ? ingredient.slug : null,
+          name: ingredient.kind === "custom" ? ingredient.name : null,
+        });
+      }
+    }
+
+    return challenge;
+  });
 }
 
 /** The sha256 hex form the rate-limit key must take: 64 lowercase

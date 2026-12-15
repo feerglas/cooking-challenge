@@ -10,9 +10,17 @@ import {
   type IngredientCatalogue,
 } from "../catalogue/ingredients";
 import { seedCatalogue, seedCatalogueFromFile } from "../catalogue/seed";
-import type { CharacterId } from "../illustrations/roster";
+import { groupCatalogueForLocale } from "../catalogue/display";
+import { createChallengeAction } from "../challenges/actions";
+import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
+import deMessages from "../../messages/de.json";
+import enMessages from "../../messages/en.json";
+import frMessages from "../../messages/fr.json";
+import itMessages from "../../messages/it.json";
 
 import {
+  createChallengeWithCourses,
+  getCatalogue,
   getChallengeByShareToken,
   insertCatalogueIngredient,
   insertCategory,
@@ -631,5 +639,308 @@ describe("seeding the ingredient catalogue (TASK-20)", () => {
       .from(schema.catalogueIngredients)
       .where(eq(schema.catalogueIngredients.slug, "tomato"));
     expect(tomatoRow).toHaveLength(1);
+  });
+});
+
+describe("the creator flow (TASK-25)", () => {
+  const messages = {
+    en: enMessages,
+    de: deMessages,
+    fr: frMessages,
+    it: itMessages,
+  } as const;
+
+  beforeAll(async () => {
+    await seedCatalogueFromFile();
+  });
+
+  const formDataFor = (payload: unknown, locale = "en"): FormData => {
+    const formData = new FormData();
+    formData.set("locale", locale);
+    formData.set(
+      "payload",
+      typeof payload === "string" ? payload : JSON.stringify(payload),
+    );
+    return formData;
+  };
+
+  const runCreate = (payload: unknown, locale = "en") =>
+    createChallengeAction({ status: "idle" }, formDataFor(payload, locale));
+
+  const tokensNow = async () => {
+    const rows = await cleanupDb
+      .select({ shareToken: schema.challenges.shareToken })
+      .from(schema.challenges);
+    return rows.map((row) => row.shareToken);
+  };
+
+  const newTokenSince = async (before: string[]) => {
+    const after = await tokensNow();
+    const added = after.filter((token) => !before.includes(token));
+    expect(added).toHaveLength(1);
+    return added[0]!;
+  };
+
+  const course = (overrides: Record<string, unknown> = {}) => ({
+    name: "Garden starter",
+    illustration: "auto",
+    ingredients: [{ kind: "catalogue", slug: "tomato" }],
+    ...overrides,
+  });
+
+  const payloadOf = (courses: unknown[]) => ({ courses });
+
+  it("reads the seeded catalogue and groups it in the active locale", async () => {
+    const rows = await getCatalogue();
+    expect(rows.categories).toHaveLength(11);
+    expect(rows.ingredients).toHaveLength(103);
+    for (const entry of [...rows.categories, ...rows.ingredients]) {
+      for (const locale of ["en", "de", "fr", "it"] as const) {
+        expect(entry.names[locale].trim()).not.toBe("");
+      }
+    }
+
+    const display = groupCatalogueForLocale(rows, "de");
+    expect(display.groups).toHaveLength(11);
+    expect(display.groups[0]?.category).toBe("Gemüse");
+    expect(display.slugByName.Tomate).toBe("tomato");
+    expect(display.groups.every((group) => group.ingredients.length > 0)).toBe(
+      true,
+    );
+  });
+
+  it("creates a challenge with catalogue and custom ingredients in one transaction", async () => {
+    const before = await tokensNow();
+    const result = await runCreate(
+      payloadOf([
+        course({
+          name: "Garden starter",
+          illustration: "toast",
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "  smoked salt  " },
+          ],
+        }),
+        course({
+          name: "Main dish",
+          illustration: "auto",
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "barley" },
+          ],
+        }),
+      ]),
+    );
+
+    expect(result).toEqual({
+      status: "success",
+      message: enMessages.ui.challengeCreated,
+    });
+    const token = await newTokenSince(before);
+    expect(token).toHaveLength(26);
+    expect(token).toMatch(/^[A-Z2-7]{26}$/);
+
+    const stored = await getChallengeByShareToken(token);
+    expect(stored?.courses).toHaveLength(2);
+    expect(stored?.courses[0]?.name).toBe("Garden starter");
+    expect(stored?.courses[0]?.illustrationId).toBe("toast");
+    expect(stored?.courses[0]?.ingredients).toEqual([
+      { position: 1, catalogueSlug: "tomato", name: null },
+      { position: 2, catalogueSlug: null, name: "smoked salt" },
+    ]);
+    // The same catalogue ingredient in two courses (AC #4).
+    expect(stored?.courses[1]?.ingredients[0]).toEqual({
+      position: 1,
+      catalogueSlug: "tomato",
+      name: null,
+    });
+    // Auto resolved once to a concrete shipped character and is frozen.
+    const autoIllustration = stored?.courses[1]?.illustrationId;
+    expect(autoIllustration).toBeDefined();
+    expect(CHARACTER_IDS).toContain(autoIllustration);
+    expect(autoIllustration).not.toBe("auto");
+    expect(
+      (await getChallengeByShareToken(token))?.courses[1]?.illustrationId,
+    ).toBe(autoIllustration);
+  });
+
+  it("gives each challenge a unique token and resolves Auto per course", async () => {
+    const firstBefore = await tokensNow();
+    expect((await runCreate(payloadOf([course()]))).status).toBe("success");
+    const firstToken = await newTokenSince(firstBefore);
+
+    const secondBefore = await tokensNow();
+    expect((await runCreate(payloadOf([course()]))).status).toBe("success");
+    const secondToken = await newTokenSince(secondBefore);
+
+    expect(firstToken).not.toBe(secondToken);
+    const first = await getChallengeByShareToken(firstToken);
+    const second = await getChallengeByShareToken(secondToken);
+    expect(CHARACTER_IDS).toContain(first?.courses[0]?.illustrationId);
+    expect(CHARACTER_IDS).toContain(second?.courses[0]?.illustrationId);
+  });
+
+  it("rolls the whole write back when a row fails inside the transaction", async () => {
+    const before = await tokensNow();
+    await expectRejectedWith(
+      () =>
+        createChallengeWithCourses({
+          shareToken: uniqueToken(),
+          courses: [
+            {
+              name: "Broken course",
+              illustrationId: "tomato",
+              ingredients: [{ kind: "catalogue", slug: "no-such-ingredient" }],
+            },
+          ],
+        }),
+      /foreign key/i,
+    );
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("refuses zero or eleven courses with a localized message and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const before = await tokensNow();
+      const zero = await runCreate(payloadOf([]), locale);
+      expect(zero).toEqual({
+        status: "error",
+        formError: messages[locale].ui.addAtLeastOneCourse,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+
+      const eleven = await runCreate(
+        payloadOf(Array.from({ length: 11 }, () => course())),
+        locale,
+      );
+      expect(eleven).toEqual({
+        status: "error",
+        formError: messages[locale].ui.courseLimitNote,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+    }
+  });
+
+  it("refuses a course with zero or six ingredients and writes no row", async () => {
+    let before = await tokensNow();
+    const zero = await runCreate(payloadOf([course({ ingredients: [] })]));
+    expect(zero).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.courseIngredientError }],
+    });
+    expect(await tokensNow()).toHaveLength(before.length);
+
+    before = await tokensNow();
+    const six = await runCreate(
+      payloadOf([
+        course({
+          ingredients: Array.from({ length: 6 }, (_, index) => ({
+            kind: "custom",
+            name: `ingredient ${index + 1}`,
+          })),
+        }),
+      ]),
+    );
+    expect(six).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.ingredientLimitNote }],
+    });
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("refuses empty or whitespace-only course names in every locale and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      for (const name of ["", "   ", "\t\n "]) {
+        const before = await tokensNow();
+        const result = await runCreate(payloadOf([course({ name })]), locale);
+        expect(result).toEqual({
+          status: "error",
+          courseErrors: [{ nameError: messages[locale].ui.courseNameError }],
+        });
+        expect(await tokensNow()).toHaveLength(before.length);
+      }
+    }
+  });
+
+  it("refuses an illustration id outside the shipped roster with a localized message and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      for (const illustration of ["banana", "", "TOMATO"]) {
+        const before = await tokensNow();
+        const result = await runCreate(
+          payloadOf([course({ illustration })]),
+          locale,
+        );
+        expect(result).toEqual({
+          status: "error",
+          formError: messages[locale].ui.illustrationError,
+        });
+        expect(await tokensNow()).toHaveLength(before.length);
+      }
+    }
+  });
+
+  it("refuses duplicates within one course, unknown catalogue slugs and malformed payloads without writing", async () => {
+    const before = await tokensNow();
+
+    const duplicate = await runCreate(
+      payloadOf([
+        course({
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "Tomato" },
+          ],
+        }),
+      ]),
+    );
+    expect(duplicate).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.duplicateIngredient }],
+    });
+
+    const unknownSlug = await runCreate(
+      payloadOf([
+        course({
+          ingredients: [{ kind: "catalogue", slug: "no-such-ingredient" }],
+        }),
+      ]),
+    );
+    expect(unknownSlug).toEqual({
+      status: "error",
+      formError: enMessages.ui.createFailed,
+    });
+
+    expect(await runCreate("not json")).toEqual({
+      status: "error",
+      formError: enMessages.ui.createFailed,
+    });
+
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("keeps creation disabled on Vercel deployments until TASK-28 lands", async () => {
+    const previousVercel = process.env.VERCEL;
+    const previousEnv = process.env.VERCEL_ENV;
+    try {
+      process.env.VERCEL = "1";
+      process.env.VERCEL_ENV = "preview";
+      const before = await tokensNow();
+      const result = await runCreate(payloadOf([course()]));
+      expect(result).toEqual({
+        status: "error",
+        formError: enMessages.ui.createFailed,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+    } finally {
+      if (previousVercel === undefined) {
+        delete process.env.VERCEL;
+      } else {
+        process.env.VERCEL = previousVercel;
+      }
+      if (previousEnv === undefined) {
+        delete process.env.VERCEL_ENV;
+      } else {
+        process.env.VERCEL_ENV = previousEnv;
+      }
+    }
   });
 });
