@@ -1,10 +1,11 @@
 ---
 id: TASK-19
 title: Add the database schema, migrations and data-access module
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T13:25:25Z'
+updated_date: '2026-12-15T07:06:46Z'
 labels:
   - database
 dependencies: []
@@ -51,6 +52,17 @@ Order: after the database ticket, before the seed and the creator flow.
 - [ ] #8 Final summary written; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add drizzle-orm, drizzle-kit (dev) and postgres per decision-1, installed in the dev container under the settle window.
+2. src/db/schema.ts: challenges (unique share token, CHECK >=26 base32 chars), courses (position 1-10, illustration_id NOT NULL), categories and catalogue_ingredients (slug keys, four locale names), course_ingredients (catalogue_slug or own name, CHECK exactly one), rate_limit_windows (ip_hash + window_start PK); drizzle-kit generates the migration, and its SQL gains the triggers that reject an 11th course and a 6th ingredient.
+3. src/db/index.ts: the one data-access module — postgres-js on DATABASE_URL with prepare disabled, exported functions only (per-table inserts, getChallengeByShareToken, recordRateLimitHit upsert, migrateDatabase), the course write validating illustration_id against CHARACTER_IDS; ESLint forbids drizzle/postgres imports outside src/db.
+4. Route npm run db:migrate (and db:generate) through scripts/dev-tasks.sh like npm test; the dev Compose service passes .env.local through env_file so containerized runs see DATABASE_URL/DIRECT_URL; extend the script and toolchain tests.
+5. src/db/db.test.ts applies the committed migrations and proves AC #3-#4 plus the token, roster, one-source and rate-limit constraints; AC #2 shown on an empty database with db:migrate run twice.
+6. Document db:migrate in README and docs/setup.md as the deliberate pre-release step (Neon preview first, then main, never in a Vercel build); full checks in the dev container; reviewer and security reviews; one branch, one PR.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 

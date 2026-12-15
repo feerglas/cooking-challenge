@@ -23,12 +23,20 @@
 // service name as the database host — localhost would not connect, since
 // every application command runs in a container (decision-2).
 //
+// TASK-19 adds the schema facts: the database stack decision-1 names is
+// pinned in package.json, the committed migrations live in drizzle/ and
+// stay committed, drizzle-kit connects through DIRECT_URL the record
+// reserves for it, the dev service passes .env.local into the container
+// for the tools that do not read it themselves, and ESLint keeps the
+// driver and the ORM importable only inside src/db, so no query can
+// appear outside the data-access module.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -111,9 +119,9 @@ test("the compose dev service sets the container marker", async () => {
   );
 });
 
-test("test and build:dev scripts route through the dev-tasks wrapper", async () => {
+test("test, build:dev and database scripts route through the dev-tasks wrapper", async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
-  for (const name of ["test", "build:dev"]) {
+  for (const name of ["test", "build:dev", "db:migrate", "db:generate"]) {
     assert.match(
       pkg.scripts[name],
       /scripts\/dev-tasks\.sh/,
@@ -225,4 +233,73 @@ test(".env.local stays ignored while .env.example stays committed", async () => 
   // template ships.
   assert.ok(gitignore.includes(".env*"));
   assert.ok(gitignore.includes("!.env.example"));
+});
+
+test("package.json pins the database stack decision-1 names", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // Names, not versions: the versions churn under the settle window, but
+  // the driver choice does not — postgres-js through drizzle-orm is the
+  // record's pinned stack, and drizzle-kit owns schema-to-SQL.
+  assert.ok(
+    pkg.dependencies["drizzle-orm"],
+    "drizzle-orm must be a runtime dependency",
+  );
+  assert.ok(
+    pkg.dependencies["postgres"],
+    "postgres (postgres-js) must be the pinned driver",
+  );
+  assert.ok(
+    pkg.devDependencies["drizzle-kit"],
+    "drizzle-kit must be a dev dependency: it runs migrations, not the app",
+  );
+});
+
+test("the committed migrations exist under drizzle/ and stay committed", async () => {
+  const files = await readdir(join(ROOT, "drizzle"));
+  // The migration SQL is the committed contract the pre-release step
+  // applies; the journal is what makes a second run a no-op (AC #2).
+  assert.ok(
+    files.some((file) => file.endsWith(".sql")),
+    "drizzle/ must carry the migration SQL",
+  );
+  assert.ok(
+    files.includes("_journal.json") || files.includes("meta"),
+    "drizzle/ must carry drizzle-kit's migration journal",
+  );
+  const gitignore = await readFile(join(ROOT, ".gitignore"), "utf8");
+  assert.ok(!gitignore.includes("drizzle"));
+  const journal = JSON.parse(
+    await readFile(join(ROOT, "drizzle/meta/_journal.json"), "utf8"),
+  );
+  assert.ok(journal.entries.length >= 1, "the journal must list a migration");
+});
+
+test("drizzle.config.ts points drizzle-kit at DIRECT_URL, src/db/schema.ts and drizzle/", async () => {
+  const config = await readFile(join(ROOT, "drizzle.config.ts"), "utf8");
+  // decision-1: migrations run against the unpooled DIRECT_URL, never
+  // the app's pooled DATABASE_URL, and the schema they come from lives
+  // in src/db/.
+  assert.ok(config.includes("process.env.DIRECT_URL"));
+  assert.ok(config.includes("./src/db/schema.ts"));
+  assert.ok(config.includes("./drizzle"));
+});
+
+test("the compose dev service passes .env.local into the container", async () => {
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  // Next.js loads .env.local itself; vitest and drizzle-kit do not, so
+  // the dev service exports it. required: false keeps a clean clone
+  // without the file bootable, so the pin covers both facts.
+  assert.ok(compose.includes("env_file:"));
+  assert.match(compose, /path: \.env\.local/);
+  assert.match(compose, /required: false/);
+});
+
+test("eslint keeps the database driver and ORM inside src/db", async () => {
+  const eslint = await readFile(join(ROOT, "eslint.config.mjs"), "utf8");
+  // TASK-19 AC #5: every table is reached through the one data-access
+  // module. The restriction is what makes a stray import fail lint
+  // instead of review, so a silent removal of the rule fails here.
+  assert.ok(eslint.includes("no-restricted-imports"));
+  assert.ok(eslint.includes("drizzle-orm"));
+  assert.ok(eslint.includes("postgres"));
 });
