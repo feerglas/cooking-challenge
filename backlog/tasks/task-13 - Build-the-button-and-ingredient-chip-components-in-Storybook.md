@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T17:15:28Z'
+updated_date: '2026-12-15T06:43:48Z'
 labels:
   - frontend
 dependencies: []
@@ -75,6 +75,8 @@ Definition of Ready checked 14 Dec 2026: all seven items pass - the approved vis
 Built on branch task-13-button-and-ingredient-chip-components. globals.css now carries the full doc-6 token layer (colour roles light/dark via prefers-color-scheme with [data-theme] for Storybook review, illustration colours, typography, spacing, shape, focus, the five motions under a no-preference guard) - the foundation the other three component tickets build on. Button: primary/secondary/danger/share families, fullWidth true or phones (inline again from 768 per doc-5), disabled, busy (aria-busy). Chip: toggle (aria-pressed, aria-disabled when blocked), removable (aria-label from ui.removeIngredient), readonly. Stories render fullscreen with play assertions per state; ui labels added to all four catalogues (doc-5 fixed table verbatim; removeIngredient and courseLimitNote translated informally). vitest.config.ts pins the storybook browser instances to 360x800, and a temporary probe proved documentElement.clientWidth === 360 in the run before it was removed. Checks in the dev container, all exit 0: format, lint, typecheck, node --test scripts/ (30 pass), npm test (61 pass: node 5, 13 story files x 4 locale projects), next build.
 
 Round 2, after the Product Owner CSS instruction, decision-4 and the reviewer findings: styles colocated per component (Button.css, IngredientChip.css, shared Check component with Check.css; globals.css = tokens, themes, focus, body only); blocked now blocks selection only, a selected chip at the limit stays toggleable (Selected story proves the deselect click; Blocked proves the unselected chip ignores activation); explicit [data-theme=light] block makes the Light toolbar choice true on dark-preference systems; stories assert onToggle/onRemove/onClick wiring with fn spies. Viewport coverage: every story play walks all five doc-4 widths by resizing its own iframe (page.viewport; a probe proved documentElement.clientWidth equals each width), overflow asserted at each, in all four locale projects - a twenty-project locale-by-viewport matrix was tried first and rejected: all twenty Vite servers share one plugin cacheDir (random Failed-to-resolve corruption) and twenty Chromiums OOM the 4-CPU container; the four-project form with runtime resize keeps one browser per locale. Checks re-run in the dev container, all exit 0: format:check, lint, typecheck, node --test scripts/ (30), npm test (61: node 5, 14 stories x 4 locales), next build.
+
+decision-4 (CSS architecture: global tokens, colocated component styles) is accepted by the Product Owner saying so in chat on 15 December 2026 - the second of the two acceptance routes, direct statement rather than draft promotion. The record status is now accepted; the specification it carries is the controlling one for TASK-14, TASK-15, TASK-16 and the page tickets.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
