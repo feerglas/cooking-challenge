@@ -14,8 +14,11 @@ import { defineConfig } from "drizzle-kit";
  * no column or table constraint can express them.
  *
  * DIRECT_URL comes from the environment: the dev Compose service passes
- * `.env.local` through `env_file`, and a hosted run exports the branch's
- * direct connection string first.
+ * `.env.local` through `env_file` for local runs, while the hosted
+ * branches migrate through `npm run db:migrate:preview` and `npm run
+ * db:migrate:prod`, which take DIRECT_URL from `.env.preview` and
+ * `.env.prod` alone — written by `npm run env:pull:preview` and `npm
+ * run env:pull:prod` (TASK-22), never from an exported variable.
  */
 export default defineConfig({
   dialect: "postgresql",

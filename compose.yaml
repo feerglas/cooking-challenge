@@ -39,6 +39,11 @@ services:
       # downloads its chromium build here, and a named volume keeps that
       # multi-hundred-megabyte download across container recreations.
       - playwright-browsers:/root/.cache/ms-playwright
+      # The Vercel CLI's login state (TASK-22): `vercel login` writes its
+      # auth under the XDG data directory, and one-off containers — every
+      # pull and every hosted migration runs in one — keep reading it from
+      # this named volume, so the one-time browser login survives them.
+      - vercel-cli:/root/.local/share/com.vercel.cli
     # Prints the pinned version on start, then stays up for
     # `docker compose exec dev ...`; one-off commands use
     # `docker compose run --rm dev <cmd>` instead.
@@ -70,5 +75,8 @@ services:
 
 volumes:
   playwright-browsers:
+  # The Vercel CLI's auth state (the dev service): survives container
+  # recreation, keeping the one-time `vercel login` alive.
+  vercel-cli:
   # Postgres data (the db service): survives container recreation.
   db-data:

@@ -78,25 +78,39 @@ The Next.js application (decision-1, amended 14 December 2026: latest stable Nex
 | Production build     | `docker compose run --rm dev npm run build`                                            |
 | Format               | `docker compose run --rm dev npm run format` (rewrite) · `npm run format:check` (fail) |
 
-Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `npm test`, `npm run build:dev`, `npm run db:migrate` and `npm run db:generate` route the same way through `scripts/dev-tasks.sh`: outside the dev container each starts a one-off container that exits with its result, and `build:dev` builds the image; inside, `npm test` installs the Playwright browser into the cache volume and runs Vitest directly — there is no pretest hook, so a host-side `npm test` downloads no browser — while `db:migrate` and `db:generate` run drizzle-kit directly, the first refusing early when `DIRECT_URL` is unset. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
+Both server scripts work in either place: inside the dev container `scripts/dev-server.sh` starts the server directly, and anywhere else it starts a one-off dev container with the port published. The script tells the two apart through the `DEV_CONTAINER` marker the Compose dev service sets, never by probing the machine. `npm test`, `npm run build:dev`, `npm run db:migrate`, `npm run db:generate`, `npm run db:migrate:preview`, `npm run db:migrate:prod`, `npm run env:pull:preview` and `npm run env:pull:prod` route the same way through `scripts/dev-tasks.sh`: outside the dev container each starts a one-off container that exits with its result, and `build:dev` builds the image; inside, `npm test` installs the Playwright browser into the cache volume and runs Vitest directly — there is no pretest hook, so a host-side `npm test` downloads no browser — `db:migrate` and `db:generate` run drizzle-kit directly, the first refusing early when `DIRECT_URL` is unset, the hosted migrate commands read their own env file (see [Database](#database)), and the pulls run the Vercel CLI. `next dev` re-adds a `nextjs-agent-rules` block to `AGENTS.md`; committing it keeps the tree clean.
 
 ### Database
 
 Development data lives in PostgreSQL 17 (decision-1): a local container here, Neon in Preview and Production.
 
-| What                     | How                                                            |
-| ------------------------ | -------------------------------------------------------------- |
-| Start the local database | `docker compose up -d db`                                      |
-| Check it became healthy  | `docker compose ps db`                                         |
-| Open a SQL shell         | `docker compose exec db psql -U postgres -d cooking_challenge` |
-| Apply migrations         | `npm run db:migrate`                                           |
-| Generate migrations      | `npm run db:generate` (after a change to `src/db/schema.ts`)   |
+| What                        | How                                                            |
+| --------------------------- | -------------------------------------------------------------- |
+| Start the local database    | `docker compose up -d db`                                      |
+| Check it became healthy     | `docker compose ps db`                                         |
+| Open a SQL shell            | `docker compose exec db psql -U postgres -d cooking_challenge` |
+| Apply migrations (local)    | `npm run db:migrate`                                           |
+| Pull Preview's variables    | `npm run env:pull:preview` (one-time login and link below)     |
+| Pull Production's variables | `npm run env:pull:prod` (one-time login and link below)        |
+| Migrate the preview branch  | `npm run db:migrate:preview`                                   |
+| Migrate production          | `npm run db:migrate:prod`                                      |
+| Generate migrations         | `npm run db:generate` (after a change to `src/db/schema.ts`)   |
 
-Copy `.env.example` to `.env.local` (git-ignored) for the connection values. The database host is `db`, the Compose service name: the application runs in a container, where `localhost` would not reach it. The published port `127.0.0.1:5432` is for inspecting the database from this machine only. The dev Compose service also passes `.env.local` into the container as environment variables, so `npm test` and `npm run db:migrate` see `DATABASE_URL` and `DIRECT_URL` — Next.js reads the file itself, Vitest and drizzle-kit do not. Preview and Production take their values from the Vercel app project — the Neon integration sets `DATABASE_URL` and `DIRECT_URL`, while `SITE_URL` and `RATE_LIMIT_SALT` are set by hand; the Storybook project carries none, being a static build.
+Copy `.env.example` to `.env.local` (git-ignored) for the connection values. The database host is `db`, the Compose service name: the application runs in a container, where `localhost` would not reach it. The published port `127.0.0.1:5432` is for inspecting the database from this machine only. The dev Compose service also passes `.env.local` into the container as environment variables, so `npm test` and `npm run db:migrate` see `DATABASE_URL` and `DIRECT_URL` — Next.js reads the file itself, Vitest and drizzle-kit do not. Preview and Production take their values from the Vercel app project — the Neon integration sets `DATABASE_URL` and `DIRECT_URL`, while `SITE_URL` and `RATE_LIMIT_SALT` are set by hand; the Storybook project carries none, being a static build. Those hosted values live in two git-ignored files beside `.env.local`, written by the pulls below: `.env.preview` and `.env.prod`, each carrying the same four variables for its environment.
 
 The schema lives in `src/db/schema.ts` (Drizzle), every table is reached through the one data-access module `src/db/index.ts` — it connects with the pooled `DATABASE_URL` and prepared statements disabled, and nothing outside `src/db` may import the driver or the ORM, which ESLint enforces — and the migrations are the committed SQL files under `drizzle/`. The tests apply those migrations themselves, so `npm test` needs only the `db` service running.
 
-**Migrations are a deliberate pre-release step** (decision-1): never during a Vercel build, never concurrently. Before promoting a release, run `npm run db:migrate` with `DIRECT_URL` pointing at Neon's **`preview` branch first**, verify the preview deployment, then point it at **`main`** and run it again. Set the variable in `.env.local` or export it on the command that runs the script; the sandbox's network is closed, so this step runs on your machine, not from an agent session. Locally the same command applies the committed migrations to the `db` container, and a second run applies nothing.
+**Migrations are a deliberate pre-release step** (decision-1): preview first, then prod — never during a Vercel build, never concurrently. Before promoting a release, run `npm run db:migrate:preview`, which applies the committed migrations to Neon's **`preview` branch** through `DIRECT_URL` from `.env.preview`; verify the preview deployment, then run `npm run db:migrate:prod`, which does the same against **`main`** through `.env.prod`. Each command takes `DIRECT_URL` from its own file alone: a missing file refuses, and so does a file without `DIRECT_URL` — never a fallback to the local value. A repeat run on either applies nothing.
+
+**One-time setup for the two hosted files** (TASK-22). The Vercel CLI is pinned as a devDependency, so every step runs through the dev container:
+
+1. `docker compose run --rm dev npx vercel login` — the CLI prints a URL; open it in your browser and sign in. The login state is kept on the `vercel-cli` named volume, so the one login survives one-off containers.
+2. `docker compose run --rm dev npx vercel link` — pick your team and the **`cooking-challenge`** project, the app project whose variables the pulls read; the Storybook project carries none. This writes `.vercel/repo.json`, a repository link naming that one project — project identity only — and it is committed, so a fresh clone keeps the pull path.
+3. `npm run env:pull:preview` and `npm run env:pull:prod` write `.env.preview` and `.env.prod` from the linked project's variables.
+
+Then check each pulled file: it must carry all four variables — `DATABASE_URL`, `DIRECT_URL`, `SITE_URL`, `RATE_LIMIT_SALT` — as real values. The exception is a variable stored as a **Secret (Sensitive)**: Secret values are write-only in Vercel and never returned by a pull, so the CLI keeps what the file already holds or writes a placeholder. Replace any placeholder by hand — the connection strings from the Neon branch pages, the rest from the Vercel dashboard. Filling the whole file by hand the same way is the fallback if you would rather not log in at all. Nothing secret is committed: both files are git-ignored, and `.env.example` stays the local template.
+
+The pulls and the two migrate commands are environment-agnostic like every routed script: from the repository root each starts a one-off dev container, and from an agent session each runs in the dev container directly, provided the Neon host (for migrations) and `vercel.com` (for pulls) are allowed in the sandbox network policy. `npm run db:migrate` stays the local command: it applies the committed migrations to the `db` container from `.env.local`, and a second run applies nothing.
 
 ### Dependencies and the settle window
 
