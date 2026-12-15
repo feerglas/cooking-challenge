@@ -1,7 +1,7 @@
 ---
-id: DRAFT-9
+id: TASK-25
 title: Let a creator build a challenge
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
 updated_date: '2026-12-14T14:19:49Z'
@@ -16,6 +16,7 @@ documentation:
   - doc-6
   - decision-3
 type: feature
+ordinal: 3000
 ---
 
 ## Description

@@ -1,7 +1,7 @@
 ---
-id: DRAFT-14
+id: TASK-28
 title: Add the origin check and rate limiter to challenge creation
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
 updated_date: '2026-12-13T10:16:49Z'
@@ -12,6 +12,7 @@ documentation:
   - doc-3
   - decision-1
 type: feature
+ordinal: 2500
 ---
 
 ## Description
