@@ -124,7 +124,7 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
       # writes a placeholder; README says how to check. Requires the
       # one-time `vercel login`, kept on the compose vercel-cli
       # volume, and the one-time `vercel link`, whose
-      # .vercel/project.json is committed.
+      # .vercel/repo.json is committed.
       case "$name" in
         env:pull:preview)
           exec vercel env pull .env.preview --environment=preview --yes "$@"

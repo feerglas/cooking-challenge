@@ -353,7 +353,7 @@ test("the compose dev service keeps the Vercel CLI's auth state on a named volum
 
 test(".vercel stays committable while the hosted env files stay ignored", async () => {
   const gitignore = await readFile(join(ROOT, ".gitignore"), "utf8");
-  // The one-time `vercel link` writes .vercel/project.json — project
+  // The one-time `vercel link` writes .vercel/repo.json — project
   // identity only, no credentials — and a fresh clone keeps the pull
   // path only if that file is committed. The two hosted files carry
   // real connection strings and the salt, and the .env* rule already

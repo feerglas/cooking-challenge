@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T08:05:38Z'
+updated_date: '2026-12-15T08:47:34Z'
 labels:
   - database
 dependencies:
@@ -25,7 +25,7 @@ The pre-release migration step decision-1 defines — apply the committed migrat
 
 This ticket turns each branch's migration into one command that reads its file: `npm run db:migrate:preview` and `npm run db:migrate:prod`. Both are environment-agnostic, like every other routed npm script: from the repository root they start the one-off dev container (decision-2), and from an agent session they run inside it once the Neon host is allowed in the sandbox network policy — the deliberate escape hatch decision-1 already records. The order stays law: preview first, then prod, never during a Vercel build, never concurrently. Each migrate command takes DIRECT_URL from its file alone: a file that exists without DIRECT_URL refuses before anything runs, and the ambient local DIRECT_URL the dev container carries is never a fallback — a partial file must not quietly migrate the local database while the operator believes they touched preview.
 
-Reading the four variables out of dashboards by hand is not wanted either — the Product Owner asked for the pull on 15 December 2026. The Vercel CLI joins the pinned toolchain as a devDependency under the settle window, runnable through the dev container like everything else. After a one-time `vercel login` and a one-time `vercel link` — whose `.vercel/project.json` carries only project identity and is committed, so a fresh clone keeps the pull path — `npm run env:pull:preview` and `npm run env:pull:prod` write the two files straight from the linked project's variables: the Neon integration's DATABASE_URL and DIRECT_URL, TASK-18's hand-set SITE_URL and RATE_LIMIT_SALT. A variable marked Sensitive in the dashboard is excluded from a pull until the documented flag is used; the README says how the Product Owner checks each file carries all four. The one-time login must survive one-off containers, so the CLI's auth state is kept on a named volume, like the Playwright browser cache before it.
+Reading the four variables out of dashboards by hand is not wanted either — the Product Owner asked for the pull on 15 December 2026. The Vercel CLI joins the pinned toolchain as a devDependency under the settle window, runnable through the dev container like everything else. After a one-time `vercel login` and a one-time `vercel link` — whose `.vercel/repo.json` — the repository link the CLI writes, naming the one project — carries only project identity and is committed, so a fresh clone keeps the pull path — `npm run env:pull:preview` and `npm run env:pull:prod` write the two files straight from the linked project's variables: the Neon integration's DATABASE_URL and DIRECT_URL, TASK-18's hand-set SITE_URL and RATE_LIMIT_SALT. A variable marked Sensitive in the dashboard is never returned by a pull — Secret values are write-only in Vercel, so the CLI keeps what the file already holds or writes a placeholder — and the README says how the Product Owner checks each file carries all four real values and completes any placeholder by hand. The one-time login must survive one-off containers, so the CLI's auth state is kept on a named volume, like the Playwright browser cache before it.
 
 The Product Owner's part, stated here because no agent can do it: the one-time browser login to Vercel, the one-time link of this repository to the Vercel project, and — when the in-session path is used — allowing the Neon host and vercel.com in the sandbox network policy. Writing the two files is then one pull command each, from the repository root or inside a session; hand-copying from the Neon branch pages remains the fallback. Nothing secret is committed: `.env.example` stays the local template, the two hosted files are git-ignored, and the new migrate commands refuse with a message naming the missing file instead of silently doing nothing.
 
@@ -126,6 +126,64 @@ Architect findings answered, 15 December 2026 (comment #2):
 1. Fixed: the link is now pinned — the Product Owner runs the one-time link beside the one-time login, and its .vercel/project.json carries only project identity and is committed, so a fresh clone keeps the pull path; the documentation criterion (AC #6) names the link too.
 2. Fixed: AC #1 now states each migrate command takes DIRECT_URL from its file alone and refuses when the file exists without it, never falling back to the ambient local DIRECT_URL the dev container carries, and the description records why: a partial file must not quietly migrate the local database while the operator believes they touched preview.
 3. Fixed: AC #8 extends the dated amendment to decision-1 to record the two hosted files, their four variables and the pulls that write them in the record's Environment variables section as well, beside .env.local and .env.example, so the record and the README cannot drift apart.
+
+---
+
+author: @security
+created: 2026-12-15T08:09:56Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] compose.yaml:36-46 mounts the persistent Vercel credential into every dev-container command, so a compromised dependency or test could read and exfiltrate a token with account-wide access even when the command is unrelated to Vercel. Scope that volume to a dedicated service used only for login, link and env pulls, or otherwise mount it only for those commands.
+
+---
+
+author: @reviewer
+created: 2026-12-15T08:10:08Z
+
+---
+
+Verdict: pass
+
+---
+
+author: @architect
+created: 2026-12-15T08:17:14Z
+
+---
+
+Verdict: pass
+
+1. [suggestion] Ticket description, the "Reading the four variables out of dashboards by hand" paragraph: it says a Sensitive-marked variable is "excluded from a pull until the documented flag is used", but this change delivers the opposite and no such flag exists — README's check step (Database, "Then check each pulled file"), the amended decision-1 and the env:pull comment in scripts/dev-tasks.sh all say Secret (Sensitive) values are write-only and never returned, completed by hand. The Product Owner will read the description while doing their one-time part, so raise the correction with them in the final summary (accepted text changes only on their say-so) rather than leave the ticket contradicting the record it amended.
+
+2. [suggestion] decision-1's amendment, README's setup step 2 and docs/setup.md all state that .vercel/project.json "is committed", but the link file does not exist yet: no .vercel/ is in the tree while the two env files already sit beside it, and the one-time link is the Product Owner's pending part (AC #7 unchecked). End the final summary's how-to-try with committing the link file once they have linked, so the record's present-tense claim is true the day the ticket closes.
+
+---
+
+author: @developer
+created: 2026-12-15T08:18:45Z
+
+---
+
+Review findings answered, 15 December 2026.
+
+From the security review (comment #5):
+1. Not fixed, filed as follow-up instead: the accepted specification pins the CLI as runnable through the one dev container (description: "runnable through the dev container like everything else"; AC #4: the login "survives one-off dev containers"), so a dedicated vercel-only service is outside this ticket. The exposure is bounded by the settle window, npm 11 denying install scripts by default, and, in agent sessions, the closed sandbox network blocking egress to hosts the policy does not allow. DRAFT-22 proposes the scoping; the Product Owner decides.
+
+From the architect review (comment #7):
+2. Not fixed in the accepted text, raised with the Product Owner instead: no flag exists that includes Secret (Sensitive) values in a pull — they are write-only in Vercel — so README, the decision-1 amendment and the wrapper comment record the real behavior (the pull keeps the local value or writes a placeholder, completed by hand). The description "until the documented flag is used" sentence will be corrected only on the Product Owner say-so, per the acceptance rule; it is raised with them now.
+3. Agreed, planned: .vercel/project.json exists only once the Product Owner runs the one-time vercel link — nothing else creates it — and it will be committed on this ticket branch the moment it appears, so the record present-tense claim is true the day the ticket closes; the final summary how-to-try ends with that commit.
+
+---
+
+author: @developer
+created: 2026-12-15T08:37:20Z
+
+---
+
+Product Owner decisions while re-adding the Vercel variables, 15 December 2026: all four variables (DATABASE_URL, DIRECT_URL, SITE_URL, RATE_LIMIT_SALT) are re-added to both environments as Config, not Sensitive, so the pulls write complete files with no placeholders. Preview SITE_URL is deliberately a placeholder (the production URL): every preview deployment has its own per-PR URL and its challenges live in the Neon preview branch, so a fixed origin cannot be the share-link origin there. The consequence is recorded on DRAFT-10: the share-link ticket must resolve the origin from VERCEL_URL in previews regardless of SITE_URL, with a dated note on decision-1 when implemented. Each environment carries its own fresh RATE_LIMIT_SALT (openssl rand -hex 32), safe because nothing depends on the old value and the hosted tables do not exist yet.
 
 ---
 <!-- COMMENTS:END -->

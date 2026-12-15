@@ -4,7 +4,7 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-14T14:13:55Z'
+updated_date: '2026-12-15T08:37:15Z'
 labels:
   - security
   - frontend
@@ -24,9 +24,11 @@ type: feature
 <!-- SECTION:DESCRIPTION:BEGIN -->
 The creator finishes a challenge, gets a link, sends it, and the recipient opens a read-only view of a challenge that can no longer change. Anyone with the link may open it and it never expires, so the URL is the only secret and the view must keep it out of indexes and referrers.
 
-The creation write in the creator-flow ticket already stored the token; this ticket reads it, builds the `/c/<token>` view and sets the response headers. The origin check and the rate limiter are the abuse-controls ticket, which lands first so no public deployment is unthrottled.
+The creation write in the creator-flow ticket already stored the token; this ticket reads it, builds the /c/<token> view and sets the response headers. The origin check and the rate limiter are the abuse-controls ticket, which lands first so no public deployment is unthrottled.
 
 Each course shows its stored illustration character - picked by the creator, or resolved at creation when left on Auto. The view never re-picks, so the recipient always sees exactly the challenge the creator sent. The character renders through the illustration chooser ticket, TASK-16, because every composed component needs a story.
+
+Share-link origin constraint, decided by the Product Owner on 15 December 2026 while re-adding the Vercel variables (TASK-22): the hosted environments carry SITE_URL in Production and Preview both, but the Preview value is a placeholder - every preview deployment has its own per-PR URL and its challenges live in the Neon preview branch, so a fixed origin would produce links that 404. This ticket must therefore resolve the share-link origin from VERCEL_URL in previews regardless of SITE_URL, and from SITE_URL in production; that reverses decision-1's literal fallback wording for Previews and needs a dated note on the record when implemented.
 
 Out of scope: analytics, link revocation or expiry, any recipient identity, and the abuse controls.
 
