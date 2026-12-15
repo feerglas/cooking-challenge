@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "sh scripts/dev-tasks.sh test",
     "db:migrate": "sh scripts/dev-tasks.sh db:migrate",
+    "db:seed": "sh scripts/dev-tasks.sh db:seed",
     "db:migrate:preview": "sh scripts/dev-tasks.sh db:migrate:preview",
     "db:migrate:prod": "sh scripts/dev-tasks.sh db:migrate:prod",
     "env:pull:preview": "sh scripts/dev-tasks.sh env:pull:preview",
@@ -48,6 +49,7 @@
     "prettier": "^3.10.2",
     "storybook": "11.0.4",
     "tailwindcss": "^4.3.5",
+    "tsx": "4.23.15",
     "typescript": "^5.9.3",
     "vercel": "69.1.0",
     "vitest": "^4.1.12"

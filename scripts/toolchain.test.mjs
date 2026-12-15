@@ -137,6 +137,7 @@ test("test, build:dev and database scripts route through the dev-tasks wrapper",
     "test",
     "build:dev",
     "db:migrate",
+    "db:seed",
     "db:generate",
     "db:migrate:preview",
     "db:migrate:prod",
@@ -313,6 +314,15 @@ test("the compose dev service passes .env.local into the container", async () =>
   assert.ok(compose.includes("env_file:"));
   assert.match(compose, /path: \.env\.local/);
   assert.match(compose, /required: false/);
+});
+
+test("tsx is an exact dev dependency for the seed CLI", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // TASK-20: npm run db:seed runs the TypeScript seed CLI through tsx
+  // inside the dev container; declaring the runner directly keeps it
+  // from depending on drizzle-kit's transitive copy through hoisting.
+  assert.ok(pkg.devDependencies.tsx, "tsx must be a dev dependency");
+  assert.match(pkg.devDependencies.tsx, /^\d+\.\d+\.\d+$/);
 });
 
 test("the Vercel CLI is an exact dev dependency", async () => {

@@ -4,7 +4,7 @@
 # routes the servers.
 #
 # `npm test`, `npm run build:dev`, `npm run db:migrate`, `npm run
-# db:generate`, `npm run db:migrate:preview`, `npm run
+# db:seed`, `npm run db:generate`, `npm run db:migrate:preview`, `npm run
 # db:migrate:prod`, `npm run env:pull:preview` and `npm run
 # env:pull:prod` all route through this script. The dev Compose service
 # marks everything it runs with DEV_CONTAINER (see compose.yaml), so:
@@ -55,10 +55,10 @@
 set -eu
 
 case "${1:-}" in
-  test|build:dev|db:migrate|db:generate|db:migrate:preview|db:migrate:prod|env:pull:preview|env:pull:prod)
+  test|build:dev|db:migrate|db:seed|db:generate|db:migrate:preview|db:migrate:prod|env:pull:preview|env:pull:prod)
     ;;
   *)
-    echo "usage: npm test | npm run build:dev | npm run db:migrate | npm run db:generate | npm run db:migrate:preview | npm run db:migrate:prod | npm run env:pull:preview | npm run env:pull:prod" >&2
+    echo "usage: npm test | npm run build:dev | npm run db:migrate | npm run db:seed | npm run db:generate | npm run db:migrate:preview | npm run db:migrate:prod | npm run env:pull:preview | npm run env:pull:prod" >&2
     exit 2
     ;;
 esac
@@ -87,6 +87,12 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
         exit 1
       fi
       exec drizzle-kit migrate "$@"
+      ;;
+    db:seed)
+      # TASK-20: the TypeScript seed CLI runs through the pinned tsx
+      # runner inside the dev container, with the pooled DATABASE_URL the
+      # dev service exports from .env.local.
+      exec tsx scripts/seed.ts "$@"
       ;;
     db:migrate:preview|db:migrate:prod)
       # The hosted migrations (decision-1, TASK-22): DIRECT_URL comes
@@ -160,7 +166,7 @@ case "$name" in
   build:dev)
     exec docker compose build dev
     ;;
-  db:migrate|db:generate|db:migrate:preview|db:migrate:prod)
+  db:migrate|db:seed|db:generate|db:migrate:preview|db:migrate:prod)
     exec docker compose run --rm dev npm run "$name" -- "$@"
     ;;
   env:pull:preview|env:pull:prod)
