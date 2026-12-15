@@ -3,11 +3,11 @@ id: TASK-22
 title: >-
   Run the hosted migrations through .env.preview and .env.prod, pulled from
   Vercel
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T08:50:44Z'
+updated_date: '2026-12-15T08:50:48Z'
 labels:
   - database
 dependencies:
