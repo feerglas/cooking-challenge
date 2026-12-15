@@ -9,5 +9,19 @@
     "body": "This fixture proves that translations, the five viewports and the mocked Next.js navigation work before any real component exists.",
     "pathnameLabel": "Pathname",
     "localeLabel": "Locale"
+  },
+  "ui": {
+    "create": "Create challenge",
+    "createOwn": "Create your own challenge",
+    "addCourse": "Add course",
+    "removeCourse": "Remove course",
+    "addIngredients": "Add ingredients",
+    "add": "Add",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "creating": "Creating...",
+    "language": "Language",
+    "removeIngredient": "Remove {name}",
+    "courseLimitNote": "A challenge has at most 10 courses."
   }
 }

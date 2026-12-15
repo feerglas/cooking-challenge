@@ -1,1 +1,180 @@
 @import "tailwindcss";
+
+/*
+ * The global stylesheet of cooking-challenge. Architecture rule
+ * (Product Owner instruction, 14 December 2026): this file carries
+ * only what is genuinely global - the doc-6 design tokens, the light
+ * and dark theme switching, the app-wide focus rule and the body base.
+ * Styles that belong to one component live in a CSS file colocated
+ * with that component under src/components/<Name>/, imported by the
+ * component itself; the doc-6 motion animations land there too, with
+ * the component that plays them.
+ */
+
+:root {
+  /* Colour roles (doc-6, light theme). */
+  --page: #fff5e5;
+  --surface: #fffdf8;
+  --subtle: #f8ecda;
+  --selected: #ffda76;
+  --ink: #352018;
+  --muted: #695145;
+  --primary: #ab3516;
+  --hover: #85280f;
+  --on-primary: #ffffff;
+  --ui: #866750;
+  --line: #e6cdab;
+  --error: #a51443;
+  --success: #096245;
+  --skeleton: #e9d8c2;
+
+  /*
+   * Illustration colours (doc-6). The characters keep their fills in
+   * both themes; only the scene washes darken. TASK-16 consumes these.
+   */
+  --pen: #38211b;
+  --tomato: #ff7656;
+  --pea: #a8d86c;
+  --basil: #61c39a;
+  --lemon: #ffda76;
+  --cream: #fff5e5;
+  --blush: #ec6547;
+  --wash-a: #ffdfcb;
+  --wash-b: #dcf1d3;
+  --wash-c: #fff0b8;
+
+  /* Typography (doc-6): one stack, no webfont. */
+  --body: 400 16px/24px system-ui, sans-serif;
+  --label: 600 16px/24px system-ui, sans-serif;
+  --title: 600 20px/28px system-ui, sans-serif;
+  --brand: 800 20px/28px system-ui, sans-serif;
+  --heading: 700 24px/32px system-ui, sans-serif;
+  --tight: -0.035em;
+
+  /* Spacing on a 4 px unit (doc-6). */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+  --gutter: var(--s4);
+  --cap: 1024px;
+  --measure: 65ch;
+  --target: 44px;
+  --action: 48px;
+  --menu: 12rem;
+  --sketch: 144px;
+  --small-sketch: 112px;
+  --block: 144px;
+  --bar: 32px;
+
+  /* Shape, elevation, focus (doc-6). */
+  --card: 20px;
+  --corner: 8px;
+  --pill: 999px;
+  --lift: 0 var(--s1) 0 var(--line);
+  --ring: 2px;
+  --offset: 2px;
+}
+
+/*
+ * The dark theme (doc-6, espresso) follows the system preference; the
+ * design has no in-app switcher. [data-theme] exists so Storybook can
+ * review either theme on demand (every mockup shows them stacked).
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #211817;
+    --surface: #302321;
+    --subtle: #43312c;
+    --selected: #634414;
+    --ink: #fff4df;
+    --muted: #dfc7b5;
+    --primary: #ffab83;
+    --hover: #ffc5a4;
+    --on-primary: #381608;
+    --ui: #b89980;
+    --line: #594035;
+    --error: #ff9db6;
+    --success: #87e3b2;
+    --skeleton: #493631;
+    --wash-a: #61382d;
+    --wash-b: #344b39;
+    --wash-c: #594326;
+  }
+}
+
+[data-theme="dark"] {
+  --page: #211817;
+  --surface: #302321;
+  --subtle: #43312c;
+  --selected: #634414;
+  --ink: #fff4df;
+  --muted: #dfc7b5;
+  --primary: #ffab83;
+  --hover: #ffc5a4;
+  --on-primary: #381608;
+  --ui: #b89980;
+  --line: #594035;
+  --error: #ff9db6;
+  --success: #87e3b2;
+  --skeleton: #493631;
+  --wash-a: #61382d;
+  --wash-b: #344b39;
+  --wash-c: #594326;
+}
+
+/*
+ * The explicit light block matters on a dark-preference system: the
+ * story wrapper reasserts the light values over the dark :root, so the
+ * Light toolbar choice really renders light wherever it is reviewed.
+ */
+[data-theme="light"] {
+  --page: #fff5e5;
+  --surface: #fffdf8;
+  --subtle: #f8ecda;
+  --selected: #ffda76;
+  --ink: #352018;
+  --muted: #695145;
+  --primary: #ab3516;
+  --hover: #85280f;
+  --on-primary: #ffffff;
+  --ui: #866750;
+  --line: #e6cdab;
+  --error: #a51443;
+  --success: #096245;
+  --skeleton: #e9d8c2;
+  --wash-a: #ffdfcb;
+  --wash-b: #dcf1d3;
+  --wash-c: #fff0b8;
+}
+
+/*
+ * Viewport rules (doc-4): from the tablet width up, the heading and
+ * the gutter grow and the skeleton bar thickens; nothing else in these
+ * components changes between viewports.
+ */
+@media (min-width: 768px) {
+  :root {
+    --heading: 700 30px/40px system-ui, sans-serif;
+    --gutter: var(--s6);
+    --bar: 40px;
+  }
+}
+
+/*
+ * Focus is always visible (doc-6): a 2 px primary ring with a 2 px
+ * offset on every interactive element, in both themes.
+ */
+:focus-visible {
+  outline: var(--ring) solid var(--primary);
+  outline-offset: var(--offset);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: var(--body);
+}

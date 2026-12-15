@@ -38,6 +38,23 @@ const withIntl: Decorator = (Story, context) => {
   );
 };
 
+// doc-6 fixes a light and a dark theme. The application follows the
+// system preference; stories get an explicit theme on a wrapper, so
+// every story can be reviewed in either theme, the way every mockup
+// under docs/design/ shows them stacked.
+const withTheme: Decorator = (Story, context) => {
+  const theme = context.globals.theme === "dark" ? "dark" : "light";
+
+  return (
+    <div
+      data-theme={theme}
+      className="min-h-full bg-[var(--page)] text-[var(--ink)]"
+    >
+      <Story />
+    </div>
+  );
+};
+
 const preview: Preview = {
   globalTypes: {
     locale: {
@@ -53,9 +70,22 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    theme: {
+      description:
+        "Colour theme for every story (doc-6: light and dark; the app itself follows the system).",
+      toolbar: {
+        icon: "mirror",
+        items: [
+          { value: "light", title: "Light", right: "light" },
+          { value: "dark", title: "Dark", right: "dark" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     locale: routing.defaultLocale,
+    theme: "light",
     // Open every story at the doc-4 base case: mobile-first review starts
     // at the narrowest width, and the automated a11y check runs there too.
     // The viewport toolbar still switches to any preset.
@@ -101,7 +131,7 @@ const preview: Preview = {
     // (doc-2 item 4 requires accessibility checks to pass).
     a11y: { test: "error" },
   },
-  decorators: [withIntl],
+  decorators: [withTheme, withIntl],
 };
 
 export default preview;
