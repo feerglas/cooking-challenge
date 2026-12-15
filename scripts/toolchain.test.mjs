@@ -43,6 +43,11 @@
 // mounts it with the markers the wrapper routes on and a profile that
 // keeps bare `docker compose up -d` from ever starting it.
 //
+// TASK-26 adds the CI workflow facts: it runs on pull requests and pushes to
+// main, installs with npm ci and the Node version from .nvmrc under the
+// committed .npmrc, provides PostgreSQL 17 as a service container for the
+// data-access tests, and runs format:check, lint, typecheck, tests and build.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -438,4 +443,89 @@ test("eslint keeps the database driver and ORM inside src/db", async () => {
   assert.ok(eslint.includes("no-restricted-imports"));
   assert.ok(eslint.includes("drizzle-orm"));
   assert.ok(eslint.includes("postgres"));
+});
+
+const readCiWorkflow = () =>
+  readFile(join(ROOT, ".github/workflows/ci.yml"), "utf8");
+
+test("the CI workflow runs on pull requests and on main", async () => {
+  const workflow = await readCiWorkflow();
+  // TASK-26 AC #1: every pull request is checked, and main is checked on
+  // every push, so a merged change cannot break the default branch unseen.
+  assert.match(workflow, /^on:\n(?: {2}.*\n)*? {2}pull_request:/m);
+  assert.match(
+    workflow,
+    /^ {2}push:\n {4}branches:\n {6}- main$/m,
+    "the workflow must also run on pushes to main",
+  );
+});
+
+test("the CI workflow installs with npm ci on the .nvmrc Node pin", async () => {
+  const workflow = await readCiWorkflow();
+  // TASK-26 AC #3: npm ci runs at the repository root, where the committed
+  // .npmrc (min-release-age=3) applies, on the Node version .nvmrc pins.
+  assert.match(workflow, /uses:\s*actions\/setup-node@/);
+  assert.match(workflow, /node-version-file:\s*\.nvmrc/);
+  assert.match(workflow, /run:\s*npm ci\s*$/m);
+  assert.doesNotMatch(
+    workflow,
+    /run:\s*npm (?:install|i)\b/,
+    "CI must install from the lockfile with npm ci",
+  );
+});
+
+test("the CI workflow provides Postgres 17 for the database tests", async () => {
+  const workflow = await readCiWorkflow();
+  const lines = workflow.split("\n");
+  const start = lines.findIndex((line) => line === "      postgres:");
+  assert.ok(start !== -1, "the workflow has no postgres service");
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 6) break;
+    block.push(line);
+  }
+  // TASK-26 AC #4: PostgreSQL 17 matches Compose and Neon (decision-1), a
+  // healthcheck makes the job wait for readiness, and the port is published
+  // on localhost for the tests that run as steps on the runner.
+  assert.ok(
+    block.some((line) => line.trim() === "image: postgres:17-alpine"),
+    "the service must pin postgres:17-alpine",
+  );
+  assert.ok(
+    block.some((line) => line.includes("pg_isready")),
+    "the Postgres service must define a pg_isready healthcheck",
+  );
+  assert.ok(
+    block.some((line) => line.includes("- 5432:5432")),
+    "the Postgres port must be published to the runner",
+  );
+  assert.match(
+    workflow,
+    /DATABASE_URL: postgres:\/\/postgres:postgres@localhost:5432\/cooking_challenge/,
+  );
+  assert.match(
+    workflow,
+    /DIRECT_URL: postgres:\/\/postgres:postgres@localhost:5432\/cooking_challenge/,
+  );
+});
+
+test("the CI workflow runs every required check", async () => {
+  const workflow = await readCiWorkflow();
+  // TASK-26 AC #2 and the Definition of Done: every gate has a step, and
+  // DEV_CONTAINER tells scripts/dev-tasks.sh to run Vitest directly on the
+  // runner instead of trying to nest a Docker Compose container.
+  const commands = workflow.split("\n").map((line) => line.trim());
+  for (const command of [
+    "npm run format:check",
+    "npm run lint",
+    "npm run typecheck",
+    "npm test",
+    "npm run build",
+  ]) {
+    assert.ok(
+      commands.includes(`run: ${command}`),
+      `the workflow must run ${command}`,
+    );
+  }
+  assert.ok(commands.includes('DEV_CONTAINER: "1"'));
 });
