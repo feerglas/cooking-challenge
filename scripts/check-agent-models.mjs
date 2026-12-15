@@ -11,6 +11,7 @@ assert.equal(config.model, flash, "Unexpected project default");
 for (const [role, expected] of Object.entries({
   build: flash,
   ux: flash,
+  "tech-lead": `${flash}#high`,
   architect: "opencode-go/glm-5.3",
   reviewer: "opencode-go/glm-5.3",
   security: "opencode-go/kimi-k3.1-pro#high",

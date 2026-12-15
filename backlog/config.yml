@@ -19,7 +19,7 @@ definition_of_done:
   - "Automated tests cover the change and the full test suite passes; no test or check was weakened to get there"
   - "Lint, format, type checks and build pass"
   - "Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing"
-  - "Reviewed by someone other than the author; findings resolved"
+  - "Independent specialist reviews resolved, then tech-lead delivery review resolved (small: reviewer and developer completeness check)"
   - "No secrets or credentials added; new dependencies justified in the ticket"
   - "Affected documentation and decision records updated"
   - "Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets"

@@ -14,7 +14,7 @@ All three work on the files in this folder. The product itself is described in t
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [Workflow](docs/workflow.md)           | How a wish becomes working software, and what you do at each step                                                     |
 | [Quality gates](docs/quality-gates.md) | The board's columns and what a ticket must meet to move on                                                            |
-| [Team](docs/team.md)                   | The developer and the five roles: who writes and who reviews what                                                     |
+| [Team](docs/team.md)                   | The developer and six specialists: who writes and who reviews what                                                    |
 | [Setup](docs/setup.md)                 | How the board and the sandbox are built, the models, where things are stored, and how to rebuild or remove everything |
 
 ## Daily use
@@ -48,6 +48,8 @@ The board does not start by itself. After a reboot or a Docker restart, run `doc
 | See what it tried to reach on the network | `sbx policy log`                                                                  |
 
 `sbx run` opens opencode's chat window in the terminal. `--auto` lets the agent run commands without asking each time; it can only touch this folder and the inside of its sandbox.
+
+For a [cross-ticket check](docs/workflow.md#delivery-audits), ask Build: “Run a Technical Lead delivery audit.” Build calls the read-only lead and records the report in doc-7.
 
 ### Development container
 

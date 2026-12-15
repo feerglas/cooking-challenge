@@ -20,7 +20,7 @@ How the board, the dev container and the agent sandbox are built. For starting a
 
 ## Web access
 
-All six roles use OpenCode's [web search](https://opencode.ai/docs/websearch/) and `webfetch`. OpenCode may ask you to choose a search provider on first use. That is separate from Docker's network policy.
+All seven roles use OpenCode's [web search](https://opencode.ai/docs/websearch/) and `webfetch`. OpenCode may ask you to choose a search provider on first use. That is separate from Docker's network policy.
 
 If the sandbox blocks a search service or a source page, the agent asks you for the specific host and explains why. Review the hostname before running the supplied command **on your Mac**, not in OpenCode. For example, only if MDN is blocked and you approve:
 
@@ -35,6 +35,7 @@ This grants the whole `cooking-challenge` sandbox access to that host and port, 
 The developer (`build`) uses the project default in `opencode.json`. Each specialist has its own `model:` in `.opencode/agents/`:
 
 - Developer and `ux`: `opencode-go/deepseek-v4.1-flash`.
+- `tech-lead`: `opencode-go/deepseek-v4.1-flash#high` for both reviews and audits.
 - `architect` and `reviewer`: `opencode-go/glm-5.3`.
 - `security`: `opencode-go/kimi-k3.1-pro#high`.
 - `ui-designer`: `opencode/gpt-6.3-astra` outside Go, with [approval before each run](#ui-designer).
@@ -50,7 +51,17 @@ opencode debug agents | docker compose run --rm -T dev node scripts/check-agent-
 opencode models
 ```
 
-The first checks the project default and resolved role settings and prints all six assignments. The second lists available routes (look for the IDs above without `#high`). A listing does not prove live access. If a route is missing, report it and check the workspace, connection and region settings instead of substituting another provider.
+The first checks the project default and resolved role settings and prints all seven assignments. The second lists available routes (look for the IDs above without `#high`). A listing does not prove live access. If a route is missing, report it and check the workspace, connection and region settings instead of substituting another provider.
+
+## Technical Lead
+
+Ask Build to call `tech-lead` in a fresh session for a review or [delivery audit](workflow.md#delivery-audits). No manual model switch is needed. The [subagent](https://opencode.ai/docs/agents/) pins the high [variant](https://opencode.ai/docs/models/#variants). Its [permissions](https://opencode.ai/docs/permissions/) deny everything except project file discovery, selected reads, search and HTTPS fetch. The developer posts its verdict verbatim.
+
+The offline permissions command below also checks Build can delegate to the lead and that the lead cannot edit, run shell commands (including combined Backlog comment and status changes) or delegate. For a live exercise ask Build to have the lead assess three fictional releases needing a populated catalogue at first use, without posting to the board:
+
+1. Only migrations and local seed passed: block missing hosted ownership.
+2. A ticket covers both hosted seeds but depends on an unknown draft: flag ordering, not ownership.
+3. The prerequisite and seed tickets are Done in order and first use verified in Preview and Production: no seed finding.
 
 ## UI Designer
 
