@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-15T07:39:56Z'
-updated_date: '2026-12-15T08:50:18Z'
+updated_date: '2026-12-15T08:50:44Z'
 labels:
   - database
 dependencies:
@@ -211,5 +211,5 @@ Both first runs went through scripts/dev-tasks.sh inside the dev container, each
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 What changed: hosted migrations are two commands reading their own files. npm run db:migrate:preview / db:migrate:prod route through scripts/dev-tasks.sh like every npm script, take DIRECT_URL from .env.preview / .env.prod alone - refusing on a missing file or a missing value, never falling back to the local variable - and run drizzle-kit in the dev container (one-off from the repository root, direct in-session). npm run env:pull:preview / env:pull:prod write those files from the linked project through the Vercel CLI, pinned 69.1.0 under the settle window, its one-time login kept on the vercel-cli named volume; the link identity .vercel/repo.json is committed. decision-1 carries the dated amendment (all three clauses, the two hosted files in Environment variables); README, docs/setup.md, .env.example and drizzle.config.ts teach the new flow. No interface components, no mockup.
 Evidence: 11 new wrapper tests (routing, per-environment arguments, both refusals, the no-fallback DIRECT_URL recording) inside 56 toolchain tests - pass; full suite 51 files / 206 tests, lint, typecheck, format:check and build - all exit 0, rerun on the final state. AC #7 ran live from this session with the Neon hosts allowed: preview [✓], prod [✓], repeats no-op (42P06/42P07 NOTICEs) - output quoted in comment #10. Not run in-session: a live env pull (needs vercel.com in the policy; the Product Owner ran both pulls from the repository root, and each file carries all four Config variables).
-How to try: pull request <PR-LINK> - its Vercel preview builds unchanged, no page touches the database yet. From the repository root: npm run env:pull:preview, npm run db:migrate:preview (a repeat applies nothing), the same pair for prod; npm run db:migrate stays the local command. Leftover work: DRAFT-22 (auth-volume scoping, security review suggestion).
+How to try: pull request https://github.com/feerglas/cooking-challenge/pull/7 - its Vercel preview builds unchanged, no page touches the database yet. From the repository root: npm run env:pull:preview, npm run db:migrate:preview (a repeat applies nothing), the same pair for prod; npm run db:migrate stays the local command. Leftover work: DRAFT-22 (auth-volume scoping, security review suggestion).
 <!-- SECTION:FINAL_SUMMARY:END -->
