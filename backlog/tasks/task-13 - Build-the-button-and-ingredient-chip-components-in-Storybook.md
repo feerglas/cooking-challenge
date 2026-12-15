@@ -1,11 +1,11 @@
 ---
 id: TASK-13
 title: Build the button and ingredient-chip components in Storybook
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T06:43:48Z'
+updated_date: '2026-12-15T06:47:59Z'
 labels:
   - frontend
 dependencies: []
@@ -17,6 +17,7 @@ documentation:
   - doc-6
   - decision-4
 type: feature
+ordinal: 15000
 ---
 
 ## Description
@@ -51,7 +52,7 @@ Order: after the design proposal and Storybook. The creator flow needs this tick
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan

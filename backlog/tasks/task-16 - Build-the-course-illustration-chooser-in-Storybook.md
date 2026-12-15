@@ -1,11 +1,11 @@
 ---
 id: TASK-16
 title: Build the course illustration chooser in Storybook
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-14T13:31:16Z'
-updated_date: '2026-12-14T20:44:35Z'
+updated_date: '2026-12-15T06:51:20Z'
 labels:
   - frontend
 dependencies: []
@@ -18,6 +18,7 @@ documentation:
   - decision-3
   - decision-4
 type: feature
+ordinal: 18000
 ---
 
 ## Description
@@ -60,7 +61,7 @@ Order: after the illustration design acceptance recorded on DRAFT-9; before the 
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
