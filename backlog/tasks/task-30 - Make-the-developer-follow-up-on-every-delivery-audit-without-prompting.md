@@ -1,11 +1,11 @@
 ---
 id: TASK-30
 title: Make the developer follow up on every delivery audit without prompting
-status: In Progress
+status: In Review
 assignee:
   - '@cursor'
 created_date: '2026-12-15T12:22:15Z'
-updated_date: '2026-12-15T14:44:22Z'
+updated_date: '2026-12-15T14:44:45Z'
 labels:
   - process
   - agents
@@ -243,11 +243,11 @@ created: 2026-12-15T14:44:22Z
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Developer now follows up in-session, resumes interrupted work and checks doc-7 before starts and merges. The lead verifies release evidence between audits.
+Build now follows up in active sessions, resumes interrupted work and checks doc-7 before starts and merges. No scheduler or product change.
 
-#1–3/#7: preserved report and checkpoint, 10 keys (4 pending PO, 3 tracked, 3 resolved), 18 reciprocal comments on 9 active items; replay found zero missing. Git diff verified corrections to DRAFT-10/15/16/20 and comments only on approved tickets. #4–6/#8–9: fresh Build exercise resumed without duplication, distinguished privacy from archived namesakes and reused the promoted comment. Missing/stale evidence and deferral held release; verified fix passed. Explicit authorization lifted only F1 for R1, never F3, R2 or other criteria. Remedial and unrelated work proceeded. Verified actual promotion evidence in Git.
+#1–3/#7: preserved report and checkpoint, 10 keys (4 pending PO, 3 tracked, 3 resolved), 18 reciprocal comments across 9 items; replay found zero missing. Git diff verified four draft corrections and comments only on approved tickets. #4–6/#8–9: fresh Build exercise resumed without duplication, distinguished privacy from archived namesakes and reused the promoted comment. Missing/stale evidence and deferral held release; verified fix passed. Explicit authorization lifted only F1 for R1, never F3, R2 or other criteria. Unrelated and remedial work proceeded. Architecture, security and Technical Lead passed. Lead confirmed creator holds do not apply here.
 
-Passed: backlog doctor, git diff --check, npm run format:check, OpenCode reload, resolved model/permission checks and IDE diagnostics. Draft view --json unsupported; --plain succeeded. Tests, lint, typecheck and build not run locally: process/docs only (doc-2); no UI.
+Passed: Git promotion history, backlink checks, backlog doctor, git diff --check, npm run format:check, OpenCode reload, resolved model/permission checks and IDE diagnostics. Draft view --json unsupported; --plain succeeded. Tests, lint, typecheck and build not run locally: process/docs only (doc-2); no UI.
 
-Try: open Backlog doc-7 Follow-up; cross-check F1 on TASK-27. Run sbx run --name cooking-challenge, /new, follow docs/setup.md Audit follow-up exercises. PR/preview links follow review; app unchanged.
+Try: open Backlog doc-7 Follow-up and cross-check F1 on TASK-27. Run sbx run --name cooking-challenge, /new, follow docs/setup.md Audit follow-up exercises. [PR #15](https://github.com/feerglas/cooking-challenge/pull/15) · [Vercel preview](https://cooking-challenge-git-task-30-au-5ca02b-yves-tscherrys-projects.vercel.app) (unchanged app).
 <!-- SECTION:FINAL_SUMMARY:END -->
