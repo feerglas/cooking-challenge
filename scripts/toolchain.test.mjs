@@ -48,6 +48,12 @@
 // committed .npmrc, provides PostgreSQL 17 as a service container for the
 // data-access tests, and runs format:check, lint, typecheck, tests and build.
 //
+// TASK-27 adds the hosted-seed facts: the same workflow seeds the preview
+// branch on pull requests through PREVIEW_DATABASE_URL and main on pushes
+// through PROD_DATABASE_URL, running the unchanged npm run db:seed without
+// DIRECT_URL, env files or cross-secret fallback, and never during a Vercel
+// build.
+//
 // Run inside the dev container:
 //   docker compose run --rm dev node --test scripts/
 
@@ -531,4 +537,141 @@ test("the CI workflow runs every required check", async () => {
     );
   }
   assert.ok(commands.includes('DEV_CONTAINER: "1"'));
+});
+
+const workflowJob = (workflow, name) => {
+  const lines = workflow.split("\n");
+  const start = lines.findIndex((line) => line === `  ${name}:`);
+  assert.ok(start !== -1, `the workflow has no ${name} job`);
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) {
+      break;
+    }
+    block.push(line);
+  }
+  return block.join("\n");
+};
+
+const workflowSteps = (job) => {
+  const steps = [];
+  let current = null;
+  for (const line of job.split("\n")) {
+    if (line.startsWith("      - ")) {
+      if (current) steps.push(current.join("\n"));
+      current = [line];
+    } else if (current && (line.trim() === "" || line.startsWith("        "))) {
+      current.push(line);
+    }
+  }
+  if (current) steps.push(current.join("\n"));
+  return steps;
+};
+
+test("the hosted seed job runs beside the checks on the same events", async () => {
+  const workflow = await readCiWorkflow();
+  const job = workflowJob(workflow, "seed-catalogue");
+  // TASK-27 AC #1: the job lives in the workflow triggered by pull_request
+  // and push to main, the same events as the Vercel deployment, with no
+  // job-level condition narrowing it.
+  assert.match(job, /^ {4}runs-on: ubuntu-latest$/m);
+  assert.match(job, /^ {4}timeout-minutes: \d+$/m);
+  assert.doesNotMatch(
+    job,
+    /^ {4}if:/m,
+    "the seed job must not narrow the workflow triggers",
+  );
+  assert.match(job, /uses:\s*actions\/checkout@[0-9a-f]{40}\b/);
+  assert.match(job, /uses:\s*actions\/setup-node@[0-9a-f]{40}\b/);
+  assert.match(job, /node-version-file:\s*\.nvmrc/);
+  assert.match(job, /run:\s*npm ci\s*$/m);
+});
+
+test("the hosted seed job seeds preview and production from their own secrets", async () => {
+  const workflow = await readCiWorkflow();
+  const job = workflowJob(workflow, "seed-catalogue");
+  const steps = workflowSteps(job);
+  const preview = steps.find((step) =>
+    step.includes("name: Seed preview catalogue"),
+  );
+  const production = steps.find((step) =>
+    step.includes("name: Seed production catalogue"),
+  );
+  assert.ok(preview, "the workflow must seed the preview branch");
+  assert.ok(production, "the workflow must seed the production branch");
+  // TASK-27 AC #1 and #4: pull requests seed Neon's preview branch with
+  // PREVIEW_DATABASE_URL; pushes to main seed the main branch with
+  // PROD_DATABASE_URL. Each step names only its own secret.
+  assert.match(preview, /if:\s*github\.event_name == 'pull_request'/);
+  assert.match(
+    preview,
+    /DATABASE_URL:\s*\$\{\{\s*secrets\.PREVIEW_DATABASE_URL\s*\}\}/,
+  );
+  assert.doesNotMatch(preview, /PROD_DATABASE_URL/);
+  assert.match(production, /if:\s*github\.event_name == 'push'/);
+  assert.match(
+    production,
+    /DATABASE_URL:\s*\$\{\{\s*secrets\.PROD_DATABASE_URL\s*\}\}/,
+  );
+  assert.doesNotMatch(production, /PREVIEW_DATABASE_URL/);
+  // No `&&`/`||` expression or shared fallback may route a missing preview
+  // secret at the production database (or the reverse): a missing secret
+  // must stay an empty connection string and fail loudly.
+  assert.doesNotMatch(job, /\|\|/);
+  assert.doesNotMatch(job, /secrets\.[A-Z_]+\s*&&/);
+  const secrets = [...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual([...new Set(secrets)].sort(), [
+    "PREVIEW_DATABASE_URL",
+    "PROD_DATABASE_URL",
+  ]);
+});
+
+test("the hosted seed job runs the unchanged seed without DIRECT_URL or env files", async () => {
+  const workflow = await readCiWorkflow();
+  const job = workflowJob(workflow, "seed-catalogue");
+  const steps = workflowSteps(job);
+  const runCommands = steps
+    .flatMap((step) => [...step.matchAll(/^\s+run:\s*(.+)$/gm)])
+    .map((match) => match[1].trim());
+  // TASK-27 AC #3 and #6: the job invokes the existing npm script as-is,
+  // twice — once per branch — and runs nothing else beyond installing
+  // dependencies.
+  assert.deepEqual(runCommands, [
+    "npm ci",
+    "npm run db:seed",
+    "npm run db:seed",
+  ]);
+  assert.match(job, /^ {6}DEV_CONTAINER: "1"$/m);
+  // TASK-27 AC #4: only the pooled DATABASE_URL reaches CI; the migrations'
+  // DIRECT_URL and the git-ignored hosted files stay out of the workflow.
+  assert.doesNotMatch(job, /DIRECT_URL/);
+  assert.doesNotMatch(job, /\.env/);
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  assert.equal(
+    pkg.scripts["db:seed"],
+    "sh scripts/dev-tasks.sh db:seed",
+    "the workflow must call the existing local seed script unchanged",
+  );
+});
+
+test("the Vercel build never runs the catalogue seed", async () => {
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  // TASK-27 AC #5: seeding is a GitHub Actions job beside the deployment,
+  // never part of the Vercel build. The app's build stays `next build` and
+  // no pre/post build hook seeds the database; any Vercel config must not
+  // add a seed command either.
+  assert.equal(pkg.scripts.build, "next build");
+  for (const hook of ["prebuild", "postbuild", "build"]) {
+    assert.doesNotMatch(
+      pkg.scripts[hook] ?? "",
+      /seed/i,
+      `npm script ${hook} must not run the seed`,
+    );
+  }
+  const vercelConfig = await readFile(join(ROOT, "vercel.json"), "utf8").catch(
+    () => "",
+  );
+  assert.doesNotMatch(vercelConfig, /seed/i);
 });

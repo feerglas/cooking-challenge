@@ -67,3 +67,36 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  seed-catalogue:
+    name: Seed hosted catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # scripts/dev-tasks.sh sees this marker and runs the seed CLI directly
+      # on the runner instead of trying to nest a Docker Compose container.
+      DEV_CONTAINER: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # TASK-27: the same events as the Vercel deployment. Pull requests seed
+      # Neon's preview branch; pushes to main seed the main branch. The two
+      # secrets are passed directly, so a missing one is an empty connection
+      # string that fails loudly instead of falling through to the other.
+      - name: Seed preview catalogue
+        if: github.event_name == 'pull_request'
+        env:
+          DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+        run: npm run db:seed
+      - name: Seed production catalogue
+        if: github.event_name == 'push'
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: npm run db:seed

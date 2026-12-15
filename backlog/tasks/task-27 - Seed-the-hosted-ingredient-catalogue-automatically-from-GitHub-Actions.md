@@ -1,15 +1,16 @@
 ---
 id: TASK-27
 title: Seed the hosted ingredient catalogue automatically from GitHub Actions
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-15T14:32:51Z'
+updated_date: '2026-12-15T15:18:30Z'
 labels:
   - database
   - infrastructure
 dependencies:
-  - DRAFT-11
+  - TASK-26
 documentation:
   - decision-1
   - doc-3
@@ -26,7 +27,7 @@ The Product Owner asked on 15 December 2026 for the seed to happen automatically
 
 The Product Owner's one-time part, recorded here because no agent can do it: add two repository secrets in GitHub Actions, named PREVIEW_DATABASE_URL and PROD_DATABASE_URL, each holding the pooled DATABASE_URL value already present in .env.preview and .env.prod respectively (the Neon pooled connection, :6543). Only DATABASE_URL is needed because the seed reads it alone; DIRECT_URL is the migrations variable and stays out of CI with the manual migrations. A missing secret is an empty connection string that fails loudly rather than silently seeding the wrong database.
 
-Order: after the CI workflow (DRAFT-11), which provides the GitHub Actions setup this extends; before TASK-25, the creator flow, merges to Production, because TASK-25 would otherwise serve a creator screen with an empty catalogue.
+Order: after the CI workflow (TASK-26), which provides the GitHub Actions setup this extends; before TASK-25, the creator flow, merges to Production, because TASK-25 would otherwise serve a creator screen with an empty catalogue.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -52,6 +53,17 @@ Order: after the CI workflow (DRAFT-11), which provides the GitHub Actions setup
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Extend .github/workflows/ci.yml with a seed job on the same pull_request and push-main triggers: pinned checkout/setup-node, npm ci, conditional preview (pull_request → secrets.PREVIEW_DATABASE_URL) and production (push → secrets.PROD_DATABASE_URL) seed steps that set DATABASE_URL and DEV_CONTAINER=1 and run the unchanged npm run db:seed, with no DIRECT_URL and no fallback between secrets.
+2. Add workflow contract tests in scripts/toolchain.test.mjs: trigger coverage, branch-to-secret mapping with no fallback, unmodified seed invocation, missing secret fails loudly via existing DATABASE_URL guard, no seeding in the Vercel build script.
+3. Update README and decision-1 with automatic hosted seeding, the two secret names, the Product Owner one-time secret setup, and no remaining claim that hosted seeding is manual.
+4. Run format:check, lint, typecheck, tests (Vitest and scripts), and build in the dev container.
+5. Commit on a task-27 branch, open the pull request, verify preview/main catalogue counts (11 categories, 103 ingredients with four locales) and idempotent repeat, and prove a failing seed on a scratch branch turns the workflow red.
+6. Run required reviews (reviewer, security, architect for decision-1, tech-lead), write final summary, move to In Review.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
@@ -102,6 +114,14 @@ created: 2026-12-15T14:32:51Z
 ---
 
 doc-7 20261215-01/F1 — Hosted seed order and manual PO setup pending; see doc-7 before creator verification.
+
+---
+
+created: 2026-12-15T15:10:37Z
+
+---
+
+The PO confirms that PREVIEW_DATABASE_URL and PROD_DATABASE_URL are set on github as repository secrets
 
 ---
 <!-- COMMENTS:END -->
