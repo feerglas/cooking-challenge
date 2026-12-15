@@ -1,7 +1,7 @@
 ---
-id: DRAFT-18
+id: TASK-21
 title: Create the categorized, localized ingredient catalogue
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-13T10:21:26Z'
 updated_date: '2026-12-13T10:25:52Z'

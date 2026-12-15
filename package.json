@@ -11,14 +11,18 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "sh scripts/dev-tasks.sh test",
+    "db:migrate": "sh scripts/dev-tasks.sh db:migrate",
+    "db:generate": "sh scripts/dev-tasks.sh db:generate",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "storybook": "sh scripts/dev-server.sh storybook",
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "next-intl": "^4.17.2",
+    "postgres": "^4.3.0",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },
@@ -33,6 +37,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitest/browser": "4.1.12",
     "@vitest/browser-playwright": "4.1.12",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.0.0",
     "eslint-config-next": "16.5.1",
     "playwright": "1.66.0",

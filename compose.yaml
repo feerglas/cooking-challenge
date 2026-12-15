@@ -24,6 +24,15 @@ services:
     # of nesting another one-off container.
     environment:
       DEV_CONTAINER: "1"
+    # Local connection values (TASK-19): Next.js loads .env.local itself,
+    # but vitest and drizzle-kit do not, so the service passes the file
+    # into the container as plain environment variables. required: false
+    # keeps a clean clone without the file bootable — the database code
+    # then fails naming the missing variable instead of silently
+    # defaulting to one.
+    env_file:
+      - path: .env.local
+        required: false
     volumes:
       - .:/workspace
       # Storybook's Vitest addon runs stories in a real browser; playwright
