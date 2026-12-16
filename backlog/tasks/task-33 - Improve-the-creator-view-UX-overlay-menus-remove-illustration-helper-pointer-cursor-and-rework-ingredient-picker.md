@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T16:21:11Z'
+updated_date: '2026-12-16T16:30:18Z'
 labels:
   - frontend
 dependencies: []
@@ -74,9 +74,9 @@ Out of scope: redesigning the language switcher or illustration chooser visuals 
 
 <!-- SECTION:NOTES:BEGIN -->
 Implemented positioned language menu, helper-free scroll-capped illustration list with fold flip and focus without page scroll, pointer cursor rule and reworked picker, plus stories/route tests and doc-5/6/9 updates.
-Added scrolled-page/200% zoom coverage, fold-opening and deep-pick reopen tests; fixed the route viewport helper and 200% brand wrap.
-Checks: format:check, lint, typecheck, build pass; npm test 58 files / 286 tests; node --test scripts/ 69.
-Reviews: reviewer rounds 1-4, UX rounds 1-2, security rounds 1-2, tech-lead final pass; PR #20.
+CI fix 91c209d preserves illustration trigger width/height on open; added PickedDeepReopen width/height assertions. Scrolled-page/200% zoom, fold and deep-pick tests cover the matrix; fixed route viewport helper and 200% brand wrap.
+Checks: format:check, lint, typecheck, build pass; npm test 58 files / 286 tests; node --test scripts/ 69; PR #20 CI green on 91c209d and 8b496a1.
+Reviews: reviewer rounds 1-6, UX rounds 1-3, security rounds 1-2, tech-lead final pass; PR #20.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -671,6 +671,37 @@ CI-fixed revision rechecked at this head: CourseIllustrationChooser.css keeps th
 Prior IDs rechecked, no regressions: /1 stays resolved (exactly one created_date line in each of doc-5, doc-6 and doc-9); /2 stays resolved (cap effect ordered before the focus effect, preventScroll, in-list reveal, Picked Deep Reopen passing in this run); /3 stays resolved (scrolled page and 200% zoom route test passing in this run, brand wrap retained); /6 stays resolved (fold route test passing in this run at 360x800 and 180x400 in all four locales); /7 stays resolved (no artifact directories in git status); /8 stays resolved (doc-9 Layout and States carry the 128 px fold-flip rule and the side-aware cap wording). illustrationHelper stays absent from src/ and messages/. The diff 91c209d..8b496a1 touches only the TASK-33 ticket markdown - nothing weakened, skipped or deleted, and the suite stays at 58 files / 286 tests. /4, /5, /9 and /11 remain acknowledged observations needing no action; /11 is reinforced because UX round 3 (comment #25) reviewed the post-fix revision 91c209d directly.
 
 Verdict: pass - 0 open blockers, 0 open suggestions from any round; the CI failure stays verified fixed with local, container and upstream evidence, and the board record is committed and pushed on the ticket branch.
+
+---
+
+author: @tech-lead
+created: 2026-12-16T16:30:18Z
+
+---
+
+Verdict: pass
+
+Build delivery recheck (final state), tech-lead — TASK-33. Reviewed revision: branch `task-33-creator-ux` / PR #20 head `8d6094b824c589a22626bd71364a7cb308cd0a61`; TASK-33 comments #1–#28; doc-3, doc-4, doc-5, doc-6, doc-7, doc-9; accepted decisions 1–4; the three DRAFT-24 mockups; affected sources, catalogues, stories and route browser tests; PR #20 and CI/status records. Evidence basis: project files and public GitHub API records, read-only. I changed no board or application files and did not re-execute project checks; `.design-previews/` and `.gitignore` reads were denied by sandbox permissions.
+
+**Closure across roles and rounds**
+- Draft: `draft/architect/1`–`/3` verified resolved by architect round 2; `/4`–`/6` observations. `draft/tech-lead/1` verified resolved in draft round 2 after the recorded 2026-12-16 audit and follow-up.
+- Build: `build/reviewer/1`–`/3` resolved round 2; `/6` resolved round 3; `/8` resolved round 4; `/10` resolved round 6. Reviewer round 5’s only finding was `/10`; round 6 passes with zero open blockers/suggestions. UX round 1, round 2 and round 3 (CI-fix verification on `91c209d`) pass with separate conformity and usability conclusions. Security rounds 1 and 2 pass. The CI CSS fix changed only one chevron margin declaration and added story assertions; reviewer round 5/6 and UX round 3 reverified it, and no new security-relevant surface was introduced.
+- Remaining observations carry no action: `build/reviewer/4`, `/5`, `/7`, `/9`, `/11`; `build/ux/1`–`/5`; `build/security/1`; `build/tech-lead/1`–`/2`.
+
+**Final code, tests, CI and board record**
+- Current files match the verified outcome: `CourseIllustrationChooser.css:55,62` preserves the horizontal `--s1` chevron margin closed and open (MDN three-value `margin` order confirmed: https://developer.mozilla.org/en-US/docs/Web/CSS/margin); `PickedDeepReopen` asserts trigger top, width and height across open/Escape/reopen at all five viewports in four locale projects; fold-flip, absolute overlays, pointer cursor rule, reworked picker copy and helper removal are present; `illustrationHelper` is absent from all four catalogues; doc-5, doc-6 and doc-9 each carry one front-matter block and record the fold rule.
+- Recorded checks at the verified code: `format:check`, `lint`, `typecheck`, `build` pass; `npm test` 58 files / 286 tests; `node --test scripts/` 69. Reviewer round 6 re-ran these at `8b496a1`. Final head `8d6094b` CI run [49844936083](https://github.com/feerglas/cooking-challenge/actions/runs/49844936083) completed `success`: Checks passed and Seed hosted catalogue passed (Preview seeded, production skipped on PR); both Vercel preview deployments are success/Ready. PR #20 is open, unmerged, mergeable clean, based on main `ee2765d`; `8d6094b` changes only the TASK-33 ticket file.
+- TASK-33 is In Review; comments #24–#28 are committed (`cb15348`, `8b496a1`, `8d6094b`); DoD #1–#8 checked, #9 open for the Product Owner. Promotion of DRAFT-24 to TASK-33 is confirmed by subject, creation timestamp, linked docs and ACs, not number alone. Implementation notes/PR body retain the pre-CI-fix round labels; comments #24–#28 carry the current CI-fix, UX round 3 and reviewer round 6 verification.
+
+**Release order and doc-7**
+- Checkpoint `31 Done` matches the board: TASK-1–TASK-31 Done, TASK-32 To Do, TASK-33 In Review (not Done). No new Done ticket since the 2026-12-16 audit, so no fresh audit is due. F1 and F2 are resolved; other open keys concern other drafts/tasks and do not block TASK-33’s In Review handoff. PO-inbox cards DRAFT-26/F4b, DRAFT-27/F5a and DRAFT-28/F5b are present and open; F5a remains due before a release-gate review relying on CI seeding, which TASK-33 does not change.
+- **Release hold `20261215-01/F3`** — **Scope:** privacy, consent and disclaimer decision and resulting work before public creation/launch, and any release to main/Production after PR #19 not named in an authorization. **Current evidence:** the PO authorization of 16 December named only merging PR #19; PR #19 is merged as `f4835ef`. DRAFT-21 remains Draft prepared for PO review; no settled privacy conclusions/resulting work and no authorization naming the F3 risk and a TASK-33 release exist. **Owner:** PO → developer. **Next action:** PO reviews/promotes DRAFT-21 and settles its conclusions and resulting work, or records explicit authorization naming the F3 risk and the TASK-33 release; tech-lead verifies before that merge. **Timing:** before any TASK-33 PR merge to main/Production or public launch. This does not block TASK-33 In Review, Preview verification or PO visual comparison.
+
+Observations:
+- `build/tech-lead/1 [observation]` — remains: the read-only lead could not open `.design-previews/` or `.gitignore`; PNG and command evidence relies on the recorded reviewer/UX inspections and public CI records, not independent inference. No action.
+- `build/tech-lead/3 [observation]` — doc-7’s latest F3 entry still links the promoted DRAFT-24 path rather than TASK-33; its generic “any later release” scope covers TASK-33. Refresh the affected-work link to TASK-33 when recording the release gate or authorization. No action for this pass.
+
+Open blockers: 0. Open suggestions: 0.
 
 ---
 <!-- COMMENTS:END -->
