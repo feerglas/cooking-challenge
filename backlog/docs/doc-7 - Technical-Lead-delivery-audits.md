@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-16T08:00:48Z'
+updated_date: '2026-12-16T08:02:37Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -56,6 +56,8 @@ Evidence limit: the lead could not read TASK-22 because its title mentions .env.
 - **20261215-01/F2** · 2026-12-16 · resolved · developer · [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md), [TASK-28](../tasks/task-28%20-%20Add-the-origin-check-and-rate-limiter-to-challenge-creation.md) — Tech-lead build review round 3 (TASK-25 comment #37) verified the F2 release evidence: PR #19 open/unmerged at head 1402217 contains TASK-25 + TASK-28 code (a3d5c65); CI run 49617126267 green; Preview deployment A4EdR8rdHaN9ARUr33Tb5KUMfNDH success; combined Preview Playwright creation recorded; production-bound checks at a3d5c65 pass; TASK-28 production-shaped runtime test passes. Correction: TASK-25 DoD #9 was ticked prematurely and is unticked; TASK-25 stays In Progress until the PO moves it from In Review to Done. The lead records no further F2 release hold for this paired change; PR #19 stays unmerged until the ticket-record fixes are verified, the PO moves TASK-25 to Done, and F3 clears.
 
 - **20261215-01/F3** · 2026-12-16 · tracked · PO → developer · [DRAFT-21](../drafts/draft-21%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — Product Owner authorization in chat on 16 December 2026: "I accept the F3 privacy risk for merging PR #19 now." Scope: lifts the F3 release hold for PR #19 merging to main/Production only; it does not settle the cookie-consent, privacy-page or disclaimer decision and does not waive F3 for any later release. DRAFT-21 remains prepared for PO review; privacy conclusions and any resulting work remain to be settled. Lead verification of this authorization requested before merge.
+
+- **20261215-01/F3** · 2026-12-16 · tracked · PO → developer · [DRAFT-21](../drafts/draft-21%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — Tech-lead pre-merge verification (TASK-25 comment #41) verified that the Product Owner authorization names both the F3 privacy risk and this release (PR #19 merge to main/Production) and limits the lift to that release only; F3 is cleared for PR #19 merge, not settled and not waived for any later release. DRAFT-21 remains prepared for PO review; privacy conclusions and any resulting work remain to be settled later.
 
 #### PO inbox — 20261215-01 · 2026-12-15
 
