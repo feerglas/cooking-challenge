@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T17:02:34Z'
+updated_date: '2026-12-16T17:07:14Z'
 labels:
   - frontend
 dependencies: []
@@ -703,6 +703,40 @@ Observations:
 - `build/tech-lead/3 [observation]` — doc-7’s latest F3 entry still links the promoted DRAFT-24 path rather than TASK-33; its generic “any later release” scope covers TASK-33. Refresh the affected-work link to TASK-33 when recording the release gate or authorization. No action for this pass.
 
 Open blockers: 0. Open suggestions: 0.
+
+---
+
+author: @tech-lead
+created: 2026-12-16T17:07:14Z
+
+---
+
+Verdict: changes needed
+
+Pre-merge release-gate verification, tech-lead, round 1 — TASK-33 / PR #20, reviewed revision `cab7d7a7129bcfa2b1bf0f72aadf93aae2523446` (PR #20 head; base `main` `ee2765d`). Reviewed TASK-33 in full, doc-7 latest entry per key (including the 2026-12-16 `20261215-01/F3` entry at lines 72), doc-2, doc-3, docs/workflow.md (Delivery gates), PR #20 metadata/commits/comments, and public GitHub check-runs/statuses for `cab7d7a` and CI run 49854176631. Read-only; no board or application files changed, no project checks re-executed.
+
+`release/tech-lead/1` **[blocker] — the recorded PO quote does not name either the F3 privacy risk or this release, so the F3 hold is not lifted.**
+Evidence: doc-7 `20261215-01/F3` (2026-12-16) quotes the PO chat as: "well, i authorize the merge. i approved it and moved the ticket to done." The risk and release identifiers appear only in the developer's surrounding context and recorded scope ("in response to the recorded F3 release-hold warning", "authorizes merging PR #20 (TASK-33) to main/Production only"), not in the PO's words. docs/workflow.md Delivery gates: "Tracking, rejection, ordinary deferral and ticket acceptance do **not** waive a release blocker. Without a verified fix, only an explicit recorded PO authorization naming **both risk and release**, verified by the lead, lifts that hold for that release alone." "I authorize the merge" names no release by itself, "the F3 privacy risk" is not mentioned or accepted, and "i approved it and moved the ticket to done" is ticket acceptance, which cannot waive a release blocker. Contrast the PR #19 authorization previously verified: "I accept the F3 privacy risk for merging PR #19 now." No settled DRAFT-21 conclusions or resulting work exist; DRAFT-21 remains Draft.
+Impact: merging PR #20 on this record would deploy TASK-33 to main/Production while the privacy, consent and disclaimer decision is unsettled, under an authorization the lead cannot verify as naming both that risk and this release.
+Owner: developer → Product Owner.
+Next action: obtain and record the PO's explicit authorization naming both the F3 privacy/consent/disclaimer risk and the specific PR #20 (TASK-33) merge to main/Production, limited to that release; then request fresh lead pre-merge verification and append the verification under `20261215-01/F3`.
+Timing: before merging PR #20 / before deployment to Production. A corrected authorization would clear F3 for PR #20 only; F3 remains open for later releases and public launch.
+
+`release/tech-lead/2` **[blocker] — required CI is still running on the current head.**
+Evidence: CI run 49854176631 on `cab7d7a`: Seed hosted catalogue completed success; Vercel preview deployments for `cooking-challenge` and `cooking-challenge-storybook` are success/Ready; Vercel Preview Comments success; the `Checks` job (153621321617) is still `in_progress`, at "Install Chromium for Storybook tests", with "Run tests", "Run toolchain tests" and "Build" still pending. PR #20 currently reports `mergeable: true`, `mergeable_state: "unstable"`. The earlier green run 49844039500 was on `8b496a1`, and the built-ticket tech-lead recheck of 16:30 UTC was on `8d6094b`; `cab7d7a` changes only doc-7 and the TASK-33 board file.
+Impact: merging now would rely on CI results from an earlier commit rather than the exact revision being merged; the outcome on `cab7d7a` is unverified.
+Owner: developer.
+Next action: wait for the `Checks` job of CI run 49854176631 on `cab7d7a` to complete successfully; record its result, and if any commit is subsequently pushed, obtain the result for that new head.
+Timing: before merging PR #20.
+
+Other delivery gates checked:
+- `20261215-01/F3` scope: privacy, consent and disclaimers before public creation/launch and any merge to main/Production after PR #19. Current evidence: no fix or settled decision; the new authorization is insufficient per `release/tech-lead/1`. Hold remains open for PR #20; owner developer → PO.
+- `20261215-01/F1` and `F2`: resolved; no hold for PR #20.
+- `20261216-01/F4a/F4b/F5a/F5b/F5c/F6` and `20261215-01/F4/F5a/F5b`: concern other drafts/tasks and later work; TASK-33 does not change CI seeding, so F5a's pre-release condition is not triggered by this UI-only change. No other doc-7 entry blocks PR #20.
+- Audit checkpoint: 31 Done at the 2026-12-16 audit; TASK-33's Done is one new completion since then, below the five-completion threshold, so no fresh audit is due.
+- Build review closure: draft and build findings verified closed across architect, reviewer (rounds 1–6), UX (rounds 1–3), security (rounds 1–2) and tech-lead recheck; `cab7d7a` changes only board records. PR body wording (review round counts and "do not merge" F3 note) is stale but is an `[observation]` only; update it when recording this verification. No suggestions.
+
+Verdict: changes needed — 2 open blockers (`release/tech-lead/1`, `release/tech-lead/2`), 0 suggestions.
 
 ---
 <!-- COMMENTS:END -->

@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-16T17:03:35Z'
+updated_date: '2026-12-16T17:08:19Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -70,6 +70,7 @@ Evidence limit: the lead could not read TASK-22 because its title mentions .env.
 - **20261215-01/F5b** · 2026-12-16 · tracked · developer · [DRAFT-20](../drafts/draft-20%20-%20Prefill-the-create-screen-from-a-shared-challenge.md), [DRAFT-10](../drafts/draft-10%20-%20Add-the-share-link-and-the-read-only-challenge-view.md), [TASK-25](../tasks/task-25%20-%20Let-a-creator-build-a-challenge.md) — 2026-12-16 delivery audit: TASK-25 is Done; keep this outline blocked until DRAFT-10 is promoted, relinked and complete.
 
 - **20261215-01/F3** · 2026-12-16 · tracked · PO → developer · [TASK-33](../tasks/task-33%20-%20Improve-the-creator-view-UX-overlay-menus-remove-illustration-helper-pointer-cursor-and-rework-ingredient-picker.md), [PR #20](https://github.com/feerglas/cooking-challenge/pull/20), [DRAFT-21](../drafts/draft-21%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md) — Product Owner authorization in chat on 16 December 2026, in response to the recorded F3 release-hold warning and after moving TASK-33 to Done: "well, i authorize the merge. i approved it and moved the ticket to done." Recorded scope: authorizes merging PR #20 (TASK-33) to main/Production only; it does not settle the cookie-consent, privacy-page or disclaimer decision and does not waive F3 for any later release. DRAFT-24 was promoted to TASK-33 (affected-work link refreshed). Lead pre-merge verification of this authorization requested before merge.
+- **20261215-01/F3** · 2026-12-16 · tracked · PO → developer · [TASK-33](../tasks/task-33%20-%20Improve-the-creator-view-UX-overlay-menus-remove-illustration-helper-pointer-cursor-and-rework-ingredient-picker.md), [PR #20](https://github.com/feerglas/cooking-challenge/pull/20), [DRAFT-21](../drafts/draft-21%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md) — Product Owner authorization in chat on 16 December 2026: "I accept the F3 privacy, consent and disclaimer risk for merging PR #20 (TASK-33) to main/Production now." Scope: explicitly names the F3 privacy, consent and disclaimer risk and this specific release; lifts the F3 release hold for merging PR #20 (TASK-33) to main/Production only. It does not settle the cookie-consent, privacy-page or disclaimer decision and does not waive F3 for any later release or public launch. DRAFT-21 remains Draft. Fresh lead pre-merge verification requested before merge.
 #### PO inbox — 20261215-01 · 2026-12-15
 
 Backlog → Drafts → `po-decision`. Reply on the card or in chat using its key. Do not promote these cards. This index does not change any disposition or release hold.
