@@ -1,11 +1,11 @@
 ---
 id: TASK-25
 title: Let a creator build a challenge
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-16T07:52:15Z'
+updated_date: '2026-12-16T08:00:30Z'
 labels:
   - frontend
 dependencies:
@@ -20,7 +20,7 @@ documentation:
   - decision-3
   - decision-4
 type: feature
-ordinal: 3000
+ordinal: 31000
 ---
 
 ## Description
@@ -65,7 +65,7 @@ Order: after the schema ticket (TASK-19), hosted seeding (TASK-27), the four com
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
