@@ -18,6 +18,9 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.cc-btn:enabled {
+  cursor: pointer;
+}
 .cc-btn--primary {
   color: var(--on-primary);
   background: var(--primary);

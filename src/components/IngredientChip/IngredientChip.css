@@ -19,6 +19,9 @@ button.cc-chip {
   border: 1px solid var(--ui);
   min-height: var(--target);
 }
+button.cc-chip:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
 .cc-chip[aria-pressed="true"],
 .cc-chip--remove {
   background: var(--selected);

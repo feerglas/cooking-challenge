@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "../Button/Button";
-import { IngredientChip } from "../IngredientChip/IngredientChip";
 import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { TextField } from "../TextField/TextField";
 
@@ -33,11 +32,13 @@ export interface IngredientPickerProps {
 }
 
 /**
- * The ingredient picker of a course card (TASK-14): presentational, the
- * catalogue arrives through props. Search filters the groups; at the
- * limit new selections are blocked while deselection keeps working; a
- * repeated custom ingredient is refused in place with the localized
- * message, and nothing is sent until the creator taps Add.
+ * The ingredient picker of a course card (TASK-14, reworked by TASK-33):
+ * presentational, the catalogue arrives through props. Search filters
+ * the groups; the one-line hint explains tapping a toggle tile; the
+ * custom row sits directly under the search before the categorised
+ * options. At the limit new selections are blocked while deselection
+ * keeps working, a repeated custom ingredient is refused in place with
+ * the localized message, and nothing is sent until the creator taps Add.
  */
 export function IngredientPicker({
   catalogue,
@@ -104,26 +105,9 @@ export function IngredientPicker({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-      {limitReached && <p className="cc-note">{t("ingredientLimitNote")}</p>}
-      {groups.map((group) => (
-        <div key={group.category} className="cc-picker-group">
-          <strong className="cc-picker-heading">{group.category}</strong>
-          <div className="cc-picker-chips flex flex-wrap gap-2">
-            {group.ingredients.map((ingredient) => (
-              <IngredientChip
-                key={ingredient}
-                name={ingredient}
-                mode="toggle"
-                selected={selected.includes(ingredient)}
-                blocked={limitReached}
-                onToggle={() => onToggle(ingredient)}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-      {groups.length === 0 && (
-        <p className="cc-note">{t("noIngredientMatches")}</p>
+      <p className="cc-picker-hint">{t("pickerHint")}</p>
+      {limitReached && (
+        <p className="cc-picker-limit">{t("pickerLimitNote")}</p>
       )}
       <label htmlFor={customId} className="cc-picker-label cc-picker-own">
         {t("addOwnIngredient")}
@@ -150,6 +134,32 @@ export function IngredientPicker({
       </div>
       {duplicateCustom && (
         <ErrorMessage id={duplicateId}>{t("duplicateIngredient")}</ErrorMessage>
+      )}
+      {groups.map((group) => (
+        <div key={group.category} className="cc-picker-group">
+          <strong className="cc-picker-heading">{group.category}</strong>
+          <div className="cc-picker-options">
+            {group.ingredients.map((ingredient) => {
+              const isSelected = selected.includes(ingredient);
+              const blocked = limitReached && !isSelected;
+              return (
+                <button
+                  key={ingredient}
+                  type="button"
+                  className="cc-picker-option"
+                  aria-pressed={isSelected}
+                  aria-disabled={blocked || undefined}
+                  onClick={blocked ? undefined : () => onToggle(ingredient)}
+                >
+                  {ingredient}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {groups.length === 0 && (
+        <p className="cc-picker-empty">{t("noIngredientMatches")}</p>
       )}
     </div>
   );

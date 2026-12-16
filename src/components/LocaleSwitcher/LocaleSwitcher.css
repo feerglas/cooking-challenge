@@ -8,9 +8,9 @@
  * check glyph from src/components/Check/.
  */
 .cc-switch {
+  position: relative;
   display: grid;
   justify-items: end;
-  gap: var(--s2);
   width: min(100%, var(--menu));
 }
 .cc-switch-button {
@@ -23,6 +23,7 @@
   min-height: var(--action);
   max-width: 100%;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 .cc-switch-chevron {
   display: inline-block;
@@ -38,7 +39,14 @@
   transform: rotate(225deg);
   vertical-align: 0;
 }
+/* The open menu is anchored to its trigger (TASK-33): 8 px below and
+ * aligned to the inline-end, it overlays later content without adding
+ * height to the header or page. */
 .cc-switch-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + var(--s2));
+  z-index: 2;
   display: grid;
   gap: var(--s2);
   width: 100%;
@@ -59,6 +67,7 @@
   text-align: left;
   max-width: 100%;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 .cc-switch-option[aria-checked="true"] {
   background: var(--selected);

@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-15T11:53:37Z'
-updated_date: '2026-12-15T12:15:49Z'
+updated_date: '2026-12-16T11:16:26Z'
 labels:
   - process
   - agents
@@ -165,6 +165,15 @@ created: 2026-12-15T12:14:13Z
 ---
 
 1. Not fixed: keep the read allowlist narrow. package.json and the toolchain tests already describe the expected pins, and the developer can supply specific evidence for additional files without granting persistent access to potential registry credentials or deployment identifiers.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:26Z
+
+---
+
+doc-7 20261216-01/F5b — Pending PO decision on allowing tech-lead read access to .nvmrc, .npmrc and .vercel/repo.json; see DRAFT-28.
 
 ---
 <!-- COMMENTS:END -->

@@ -3,7 +3,7 @@ id: doc-6
 title: 'Visual language: tokens, themes and motion'
 type: specification
 created_date: '2026-12-14T12:48:44Z'
-updated_date: '2026-12-14T20:30:14Z'
+updated_date: '2026-12-16T12:51:19Z'
 ---
 
 This document fixes the visual language of cooking-challenge: colour roles, illustration, typography, spacing, shape, elevation and motion, in a light and a dark theme. It comes from TASK-12 and the mockups under docs/design/, which the ui-designer wrote, revised under the Product Owner steer of 14 December 2026, and inspected at all five doc-4 viewports in both themes. On acceptance it replaces the Design tokens section of doc-5; the layout, wording, states and accessibility rules of doc-5 stay unchanged, and the interface drafts (DRAFT-8, DRAFT-9, DRAFT-10, DRAFT-12, DRAFT-13) build from this document. Every departure from a rule of doc-5 is listed on TASK-12 for the Product Owner to accept or refuse.
@@ -76,7 +76,7 @@ Recorded by TASK-16 from the design the Product Owner accepted on DRAFT-9 on 14 
 | 23 | apple | Reading apple | b |
 | 24 | cupcake | Party cupcake | c |
 
-The wash follows the roster position in the chooser and on the sheet; the challenge view cycles washes by the course's position instead, as its own accepted layout does. The chooser inside the course fieldset, after the ingredient controls: a labelled disclosure whose trigger carries the current choice - Auto by default with no thumbnail, because the pick happens at the creation write, or the picked character's 64px pill-rounded thumbnail (`--thumb`) and name. The helper sentence under the trigger: We'll pick a character once, when you create the challenge. The expanded menu is a radiogroup of Auto plus the roster on the card's available width in normal flow (not the language menu's 12rem): 44px options, the checked one in the selected fill with the primary edge and the ink check, arrows and Home/End moving the roving tab stop, Escape and an outside tap closing, nothing opening on hover. The copy - Illustration, Auto, the helper sentence - and the names, which double as the option labels, live in messages/*.json; the German and French reference samples of the mockup were kept, Erdbeere mit Hula-Hoop-Reifen and Tartine au béret de beurre.
+The wash follows the roster position in the chooser and on the sheet; the challenge view cycles washes by the course's position instead, as its own accepted layout does. The chooser inside the course fieldset, after the ingredient controls: a labelled disclosure whose trigger carries the current choice - Auto by default with no thumbnail, because the pick happens at the creation write, or the picked character's 64px pill-rounded thumbnail (`--thumb`) and name. No helper sentence accompanies the trigger (removed by TASK-33; the helper-free revision is docs/design/course-illustrations-no-helper.html). The expanded menu is a radiogroup of Auto plus the roster, absolutely positioned relative to the chooser (8 px below it, or 8 px above it when the space below is under 128 px, spanning the chooser content width, not the language menu's 12rem); its height is capped to the available viewport space on the side it opens and it scrolls vertically inside itself when the roster does not fit, so all 25 options stay reachable without leaving the viewport or shifting the card or page. It keeps 44px options, the checked one in the selected fill with the primary edge and the ink check, arrows and Home/End moving the roving tab stop, Escape and an outside tap closing, nothing opening on hover. The copy - Illustration, Auto - and the names, which double as the option labels, live in messages/*.json; the German and French reference samples of the mockup were kept, Erdbeere mit Hula-Hoop-Reifen and Tartine au béret de beurre.
 
 ## Contrast, measured
 
@@ -120,9 +120,10 @@ The rules the mockups render:
 
 - Action buttons draw their edge in their own text colour (currentColor): secondary buttons in primary, the share buttons in success. The danger button is error text on a transparent edge. Primary buttons fill with primary, edge transparent.
 - Inputs and unselected chips edge with `--ui`; unselected chips fill with `--subtle`.
-- Selected chips and the active language option fill with `--selected`, edge with `--primary`, text and check in `--ink`.
+- Selected chips, the active language option and selected picker toggle tiles fill with `--selected`, edge with `--primary`, text and check in `--ink`.
 - Read-only chips on the challenge view fill with `--subtle` and draw no edge.
-- The language disclosure edges with `--ui`, text in `--ink`; the open menu fills with `--surface`, edges with `--ui` on the canvas, and its unselected options are borderless on the surface fill.
+- The language disclosure edges with `--ui`, text in `--ink`; the open menu fills with `--surface`, edges with `--ui` on the canvas, and its unselected options are borderless on the surface fill. The open menu is positioned absolutely relative to its trigger (8 px below it, aligned to its inline-end) so opening or closing it moves no neighbour and changes no layout height.
+- Picker option tiles edge with `--ui` on the surface fill, show a `+` sign before the label, and take the selected fill with a CSS-drawn `--ink` check when pressed; a tile blocked by the course limit takes the disabled treatment.
 - Disabled controls: `--subtle` fill, `--muted` text, dashed `--ui` edge.
 - Cards and panels edge with `--line` (decorative) and carry the offset shadow; the share panel edges with `--success` as part of its sharing treatment.
 
@@ -148,10 +149,11 @@ A 4px unit: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s6` 24, `--s8` 32, `--s
 ## Shape, elevation, focus
 
 - Cards, panels, the menu and the skeleton card placeholders: `--card` 20px corners.
-- Inputs, the URL block and the skeleton heading bar: `--corner` 8px.
-- Chips and buttons: pill (`--pill`).
+- Inputs, the URL block, picker option toggle tiles and the skeleton heading bar: `--corner` 8px.
+- Chips and buttons: pill (`--pill`); the reworked picker's option tiles are the recorded 8 px-corner exception (TASK-33), while selected chips above the disclosure stay pill.
 - Elevation: one solid offset shadow, `--lift` 0 4px 0 `--line`, on cards, panels and the open menu. No blur shadows.
 - Focus: a 2px `--primary` ring with a 2px offset (`--ring`, `--offset`) on every interactive element, in both themes.
+- Cursor: enabled interactive controls show `cursor: pointer`; disabled controls, read-only chips, text inputs, labels and body text keep the default cursor. Touch behaviour is unaffected.
 
 ## The language disclosure
 
@@ -189,6 +191,9 @@ Standalone HTML, no dependencies. Open each file directly in a browser and resiz
 | docs/design/challenge.html | the challenge view, just-created with the share panel and illustrated cards, and the recipient view with the larger characters; long URL wrapping |
 | docs/design/status.html | the not-found screen and both animated route skeletons |
 | docs/design/components.html | the six components in their doc-5 states plus the disclosure closed and expanded with all four active languages, translated labels, limits, disabled, errors, focus, copied and copy-failed |
+| docs/design/create-ingredients.html | the TASK-33 create-screen revision: matched closed/open creator screens with the reworked ingredient chooser, selected chips, hint, custom row and grouped toggle tiles in light and dark |
+| docs/design/components-ingredients.html | the TASK-33 IngredientPicker states: filtered results, selection, no matches, custom add, duplicate refusal, five-ingredient limit, deselection, focus and four-locale copy |
+| docs/design/course-illustrations-no-helper.html | the TASK-33 helper-free Auto card and scrollable illustration list revision; docs/design/course-illustrations.html stays the accepted historical reference |
 
 ## Inspection record
 

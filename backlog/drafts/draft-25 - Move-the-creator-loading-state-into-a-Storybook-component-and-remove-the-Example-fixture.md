@@ -6,7 +6,7 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T07:50:26Z'
+updated_date: '2026-12-16T11:16:19Z'
 labels:
   - frontend
 dependencies:
@@ -125,6 +125,15 @@ Answers to tech-lead round 1, 16 December 2026:
 
 draft/tech-lead/1 [blocker] Fixed: the DRAFT-25 order line now requires PR #19 (TASK-25 + TASK-28) merged to main before start, which per doc-7 requires TASK-25 Done and F3 cleared; the Example removal alone depends only on TASK-5 (Done).
 draft/tech-lead/2 [suggestion] Fixed: doc-8 Components now states CreatorSkeleton.css owns the visually hidden loading-text rule (removed from create.css if no route markup still uses it) and that the CreatorSkeleton story or route test asserts the Loading... text is visually hidden.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:19Z
+
+---
+
+doc-7 20261216-01/F1 — Before DRAFT-25 is declared ready or promoted: obtain and post a fresh tech-lead full-spec review of the current DRAFT-25/doc-8, and correct the order wording that treats F3 as cleared (the F3 clearance was release-specific to PR #19 only).
 
 ---
 <!-- COMMENTS:END -->

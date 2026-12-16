@@ -53,14 +53,58 @@ const doc4Viewports = [
  * that is already on screen.
  */
 async function resizeTesterViewport(width: number, height: number) {
-  const environment = (import.meta as { env?: { VITEST?: boolean } }).env;
-  if (environment?.VITEST !== true) {
+  const environment = (
+    import.meta as { env?: { VITEST?: boolean; MODE?: string } }
+  ).env;
+  // Storybook's test runner sets VITEST; the route browser project sets
+  // MODE=test without VITEST. Interactive Storybook runs in development
+  // or production mode, where there is no Vitest browser page to resize.
+  if (environment?.VITEST !== true && environment?.MODE !== "test") {
     return false;
   }
 
   const { page } = await import("vitest/browser");
   await page.viewport(width, height);
   return true;
+}
+
+/**
+ * Resizes the browser viewport to an arbitrary CSS size under the Vitest
+ * browser runner; returns false in interactive Storybook, where the
+ * caller should test whatever is on screen.
+ */
+export async function setTestViewport(width: number, height: number) {
+  return resizeTesterViewport(width, height);
+}
+
+/**
+ * Walks the five doc-4 viewports in order, running the callback at each.
+ * Under the Vitest browser runner it resizes the browser viewport and
+ * then restores the base case even when an assertion fails;
+ * interactively it runs once at the current window size.
+ */
+export async function forEachDoc4Viewport(
+  run: (viewport: { width: number; height: number }) => Promise<void> | void,
+) {
+  if (
+    !(await resizeTesterViewport(
+      doc4Viewports[0].width,
+      doc4Viewports[0].height,
+    ))
+  ) {
+    await run({ width: window.innerWidth, height: window.innerHeight });
+    return;
+  }
+
+  try {
+    for (const viewport of doc4Viewports) {
+      await resizeTesterViewport(viewport.width, viewport.height);
+      await run(viewport);
+    }
+  } finally {
+    // Leave the iframe at the instance's base size for the next story.
+    await resizeTesterViewport(doc4Viewports[0].width, doc4Viewports[0].height);
+  }
 }
 
 /**
@@ -75,21 +119,7 @@ async function resizeTesterViewport(width: number, height: number) {
 export async function expectNoOverflowAtEveryViewport(
   canvasElement: HTMLElement,
 ) {
-  if (
-    !(await resizeTesterViewport(
-      doc4Viewports[0].width,
-      doc4Viewports[0].height,
-    ))
-  ) {
+  await forEachDoc4Viewport(async () => {
     await expectNoHorizontalOverflow(canvasElement);
-    return;
-  }
-
-  for (const viewport of doc4Viewports) {
-    await resizeTesterViewport(viewport.width, viewport.height);
-    await expectNoHorizontalOverflow(canvasElement);
-  }
-
-  // Leave the iframe at the instance's base size for the next story.
-  await resizeTesterViewport(doc4Viewports[0].width, doc4Viewports[0].height);
+  });
 }

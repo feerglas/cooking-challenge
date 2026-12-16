@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-15T15:44:17Z'
-updated_date: '2026-12-15T15:59:38Z'
+updated_date: '2026-12-16T11:16:29Z'
 labels:
   - tooling
 dependencies: []
@@ -119,6 +119,24 @@ Answers to the @tech-lead review findings (comment 3):
 1. [suggestion, AC #6] Fixed — AC #6 now requires an ephemeral trial with no committed application/tooling file or sandbox-policy change (for example a one-off dev-container CLI query or direct MCP endpoint probe), and deferral only for parts needing those forbidden changes, naming what remains unverified and in which follow-up draft.
 2. [suggestion, decision-2 / AC #2 and #4] Fixed — AC #2 now includes decision-2's npm settle window and lockfile review in the fit check, and AC #4 requires stating how `.npmrc` settle window, lockfile review and update ownership apply to the recommended install/update path (or that no package or lockfile entry is added).
 3. [suggestion, AC #8] Fixed — AC #8 now requires an adopt recommendation to produce a proposed decision record through architect linked from DRAFT-24 and from the follow-up drafts, and files follow-up drafts under the normal outline/queue rules without promoting or starting them here.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:26Z
+
+---
+
+doc-7 20261216-01/F4b — Pending PO decision: AC #8's DRAFT-24 reference now points to the unrelated active creator-view UX draft; approval requested to relink to TASK-32 and the current follow-up drafts. See DRAFT-26.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:29Z
+
+---
+
+doc-7 20261216-01/F4a — Before TASK-32 starts: obtain a fresh tech-lead full-spec check of the current specification, including the three 15:59 suggestion fixes and AC #8 wording.
 
 ---
 <!-- COMMENTS:END -->

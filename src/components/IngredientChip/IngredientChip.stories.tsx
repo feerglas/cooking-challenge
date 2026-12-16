@@ -32,6 +32,7 @@ export const Unselected: Story = {
   async play({ canvasElement, args, userEvent }) {
     const canvas = within(canvasElement);
     const chip = canvas.getByRole("button", { name: "Basil", pressed: false });
+    await expect(getComputedStyle(chip).cursor).toBe("pointer");
     await userEvent.click(chip);
     await expect(args.onToggle).toHaveBeenCalled();
     await expectNoOverflowAtEveryViewport(canvasElement);
@@ -76,6 +77,7 @@ export const Blocked: Story = {
     const canvas = within(canvasElement);
     const chip = canvas.getByRole("button", { name: "Thyme" });
     await expect(chip).toHaveAttribute("aria-disabled", "true");
+    await expect(getComputedStyle(chip).cursor).not.toBe("pointer");
     await userEvent.click(chip);
     await expect(args.onToggle).not.toHaveBeenCalled();
     await expectNoOverflowAtEveryViewport(canvasElement);
@@ -96,6 +98,7 @@ export const Removable: Story = {
     });
     await expect(chip).toBeVisible();
     await expect(chip).toHaveTextContent("Mint ×");
+    await expect(getComputedStyle(chip).cursor).toBe("pointer");
     await userEvent.click(chip);
     await expect(args.onRemove).toHaveBeenCalled();
     await expectNoOverflowAtEveryViewport(canvasElement);

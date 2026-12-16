@@ -55,6 +55,7 @@ export const Default: Story = {
     );
     const button = canvas.getByRole("button", { name: labels.addCourse });
     await expect(button).toBeVisible();
+    await expect(getComputedStyle(button).cursor).toBe("pointer");
     await userEvent.click(button);
     await expect(defaultClick).toHaveBeenCalled();
     await expectNoOverflowAtEveryViewport(canvasElement);
@@ -194,6 +195,7 @@ export const Disabled: Story = {
     const button = canvas.getByRole("button", { name: labels.addCourse });
     await expect(button).toBeVisible();
     await expect(button).toBeDisabled();
+    await expect(getComputedStyle(button).cursor).not.toBe("pointer");
     await expect(canvas.getByText(labels.courseLimitNote)).toBeVisible();
     await userEvent.click(button);
     await expect(disabledClick).not.toHaveBeenCalled();

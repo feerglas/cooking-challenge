@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooking challenge · IngredientPicker and IngredientChip</title>
+<style>
+:root{
+ --page:#fff5e5;--surface:#fffdf8;--subtle:#f8ecda;--selected:#ffda76;--ink:#352018;--muted:#695145;
+ --primary:#ab3516;--ui:#866750;--line:#e6cdab;--error:#a51443;
+ --heading:700 24px/32px system-ui,sans-serif;--title:600 20px/28px system-ui,sans-serif;--tight:-.035em;
+ --body:400 16px/24px system-ui,sans-serif;--label:600 16px/24px system-ui,sans-serif;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;
+ --corner:8px;--card:20px;--pill:999px;--target:44px;--action:48px;--ring:2px;--offset:2px;
+ --gutter:var(--s4);--cap:1024px;--measure:65ch
+}
+.dark{
+ --page:#211817;--surface:#302321;--subtle:#43312c;--selected:#634414;--ink:#fff4df;--muted:#dfc7b5;
+ --primary:#ffab83;--ui:#b89980;--line:#594035;--error:#ff9db6
+}
+*{box-sizing:border-box;min-width:0;margin:0}
+section{--lift:0 var(--s1) 0 var(--line);background:var(--page);color:var(--ink);font:var(--body);overflow-wrap:anywhere;padding:var(--s8) var(--gutter) var(--s12)}
+.frame{max-width:var(--cap);margin:auto}
+h1{font:var(--heading);letter-spacing:var(--tight)}
+h2{font:var(--title);margin:var(--s8) 0 var(--s4);border-top:1px solid var(--line);padding-top:var(--s4);color:var(--primary)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter);align-items:start}
+article{padding:var(--s4);border:1px solid var(--line);background:var(--surface);border-radius:var(--card);box-shadow:var(--lift)}
+.row,.chips,.custom,.field{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
+.row,.field{justify-content:space-between}
+.row,.field,label,h3{font:var(--label)}
+label{display:block}
+p{color:var(--muted);max-width:var(--measure);margin-top:var(--s2)}
+button,input{font:var(--label);color:var(--primary);background:var(--surface);border:1px solid currentColor;border-radius:var(--pill);padding:var(--s2) var(--s4);min-height:var(--action);min-width:var(--target);max-width:100%;overflow-wrap:anywhere}
+button:enabled:not([aria-disabled=true]){cursor:pointer}
+input{display:block;width:100%;border-radius:var(--corner);border-color:var(--ui);color:var(--ink);font:var(--body);padding-inline:var(--s3)}
+input::placeholder{color:var(--muted);opacity:1}
+:focus-visible,.focus{outline:var(--ring) solid var(--primary);outline-offset:var(--offset)}
+.trigger{display:flex;align-items:center;gap:var(--s3);padding-inline:var(--s3);color:var(--ink);border-color:var(--ui)}
+.trigger:after{content:"";flex:none;width:var(--s2);height:var(--s2);margin:0 var(--s1) var(--s1) 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.danger{color:var(--error);border-color:transparent;padding-inline:var(--s2)}
+.count,.toggle,.picker,.field,.own,h3,.empty{margin-top:var(--s4)}
+.count{font-variant-numeric:tabular-nums}
+.chips,.custom,.options,.row+input,label+input{margin-top:var(--s2)}
+.picker,.field{padding-top:var(--s4);border-top:1px solid var(--line)}
+.custom input{flex:1 1 13rem;min-width:min(100%,13rem)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:var(--s2)}
+.options button,.chips button{min-height:var(--target);padding-inline:var(--s3);color:var(--ink);border-color:var(--ui)}
+.options button{display:flex;align-items:center;text-align:left;gap:var(--s2);border-radius:var(--corner);font:var(--label)}
+.options button:before{content:"+" / "";flex:none;width:1em;text-align:center;color:var(--primary);font-size:1.2em}
+.options [aria-pressed=true],.chips button{background:var(--selected);border-color:var(--primary)}
+.options [aria-pressed=true]:before{
+ content:"";box-sizing:border-box;width:8px;height:14px;margin-inline:calc((1em - 8px)/2);margin-bottom:var(--s1);
+ color:var(--ink);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+button:disabled,.options [aria-disabled=true]{background:var(--subtle);color:var(--muted);border-color:var(--ui);border-style:dashed}
+.options [aria-disabled=true]:before{content:"";height:0}
+.error{color:var(--error)}
+input[aria-invalid]{border-color:var(--error)}
+.limit,.empty{background:var(--subtle);color:var(--ink);border-radius:var(--corner);padding:var(--s3)}
+@media(min-width:768px){
+ :root{--gutter:var(--s6);--heading:700 30px/40px system-ui,sans-serif}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<section><div class="frame">
+ <h1>Ingredient picker · Light</h1>
+ <h2>01 · Filter by “pe” → select Peas</h2>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="a">Course name</label><button class="danger">Remove course</button></div><input id="a" value="Garden starter">
+   <p class="count">0 of 5</p>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="as">Search ingredients</label><input id="as" class="focus" type="search" value="pe">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="ao">Add your own ingredient</label>
+    <div class="custom"><input id="ao" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+    <h3>Vegetables</h3><div class="options"><button aria-pressed="false">Peas</button><button aria-pressed="false">Pepper</button></div>
+    <h3>Fruits</h3><div class="options"><button aria-pressed="false">Peach</button><button aria-pressed="false">Pear</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="b">Course name</label><button class="danger">Remove course</button></div><input id="b" value="Garden starter">
+   <p class="count">1 of 5</p><div class="chips"><button>Peas ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="bs">Search ingredients</label><input id="bs" type="search" value="pe">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="bo">Add your own ingredient</label>
+    <div class="custom"><input id="bo" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+    <h3>Vegetables</h3><div class="options"><button class="focus" aria-pressed="true">Peas</button><button aria-pressed="false">Pepper</button></div>
+    <h3>Fruits</h3><div class="options"><button aria-pressed="false">Peach</button><button aria-pressed="false">Pear</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+ </div>
+ <h2>02 · No matches → enter a custom ingredient</h2>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="c">Course name</label><button class="danger">Remove course</button></div><input id="c" value="Garden starter">
+   <p class="count">1 of 5</p><div class="chips"><button>Peas ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="cs">Search ingredients</label><input class="focus" id="cs" type="search" value="smoked salt">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="co">Add your own ingredient</label>
+    <div class="custom"><input id="co" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+    <p class="empty">No ingredients match your search.</p>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="d">Course name</label><button class="danger">Remove course</button></div><input id="d" value="Garden starter">
+   <p class="count">1 of 5</p><div class="chips"><button>Peas ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="ds">Search ingredients</label><input id="ds" type="search" value="smoked salt">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="do">Add your own ingredient</label>
+    <div class="custom"><input class="focus" id="do" value="smoked salt"><button>Add</button></div>
+    <p class="empty">No ingredients match your search.</p>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+ </div>
+ <h2>03 · Custom ingredient added → duplicate refused</h2>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="e">Course name</label><button class="danger">Remove course</button></div><input id="e" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Peas ×</button><button>smoked salt ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="es">Search ingredients</label><input id="es" type="search">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="eo">Add your own ingredient</label>
+    <div class="custom"><input id="eo" placeholder="e.g. smoked salt"><button disabled>Add</button></div>
+    <h3>Vegetables</h3><div class="options"><button aria-pressed="true">Peas</button><button aria-pressed="false">Pepper</button></div>
+    <h3>Herbs</h3><div class="options"><button aria-pressed="false">Dill</button><button aria-pressed="false">Mint</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="f">Course name</label><button class="danger">Remove course</button></div><input id="f" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Peas ×</button><button>smoked salt ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="fs">Search ingredients</label><input id="fs" type="search">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="fo">Add your own ingredient</label>
+    <div class="custom"><input class="focus" id="fo" value="smoked salt" aria-invalid="true" aria-describedby="duplicate"><button>Add</button></div>
+    <p class="error" id="duplicate">This ingredient is already in this course.</p>
+    <h3>Vegetables</h3><div class="options"><button aria-pressed="true">Peas</button><button aria-pressed="false">Pepper</button></div>
+    <h3>Herbs</h3><div class="options"><button aria-pressed="false">Dill</button><button aria-pressed="false">Mint</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+ </div>
+</div></section>
+<section class="dark"><div class="frame">
+ <h1>Ingredient picker · Dark</h1>
+ <h2>04 · Five selected → remove Dill</h2>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="g">Course name</label><button class="danger">Remove course</button></div><input id="g" value="Garden starter">
+   <p class="count">5 of 5</p><div class="chips"><button>Peas ×</button><button>smoked salt ×</button><button>Leek ×</button><button>Mint ×</button><button>Dill ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="gs">Search ingredients</label><input id="gs" type="search">
+    <p>Tap to add or remove an ingredient.</p>
+    <p class="limit">5 ingredients selected. Remove one to add another.</p>
+    <label class="own" for="go">Add your own ingredient</label>
+    <div class="custom"><input id="go" value="lemon zest"><button disabled>Add</button></div>
+    <h3>Vegetables</h3><div class="options"><button aria-pressed="true">Leek</button><button aria-pressed="true">Peas</button><button aria-pressed="false" aria-disabled="true">Pepper</button><button aria-pressed="false" aria-disabled="true">Radish</button></div>
+    <h3>Herbs</h3><div class="options"><button class="focus" aria-pressed="true">Dill</button><button aria-pressed="true">Mint</button><button aria-pressed="false" aria-disabled="true">Sage</button><button aria-pressed="false" aria-disabled="true">Thyme</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="h">Course name</label><button class="danger">Remove course</button></div><input id="h" value="Garden starter">
+   <p class="count">4 of 5</p><div class="chips"><button>Peas ×</button><button>smoked salt ×</button><button>Leek ×</button><button>Mint ×</button></div>
+   <button class="toggle" aria-expanded="true">Add ingredients −</button>
+   <div class="picker">
+    <label for="hs">Search ingredients</label><input id="hs" type="search">
+    <p>Tap to add or remove an ingredient.</p>
+    <label class="own" for="ho">Add your own ingredient</label>
+    <div class="custom"><input id="ho" value="lemon zest"><button>Add</button></div>
+    <h3>Vegetables</h3><div class="options"><button aria-pressed="true">Leek</button><button aria-pressed="true">Peas</button><button aria-pressed="false">Pepper</button><button aria-pressed="false">Radish</button></div>
+    <h3>Herbs</h3><div class="options"><button class="focus" aria-pressed="false">Dill</button><button aria-pressed="true">Mint</button><button aria-pressed="false">Sage</button><button aria-pressed="false">Thyme</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Auto</button></div>
+  </article>
+ </div>
+ <h2>05 · Long labels · Français / Italiano</h2>
+ <div class="grid">
+  <article lang="fr">
+   <div class="row"><label for="i">Nom du plat</label><button class="danger">Supprimer le plat</button></div><input id="i" value="Soupe du jardin">
+   <p class="count">2 sur 5</p><div class="chips"><button>Pommes de terre à chair ferme ×</button><button>Poireaux ×</button></div>
+   <button class="toggle" aria-expanded="true">Ajouter des ingrédients −</button>
+   <div class="picker">
+    <label for="is">Rechercher des ingrédients</label><input id="is" type="search">
+    <p>Touche un ingrédient pour l’ajouter ou le retirer.</p>
+    <label class="own" for="io">Ajouter ton propre ingrédient</label>
+    <div class="custom"><input id="io" value="Poireaux" aria-invalid="true" aria-describedby="doublon"><button>Ajouter</button></div>
+    <p class="error" id="doublon">Cet ingrédient est déjà dans ce plat.</p>
+    <h3>Légumes</h3><div class="options"><button aria-pressed="false">Choux de Bruxelles</button><button aria-pressed="true">Poireaux</button><button class="focus" aria-pressed="true">Pommes de terre à chair ferme</button><button aria-pressed="false">Tomates cerises</button></div>
+   </div>
+   <div class="field">Illustration<button class="trigger">Automatique</button></div>
+  </article>
+  <article lang="it">
+   <div class="row"><label for="j">Nome della portata</label><button class="danger">Rimuovi la portata</button></div><input id="j" value="Zuppa dell’orto">
+   <p class="count">5 su 5</p><div class="chips"><button>Patate ×</button><button>Porri ×</button><button>Salvia ×</button><button>Timo ×</button><button>Olio extravergine di oliva ×</button></div>
+   <button class="toggle" aria-expanded="true">Aggiungi ingredienti −</button>
+   <div class="picker">
+    <label for="js">Cerca ingredienti</label><input id="js" type="search">
+    <p>Tocca un ingrediente per aggiungerlo o rimuoverlo.</p>
+    <p class="limit">Hai scelto 5 ingredienti. Rimuovine uno per aggiungerne un altro.</p>
+    <label class="own" for="jo">Aggiungi un tuo ingrediente</label>
+    <div class="custom"><input id="jo" placeholder="es. sale affumicato"><button disabled>Aggiungi</button></div>
+    <h3>Verdure</h3><div class="options"><button aria-pressed="false" aria-disabled="true">Cavoletti di Bruxelles</button><button aria-pressed="true">Patate</button><button aria-pressed="false" aria-disabled="true">Pomodorini</button><button aria-pressed="true">Porri</button></div>
+    <h3>Erbe aromatiche</h3><div class="options"><button aria-pressed="true">Salvia</button><button aria-pressed="true">Timo</button></div>
+   </div>
+   <div class="field">Illustrazione<button class="trigger">Automatica</button></div>
+  </article>
+ </div>
+ <h2>Ingredient limit · Deutsch / Français</h2>
+ <div class="grid">
+  <p class="limit" lang="de">Du hast 5 Zutaten ausgewählt. Entferne eine, um eine andere hinzuzufügen.</p>
+  <p class="limit" lang="fr">Tu as choisi 5 ingrédients. Retire-en un pour en ajouter un autre.</p>
+ </div>
+</div></section>
+</html>
