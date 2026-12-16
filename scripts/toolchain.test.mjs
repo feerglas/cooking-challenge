@@ -569,19 +569,29 @@ const workflowSteps = (job) => {
   return steps;
 };
 
-test("the hosted seed job runs beside the checks on the same events", async () => {
+test("checks and hosted seeding share only the verified records exemption", async () => {
   const workflow = await readCiWorkflow();
-  const job = workflowJob(workflow, "seed-catalogue");
-  // TASK-27 AC #1: the job lives in the workflow triggered by pull_request
-  // and push to main, the same events as the Vercel deployment, with no
-  // job-level condition narrowing it.
+  assert.doesNotMatch(workflow, /^\s+paths(-ignore)?:/m);
+  const scope = workflowJob(workflow, "scope");
+  assert.match(scope, /fetch-depth: 0/);
+  assert.match(scope, /kind=\$\(sh scripts\/ci-scope\.sh\)/);
+  assert.match(
+    workflow,
+    /format\('CI PR \{0\} base \{1\}', github\.event\.number, github\.event\.pull_request\.base\.sha\)/,
+  );
+  for (const id of ["checks", "seed-catalogue"]) {
+    const block = workflowJob(workflow, id);
+    assert.match(block, /^    needs: scope$/m);
+    assert.deepEqual(block.match(/^    if:.*$/gm), [
+      "    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') }}",
+    ]);
+  }
+});
+
+test("the hosted seed job runs beside the checks on delivery changes", async () => {
+  const job = workflowJob(await readCiWorkflow(), "seed-catalogue");
   assert.match(job, /^ {4}runs-on: ubuntu-latest$/m);
   assert.match(job, /^ {4}timeout-minutes: \d+$/m);
-  assert.doesNotMatch(
-    job,
-    /^ {4}if:/m,
-    "the seed job must not narrow the workflow triggers",
-  );
   assert.match(job, /uses:\s*actions\/checkout@[0-9a-f]{40}\b/);
   assert.match(job, /uses:\s*actions\/setup-node@[0-9a-f]{40}\b/);
   assert.match(job, /node-version-file:\s*\.nvmrc/);

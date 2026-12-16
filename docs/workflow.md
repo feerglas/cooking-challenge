@@ -16,6 +16,28 @@ The agent never changes code without a ticket, never promotes a draft, never mer
 
 **Retrospective.** About every five tickets, or after you had to send one back, tell the agent "run a retrospective". It reads the review findings and the `Lesson:` comments it left on tickets that needed a second review round, and writes one draft labelled `process` that proposes changes to the rules. Nothing changes until you promote that draft.
 
+## Push policy
+
+Commit for local history; push for a remote result. The developer, not a specialist, owns publication. Aim for **maximum two branch pushes per ticket** across all sessions. Do not trade away a check to meet the target.
+
+1. **Preview.** Run local checks and resolve reviews first. Batch the implementation, tests and board records in one push for CI and the PO preview. If a review itself needs remote evidence, explain what cannot be checked locally first.
+2. **Fixes if needed.** Batch actual changes that require a fresh remote result, such as a CI failure fix or a dependency, build or infrastructure change. Retry transient failures on the existing run. Before exceeding the target, explain the concrete need in chat, not in a new commit.
+3. **Final sync if needed.** After the PO moves the ticket to Done, gather all acceptance, review and release records, including required lead evidence, **before** publishing them together. Recheck the exact remote revision, statuses and [delivery gates](#delivery-gates) before merging. Never publish a second update just to log success. If the scope or release evidence changes, stop and reassess the applicable gates.
+
+Summaries, PR links, decisions, review comments, status changes, checkboxes, audit updates, lessons and successful run results are not independent reasons to push. Keep them on the local board and include them in the next relevant batch. If there is no delivery pending, leave them local and say so. Do not lose records on branch changes or mix unrelated work.
+
+Before pushing, verify the [local guard](setup.md#git) is active. Inspect the full outgoing range against the remote tip, or the merge base with the remote's `main` for a new branch. The guard blocks record-only branch updates: Markdown under `backlog/` and `docs/`, plus `README.md`. Configuration, agent rules, mockup HTML and unknown files are not assumed harmless. A permitted diff still needs a reason.
+
+The following are **single-command** `DELIVERY_PUSH` values, not persistent settings:
+
+- `final-sync`: only the consolidated transition to Done on an existing `task-<number>-…` branch. Example: `DELIVERY_PUSH=final-sync git push origin HEAD`.
+- `docs-deliverable`: the reviewed deliverable itself is a README or documentation change, not incidental bookkeeping.
+- `po-request`: the PO explicitly asked to publish this revision, not merely to record a decision, approve work or change status. Use for a board-only deliverable only with that instruction.
+
+Do not bypass the guard or use empty commits, dummy edits or CI-skip messages. A blocked push is a reason to batch, not permission to use an exception.
+
+**What still runs.** GitHub Actions always starts on PRs and pushes to `main`. `Delivery scope` compares the entire proposed merge against the base, or the entire `main` push against its previous tip. Records alone skip `Checks` and `Seed hosted catalogue` at job level so [required checks aren't left pending](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks#handling-skipped-but-required-checks). For a records-only update on a code PR, this requires a successful [previous CI run](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow) for that exact prior head, PR and base. Missing proof means full CI. Report a skip as skipped, never as tests run. Vercel runs independently; its [Ignored Build Step still consumes quota](https://vercel.com/docs/monorepos#ignoring-the-build-step). Avoiding the push is what saves deployments.
+
 ## Delivery audits
 
 Ask Build: **“Run a Technical Lead delivery audit.”** This is a read-only check across tickets, separate from individual reviews and process retrospectives. For example, local seed tests may pass while a new hosted database is empty. Who loads it before first use, and where is the evidence?

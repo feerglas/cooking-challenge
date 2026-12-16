@@ -116,6 +116,16 @@ A new sandbox is not signed in to the OpenCode Go subscription. Sign in again wi
 
 This folder is a local git repository on branch `main` with the remote `origin` at [github.com/feerglas/cooking-challenge](https://github.com/feerglas/cooking-challenge). Tickets and documents are ordinary files and are committed like everything else. Finished work goes on one branch per ticket, pushed as one pull request; Vercel builds the preview from the pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work.
 
+**Once per clone:** enable the [pre-push guard](https://git-scm.com/docs/githooks#_pre_push) after inspecting `.githooks/pre-push`. Check `git config --show-origin --get core.hooksPath` and the existing hooks directory first. If you already use custom hooks, integrate the guard with them rather than replacing them.
+
+```sh
+git config --local core.hooksPath .githooks
+git rev-parse --git-path hooks/pre-push
+test -x .githooks/pre-push
+```
+
+Expect `.githooks/pre-push` in both the host and sandbox checkout. The setting is local, not cloned or enforced by GitHub. Use branches containing the hook. For missing remote history, fetch the branch and `main` before retrying. See [push policy and exceptions](workflow.md#push-policy). `docker compose run --rm dev node --test scripts/delivery.test.mjs` exercises the guard and CI decisions without a remote.
+
 ## Where things are stored
 
 | Path                                                                                                     | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

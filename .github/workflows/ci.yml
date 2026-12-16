@@ -1,4 +1,5 @@
 name: CI
+run-name: ${{ github.event_name == 'pull_request' && format('CI PR {0} base {1}', github.event.number, github.event.pull_request.base.sha) || 'CI main' }}
 
 on:
   pull_request:
@@ -14,8 +15,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    name: Delivery scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      kind: ${{ steps.diff.outputs.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the entire update
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.number }}
+          PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kind=$(sh scripts/ci-scope.sh)
+          echo "Delivery scope: $kind"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+
+  # Keep both check names on every event. Only a successful scope decision
+  # may skip work; a failed classifier must not silently skip its dependants.
   checks:
     name: Checks
+    needs: scope
+    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -72,6 +106,8 @@ jobs:
 
   seed-catalogue:
     name: Seed hosted catalogue
+    needs: scope
+    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -88,7 +124,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      # TASK-27: the same events as the Vercel deployment. Pull requests seed
+      # TASK-27: on delivery changes, pull requests seed
       # Neon's preview branch; pushes to main seed the main branch. The two
       # secrets are passed directly, so a missing one is an empty connection
       # string that fails loudly instead of falling through to the other.

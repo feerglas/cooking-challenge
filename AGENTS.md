@@ -37,6 +37,14 @@ The application is described in the product brief: `backlog doc view doc-3 --pla
 5. **Finish.** Write the final summary. It has three parts: what changed; the evidence, meaning the test or check that proves each acceptance criterion and the result of every check command as you ran it, with "not run" and the reason for any you could not run; and how the Product Owner can try the result, meaning the command that starts it, the page or story to open, what to do and expect there, and the link to the ticket's pull request, whose Vercel preview they try. Then get the reviews the Team section requires, tick the Definition of Done items that are true, and commit the finished work to one branch per ticket, with the ticket ID in the message, pushed as one pull request so Vercel builds the preview from it. Then move the ticket to "In Review" and tell the Product Owner it is waiting for acceptance and how to try it; they move it to "Done". The agent merges the pull request to main only then, so production only ever deploys accepted work.
 6. **Learn.** When a review needs a second round, or the Product Owner sends a ticket back, add a ticket comment that starts with `Lesson:` and says in one sentence what would have prevented it. When the Product Owner asks for a retrospective, read the `Lesson:` comments and the review findings of the tickets finished since the last one, and write one draft labelled `process` that proposes changes to this file, the role files or the quality gates. Change none of them without that ticket.
 
+## Push policy
+
+Only the developer publishes. Target **two branch pushes per ticket**, not a hard cap. Before each push, check the [push policy](docs/workflow.md#push-policy), the complete outgoing diff and the installed hook. State the delivery reason in chat, including why any extra push is needed. Commit locally as useful; don't push to keep GitHub in sync.
+
+- Batch local testing, reviews and fixes. Push the reviewed implementation for CI/preview. Push again only for a concrete remote verification need (e.g. a CI fix, dependency or build change), explicit PO request, or the final handoff below. Re-run transient failures on the same revision.
+- Keep comments, verdicts, checkboxes, summaries, decisions, audit notes, status and CI results local. Bundle with the next meaningful push. Never push to record the previous push's outcome.
+- After PO acceptance, finish the release checks and batch outstanding ticket records into one final sync if needed. Verify the final remote head and checks before merge. Follow the documented exceptions exactly; never bypass the hook, manufacture code changes or skip CI.
+
 ## Quality gates
 
 - Before moving a ticket from "To Do" to "In Progress", check it against the Definition of Ready: `backlog doc view doc-1 --plain`. If any item fails, do not start; record in the ticket what is missing.
