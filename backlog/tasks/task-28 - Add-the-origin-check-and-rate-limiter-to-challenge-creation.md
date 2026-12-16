@@ -1,11 +1,11 @@
 ---
 id: TASK-28
 title: Add the origin check and rate limiter to challenge creation
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T18:37:12Z'
+updated_date: '2026-12-16T07:12:13Z'
 labels:
   - security
 dependencies:
@@ -15,7 +15,7 @@ documentation:
   - decision-1
   - doc-5
 type: feature
-ordinal: 2500
+ordinal: 30000
 ---
 
 ## Description
@@ -52,7 +52,7 @@ Order: after the creator flow (TASK-25) and schema (TASK-19), landing in the sam
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
