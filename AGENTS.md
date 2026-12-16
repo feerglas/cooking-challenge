@@ -69,7 +69,7 @@ Use the actual denied public DNS hostname and required port, not a URL, wildcard
 
 Before telling the Product Owner that a draft is ready for review, in this order:
 
-1. For user-visible changes or an explicit visual request, `ux` writes or links the functional design.
+1. For user-visible changes or an explicit visual request, `ux` writes or links the functional design. Follow [interaction design](docs/design-principles.md): UX owns behaviour, including effects on surrounding content. The developer translates changed interactions into observable acceptance criteria and a browser check plan before draft review.
 2. For a new screen, redesign, new visual pattern (including components without a precedent), theme or explicit visual request, call `ui-designer` for the mockup. Never for outlines; skip routine reuse, minor fixes and backend work unless explicitly requested. A required visual rules out `small`.
 3. If the ticket depends on an architecture decision that does not exist yet: `architect` writes the proposal, then a new `architect` session reviews that proposal.
 4. `architect` reviews the draft and its linked designs, including the visual handoff when required.
@@ -77,12 +77,14 @@ Before telling the Product Owner that a draft is ready for review, in this order
 
 **Visual handoff.** Follow [the preview instructions](docs/setup.md#ui-designer). `ui-designer` uses paid Console Astra outside Go. Every run — creating or revising mockups, or inspecting renders — needs the Product Owner's yes for that run, asked before it starts; no earlier yes covers a later run. Never buy credits or substitute a model. Only this role writes mockup HTML under `docs/design/`. It has no shell: the developer handles all Backlog commands, including the overview, on its behalf. As developer, render every revision in `dev` and send all five PNG paths per file back to the designer for image inspection, not a review verdict. Link the final HTML paths, opening instructions and inspection result on the draft. Missing authorization, access, credits, mockup, renders or inspection: record the blocker and stop before readiness. Keep approved references stable across promotion.
 
-Then tell the Product Owner, and list the open questions from the design and the proposal.
+For interactions in a required mockup, show matching before and active states in the same page context. Component samples alone are insufficient. Check the designer's inspection covers how the surroundings change. Then tell the Product Owner, and list the open questions from the design and the proposal.
+
+**Browser evidence.** For new or changed interactions, the developer adds or verifies [in-context browser tests](docs/design-principles.md#verify-in-the-browser) and records current results and representative screenshot pairs before UX review. Refresh affected evidence after changes. A new interaction or change to intended behaviour is not `small`; a small fix restoring specified behaviour still needs relevant proof, checked by `reviewer`.
 
 Before moving a ticket to "In Review", each one that applies:
 
 - `reviewer` reviews every ticket that changes code.
-- `ux` reviews what was built against the linked UX and approved visuals when the ticket adds or changes anything a user sees. Include the mockup and matching page or story in the final summary for the Product Owner to compare visually.
+- `ux` independently checks both design conformity and usability when the ticket adds or changes anything a user sees. A faithful but harmful design is still a finding. Escalate approved-design conflicts to the PO; never silently rewrite the design. Include the mockup and matching page or story in the final summary for the Product Owner to compare visually.
 - `security` reviews, when the ticket is labelled `security` or touches user input, share links, secrets, response headers, the database or dependencies.
 - `architect` reviews, when the result of the ticket is a decision record or a document.
 - **Last**, after the applicable reviews are resolved, a fresh `tech-lead` checks the built outcome across tickets and environments.
@@ -100,7 +102,7 @@ After each completed audit, record the dated report and Done IDs in `doc-7` and 
 Rules:
 
 - Whoever wrote something does not review it. For a review, start a new subagent session; never continue the one that wrote the design or the proposal. Do not write designs or decision records yourself, and do not review in a role's place.
-- Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Only the visual handoff also supplies file paths (draft, UX, mockups and renders); the role reads the rest itself.
+- Tell a role its job and the ticket ID, and for a review of built work where the change is (uncommitted, or which commits). Supply paths only for the visual handoff (draft, UX, mockups and renders) and safe, fictional browser captures for `ux` if image input is supported. The role reads the rest itself.
 - Every session reads the whole ticket again, so write briefly. Keep the final summary under about 250 words and the implementation notes under five lines, and do not repeat in one section what another already says.
 - A decision record stays `proposed` until the Product Owner accepts it, by promoting a draft that links it or by saying so. Then set it to `accepted` and record in the ticket which of the two it was.
 

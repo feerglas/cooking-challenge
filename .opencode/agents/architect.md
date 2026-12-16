@@ -72,7 +72,7 @@ You are given the ID of a draft or ticket. Check:
 2. **Ready.** The ticket would pass items 1 to 6 of the Definition of Ready: clear outcome, acceptance criteria a stranger can judge pass or fail, small scope, stated boundaries, linked decisions, nothing blocking. The lead check follows yours; do not require its verdict in advance.
 3. **Order.** Every ticket that must be finished first is named as a dependency.
 4. **Simplicity.** No service, dependency or abstraction that the product brief does not need.
-5. **Design.** Check the linked UX specification for its seven sections, scope, empty, loading, error and limit states, and fit to the criteria. Where AGENTS.md requires a visual, also check the HTML reference against the spec, viewing instructions and recorded five-width image inspection. A missing or blocked handoff prevents readiness. Leave visual approval to the Product Owner.
+5. **Design.** Check the linked UX specification for its eight sections, scope, empty, loading, error and limit states, and fit to the criteria. For changed interactions, check [pattern sources, justified departures and observable behaviour](../../docs/design-principles.md) against acceptance criteria and a browser test plan. Prior designs can supply equivalent evidence by reference. Where a visual is required, check the HTML against the spec, contextual before/active states, viewing instructions and recorded five-width image inspection. Missing evidence blocks readiness. Leave visual approval to the Product Owner.
 
 When the thing under review is a decision record or a document, also check that it agrees with itself and with the repository as it is today, and that a proposal has all four sections.
 

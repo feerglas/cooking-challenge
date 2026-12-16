@@ -8,7 +8,9 @@ For full drafts and linked decisions, a fresh `tech-lead` checks delivery after 
 
 **Zero open findings** before either handoff and before merge. Every required role must pass on the current work. Check every round for blockers and suggestions, including those in older passes. Each needs verification by its originating role, including confirmation of any explicit PO exception for a suggestion. Under the [review loop](team.md#how-a-review-runs), three unsuccessful rounds trigger a pause for the PO, never a pass. Recheck affected reviews after changes.
 
-When [visual design is required](workflow.md#visual-design), the developer must link the mockup and opening instructions and record image inspection at the five doc-4 widths. Missing or blocked work is not ready. Promotion accepts the linked visual. `ux` checks the implementation against it from source; you compare the actual page or story before accepting the result. A Playwright render alone is not visual inspection.
+**Ready:** New or changed interaction designs need sourced behaviour, a measurable criterion and an in-context browser check plan. When [visual design is required](workflow.md#visual-design), link the mockup and opening instructions and record inspection at all five doc-4 widths, including paired states for interactions. Missing or blocked work is not ready. Promotion accepts the linked visual.
+
+**Done:** Check [browser evidence](design-principles.md#verify-in-the-browser) for changed interactions, including fixes. UX independently assesses conformity and usability, including flaws in the approved design. A render alone is not visual inspection. You compare the actual page or story before accepting the result. A `small` fix may restore specified behaviour, not introduce or redefine it; `reviewer` checks its proof.
 
 The developer checks [delivery holds](workflow.md#delivery-gates) in doc-7 before **every start and merge**, including `small`. A hold stops only the affected gate. Even after Done, a release blocker needs current Technical Lead verification of a fix or explicit PO authorization for that risk and release. Deferral alone never suffices. Other gates still apply.
 

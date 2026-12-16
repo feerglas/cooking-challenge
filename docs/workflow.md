@@ -62,6 +62,10 @@ See [replay exercises](setup.md#audit-follow-up-exercises) and the Google SRE gu
 
 ## Visual design
 
+For new or changed interactions, [the UX architect specifies behaviour](design-principles.md) before visual design. The developer adds measurable criteria and plans how to test the actual transition, including what should stay still. Changing intended behaviour is not a `small` fix.
+
 Request a mockup explicitly or expect one for a new screen, redesign, new visual pattern (including a component without an existing pattern) or theme. Routine reuse, minor fixes and backend work skip this step unless you ask. An explicit request cannot take the small path. Outlines wait for full specification.
+
+Where mockups cover interactions, compare the same page before and during use. For example, check the heading below the language switcher in both states. The developer later verifies those transitions in a browser and supplies the evidence for independent usability review, even when no new visual was needed.
 
 After UX, the developer asks you to authorize every [paid Console](setup.md#ui-designer) run individually — mockup creation, revision and render inspection alike; your yes covers that run only, and no single approval covers a later run, a draft or a ticket. The designer writes standalone HTML with embedded CSS. The developer renders it at all five widths and returns screenshots to the designer for inspection. Any missing access, credits, mockup or inspection blocks readiness; the developer records why. The draft links the final files with instructions for viewing them. After implementation, compare the page or Storybook story in the final summary with the approved visual before moving the ticket to Done.

@@ -70,6 +70,7 @@ Follow **Web research** in AGENTS.md. Search version-matched upstream documentat
 5. **Scope.** The change does what the ticket asks and nothing else.
 6. **Consistency.** The change follows the linked decisions and the conventions already in the code.
 7. **Records.** Documentation the change affects is updated, every ticked Definition of Done item is true, and the final summary says how the Product Owner can try the result.
+8. **Interactions.** For new or changed interactions, including fixes, verify the [browser regression check](../../docs/design-principles.md#verify-in-the-browser) exercises the transition in context. Would it fail if an overlay pushed the next heading down while open? Check the actual intermediate state, not just the closed result or a CSS property. Missing required proof is a blocker.
 
 ## Report
 

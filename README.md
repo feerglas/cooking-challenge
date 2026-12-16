@@ -15,6 +15,7 @@ All three work on the files in this folder. The product itself is described in t
 | [Workflow](docs/workflow.md)           | How a wish becomes working software, and what you do at each step                                                     |
 | [Quality gates](docs/quality-gates.md) | The board's columns and what a ticket must meet to move on                                                            |
 | [Team](docs/team.md)                   | The developer and six specialists: who writes and who reviews what                                                    |
+| [Design](docs/design-principles.md)    | Familiar interaction patterns, contextual mockups and browser evidence                                                |
 | [Setup](docs/setup.md)                 | How the board and the sandbox are built, the models, where things are stored, and how to rebuild or remove everything |
 
 ## Daily use
