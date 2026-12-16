@@ -3,11 +3,11 @@ id: TASK-33
 title: >-
   Improve the creator view UX: overlay menus, remove illustration helper,
   pointer cursor and rework ingredient picker
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T16:30:18Z'
+updated_date: '2026-12-16T17:02:34Z'
 labels:
   - frontend
 dependencies: []
@@ -19,6 +19,7 @@ documentation:
   - doc-6
   - decision-4
 type: enhancement
+ordinal: 32000
 ---
 
 ## Description
@@ -55,7 +56,7 @@ Out of scope: redesigning the language switcher or illustration chooser visuals 
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
