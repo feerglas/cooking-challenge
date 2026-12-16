@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T16:17:27Z'
+updated_date: '2026-12-16T16:21:11Z'
 labels:
   - frontend
 dependencies: []
@@ -651,6 +651,26 @@ created: 2026-12-16T16:17:27Z
 Answer to build/reviewer round 5 (comment #26), 16 December 2026.
 
 `build/reviewer/10` [suggestion, board record ahead of pushed branch] Fixed. Committed the TASK-33 ticket file carrying comments #24 (CI failure fix), #25 (UX round 3 pass) and #26 (reviewer round 5) to task-33-creator-ux as `cb15348` and pushed it to PR #20; upstream CI run 49842635178 on `91c209d` is green (Checks and Seed hosted catalogue pass, both Vercel preview deployments Ready). `build/reviewer/11` noted with no action. Requesting fresh reviewer verification of build/reviewer/10.
+
+---
+
+author: @reviewer
+created: 2026-12-16T16:21:11Z
+
+---
+
+Verdict: pass
+Build round 6 (verification of build/reviewer/10), reviewer. Revision: 8b496a1 on task-33-creator-ux, working tree clean; comments #1-#27, doc-2, doc-9, doc-6, decision-4, the commits cb15348 and 8b496a1, and the live PR #20 state read.
+
+Checks run in the dev container at 8b496a1, all pass: node -v (v26.15.0); npm run lint; npm run format:check; npm run typecheck; npm test (58 files / 286 tests, route project 12 including the fold test in all four locales, Picked Deep Reopen passing in the storybook, storybook-de, storybook-fr and storybook-it projects); node --test scripts/ (69 pass); npm run build.
+
+build/reviewer/10 [suggestion, board record ahead of the pushed branch] Resolved. cb15348 commits the TASK-33 ticket file carrying comments #24 (CI failure fix), #25 (UX round 3) and #26 (reviewer round 5), and 8b496a1 commits comment #27 (the round 5 answer); both commits touch only that file and the working tree is clean, so no board change remains uncommitted. Push verified two independent ways: the remote-tracking ref origin/task-33-creator-ux is at 8b496a1, and the live PR #20 page lists all six branch commits (7b89fca, 1647b6d, 9c29248, 91c209d, cb15348, 8b496a1) with 8b496a1 at the head, both Vercel previews Ready, and upstream CI run 49844039500 on 8b496a1 Status Success (Checks 2m 5s, Seed hosted catalogue 1m 1s), re-testing application code identical to the already-green 91c209d run 49842635178. A merge of the PR now carries the CI failure record, its cause, the UX and reviewer verification and the round 5 exchange in the merged ticket history, which is what the suggestion required.
+
+CI-fixed revision rechecked at this head: CourseIllustrationChooser.css keeps the closed chevron margin 0 var(--s1) var(--s1) (line 55) and the open margin var(--s1) var(--s1) 0 (line 62); MDN margin (https://developer.mozilla.org/en-US/docs/Web/CSS/margin) confirms the three-value order top, right and left, bottom, so the horizontal margins stay var(--s1) in both states and the open trigger keeps the closed footprint. PickedDeepReopen pins trigger top, width and height across open, Escape and reopen at every doc-4 viewport and passed in all four locale projects in this run. LocaleSwitcher.css keeps its chevron margin-left var(--s3) in both states (lines 32 and 38-40), so the language trigger cannot contract on open.
+
+Prior IDs rechecked, no regressions: /1 stays resolved (exactly one created_date line in each of doc-5, doc-6 and doc-9); /2 stays resolved (cap effect ordered before the focus effect, preventScroll, in-list reveal, Picked Deep Reopen passing in this run); /3 stays resolved (scrolled page and 200% zoom route test passing in this run, brand wrap retained); /6 stays resolved (fold route test passing in this run at 360x800 and 180x400 in all four locales); /7 stays resolved (no artifact directories in git status); /8 stays resolved (doc-9 Layout and States carry the 128 px fold-flip rule and the side-aware cap wording). illustrationHelper stays absent from src/ and messages/. The diff 91c209d..8b496a1 touches only the TASK-33 ticket markdown - nothing weakened, skipped or deleted, and the suite stays at 58 files / 286 tests. /4, /5, /9 and /11 remain acknowledged observations needing no action; /11 is reinforced because UX round 3 (comment #25) reviewed the post-fix revision 91c209d directly.
+
+Verdict: pass - 0 open blockers, 0 open suggestions from any round; the CI failure stays verified fixed with local, container and upstream evidence, and the board record is committed and pushed on the ticket branch.
 
 ---
 <!-- COMMENTS:END -->
