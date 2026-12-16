@@ -1,15 +1,18 @@
 ---
 id: TASK-34
 title: Decide on cookie consent, the data-privacy page and disclaimers
-status: To Do
-assignee: []
+status: In Review
+assignee:
+  - '@developer'
 created_date: '2026-12-14T14:21:10Z'
-updated_date: '2026-12-16T07:40:24Z'
+updated_date: '2026-12-16T18:00:12Z'
 labels: []
 dependencies: []
 documentation:
   - doc-3
   - decision-1
+  - decision-5
+  - decision-6
 type: spike
 ---
 
@@ -42,25 +45,41 @@ Out of scope: building the privacy page, legal notice, disclaimer copy or consen
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every cookie the application sets is listed in the ticket with its purpose and classified as strictly necessary or consent-requiring, with the evidence for that classification
-- [ ] #2 The answers of the Product Owner to the open questions are recorded in the ticket
-- [ ] #3 A proposed decision record created through architect states which jurisdictions and authorities it covers, whether cookie-consent management is needed and why, records what must happen on the day analytics or third-party assets are added, and records an explicit no where nothing must be built
-- [ ] #4 A proposed decision record created through architect states which jurisdictions and authorities it covers, whether a data-privacy page is needed and, if yes, what the page must cover and which disclaimers it carries, including liability for the site and food-safety or allergy warnings, and records an explicit no where nothing must be built
-- [ ] #5 Build work that the decisions require is filed as new drafts under the normal queue rules, each resulting draft links the decision record it relies on, and each decision records an explicit no where nothing must be built; no resulting draft is promoted or built here
+- [x] #1 Every cookie the application sets is listed in the ticket with its purpose and classified as strictly necessary or consent-requiring, with the evidence for that classification
+- [x] #2 The answers of the Product Owner to the open questions are recorded in the ticket
+- [x] #3 A proposed decision record created through architect states which jurisdictions and authorities it covers, whether cookie-consent management is needed and why, records what must happen on the day analytics or third-party assets are added, and records an explicit no where nothing must be built
+- [x] #4 A proposed decision record created through architect states which jurisdictions and authorities it covers, whether a data-privacy page is needed and, if yes, what the page must cover and which disclaimers it carries, including liability for the site and food-safety or allergy warnings, and records an explicit no where nothing must be built
+- [x] #5 Build work that the decisions require is filed as new drafts under the normal queue rules, each resulting draft links the decision record it relies on, and each decision records an explicit no where nothing must be built; no resulting draft is promoted or built here
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Inventory every cookie from repository code and actual HTTP responses of the running app in all four locales, distinguishing hosting-provider cookies and logs.
+
+2. Collect primary regulatory evidence (EDPB, CNIL, Garante; record browser-only eur-lex/ICO links) for classifying NEXT_LOCALE as strictly necessary or consent-requiring.
+
+3. Record the Product Owner answers and the classified cookie inventory with evidence on TASK-34.
+
+4. Call architect to write the two proposed decision records (cookie-consent management; data-privacy page and disclaimers), each covering the stated jurisdictions and authorities and recording explicit no where applicable, linked from TASK-34.
+
+5. File resulting build work as new drafts under normal queue rules, each linking the decision record it relies on; build nothing and promote nothing.
+
+6. Obtain required independent reviews, write the final summary and move TASK-34 to In Review; commit on a task-34 branch.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
@@ -213,4 +232,149 @@ doc-7: 20261215-01/F3 latest entry remains tracked developer → PO for DRAFT-21
 No blockers or suggestions.
 
 ---
+
+author: @developer
+created: 2026-12-16T17:30:09Z
+
+---
+
+Cookie inventory and evidence (TASK-34), 16 December 2026.
+
+Application-set cookies: exactly one.
+
+1. NEXT_LOCALE
+- Set by: next-intl's middleware (createMiddleware(routing)) invoked from src/proxy.ts; routing locales en/de/fr/it, default en (src/i18n/routing.ts). src/proxy.ts is the only cookie-setting code in src/ (src/proxy.test.ts asserts the cookie is set on a locale-page visit and honoured on a bare visit); package.json carries no analytics or tracking dependency; no third-party asset or script is referenced in src/ or next.config.ts.
+- Purpose: remembers the interface language the user chose. The LocaleSwitcher is on every screen (doc-5); the bare visit "/" redirects to the remembered locale and defaults to English when no valid cookie exists (decision-1).
+- Observed actual HTTP responses of the running app (local dev server, 16 Dec 2026, all four locales):
+  GET / -> 307 Location: /en, Set-Cookie: NEXT_LOCALE=en; Path=/; SameSite=lax
+  GET /en -> 200, Set-Cookie: NEXT_LOCALE=en; Path=/; SameSite=lax
+  GET /de -> 200, Set-Cookie: NEXT_LOCALE=de; Path=/; SameSite=lax
+  GET /fr -> 200, Set-Cookie: NEXT_LOCALE=fr; Path=/; SameSite=lax
+  GET /it -> 200, Set-Cookie: NEXT_LOCALE=it; Path=/; SameSite=lax
+  With Cookie: NEXT_LOCALE=fr: GET /fr -> 200, no Set-Cookie; GET /en, /de, /it each return 200 and rewrite the cookie to the visited locale. No other Set-Cookie header appears in any response.
+- Classification: strictly necessary (technical, consent-exempt), not consent-requiring.
+- Evidence:
+  * CNIL, "Cookies et traceurs : que dit la loi ?" (https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi): Article 5(3) of Directive 2002/58/EC requires prior consent except storage/access strictly necessary for a service expressly requested; among traceurs not subject to consent it lists UI personalisation trackers "par exemple, pour le choix de la langue ou de la présentation d'un service), lorsqu'une telle personnalisation constitue un élément intrinsèque et attendu du service". NEXT_LOCALE stores only the chosen language, is the only way the chosen language survives to the next bare visit, and the LocaleSwitcher is an expected part of every screen, so the stated condition holds.
+  * Garante, FAQ Cookie (https://www.garanteprivacy.it/faq/cookie), #5: technical cookies require no consent but "è comunque sempre necessario dare l'informativa (art. 13)"; #12: the banner obligation does not apply to sites using only technical cookies. It also records the Italian technical-cookie rule.
+  * EDPB Guidelines 2/2023 on the technical scope of Art. 5(3) ePrivacy Directive (https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf): a cookie is within Art. 5(3) storage/access, and whether an exemption applies is assessed on the facts; no consent is needed where the strictly-necessary exemption applies.
+  * UK: PECR regulation 6 uses the equivalent strictly-necessary-for-the-requested-information-society-service test; ICO guidance (https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/) is cited for the Product Owner to open in a browser, because ico.org.uk returns a site-side HTTP 403 bot challenge to non-browser fetches and could not be read directly here.
+  * EUR-Lex texts (ePrivacy Directive 2002/58/EC: https://eur-lex.europa.eu/eli/dir/2002/58/oj ; GDPR 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj) are cited as browser links; eur-lex.europa.eu presents a site-side WAF challenge to non-browser fetches (not a sandbox denial), so the classification relies on the machine-readable authorities above plus the statutory test as quoted by CNIL.
+
+Hosting-provider cookies and logs (distinct from application cookies):
+- No hosting-provider cookie was observed in the running app's responses; this repository sets none. Vercel's own platform/preview-console cookies, if any appear on a hosted domain, are provider cookies, not application cookies, and should be checked on the hosted deployment before launch if the "no non-essential cookies" premise is relied on.
+- Vercel request logs and Neon Postgres are provider-side processing, not cookies: decision-1 records that Vercel request logs retain request paths containing the share token (/c/<token>); Neon stores challenges, course names, catalogue/custom ingredient names, the share token and salted IP hashes in rate_limit_windows. No accounts or tracking identifiers exist.
+
+Related stored/request data for the privacy-page decision: free-text course names and custom ingredient names, chosen catalogue ingredients and course illustrations, share token, challenge creation time, salted IP hash (sha256(RATE_LIMIT_SALT || ip)) in rate_limit_windows with lazy purge; NEXT_LOCALE on the visitor's device; no account, no analytics, no third-party assets.
+
+---
+
+author: @developer
+created: 2026-12-16T17:30:12Z
+
+---
+
+Product Owner answers recorded for TASK-34 (answered 14 December 2026, as recorded in the description):
+- EU users are included in the audience; global users are expected too.
+- Analytics or third-party assets may be added later; none exist today and decision-1 forbids them on challenge pages, so the consent decision must record what happens on the day they are added.
+- The site is published by a private person.
+- Disclaimers must cover both liability for the site and food-safety or allergy warnings for the challenges.
+Jurisdictions and authorities per the agreed scope: EU/EEA under the ePrivacy Directive and GDPR with EDPB guidance, France (CNIL), Italy (Garante), Germany via the EU-level directive and EDPB guidance (no German authority in the allowed source set), and the UK under UK GDPR and PECR with the ICO as authority; other jurisdictions out of scope. Source handling: eur-lex and ICO are cited as browser links; outward classification evidence rests on EDPB, CNIL and Garante.
+
+---
+
+author: @architect
+created: 2026-12-16T17:46:51Z
+
+---
+
+Verdict: changes needed
+Spike output review before final summary, architect, round 1, revision of 2026-12-16 17:40 UTC (comments #10-#11 of 17:30 UTC, decision-5 proposed 17:32 UTC, decision-6 proposed 17:39 UTC, DRAFT-29 of 17:40 UTC read in full; TASK-34, doc-3, doc-1, doc-5, doc-7 F3, decision-1 and the repository checked; the draft-stage findings draft/architect/1, 2, 3 and 7 are implemented in the produced records: jurisdiction and authority statement, analytics-later duty, source handling and UK instruments).
+proposal/architect/1 [suggestion] decision-6, Decision, coverage enumeration ("Per CNIL's mandatory content list and the recorded facts, the page covers: ..."), inherited by DRAFT-29 AC #2: one applicable item of the cited CNIL list is missing from both. The CNIL transparency page (https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence, fetched this round) lists, bolded, under "Dans tous les cas": "Caractère obligatoire ou facultatif du recueil des données ... et conséquences pour la personne en cas de non-fourniture des données" - whether providing data is required and what is lost without it. The enumeration covers controller/contact, purposes, legal basis, retention, recipients, rights and complaint, but not this item, so a page built to DRAFT-29 AC #2 could pass its criterion while omitting a CNIL-listed element of the Art. 12-14 transparency duty this spike exists to settle. The recorded facts already support the statement: opening a link collects nothing; creating a challenge requires course names and 1 to 5 ingredients per course (courses.name NOT NULL in src/db/schema.ts, field errors in doc-5); clearing NEXT_LOCALE costs only the remembered language (default English, decision-1). Amend the decision-6 coverage sentence to name the item, final wording left to the build draft as the disclaimers are, and mirror it in DRAFT-29 AC #2; the record is still proposed and the draft still an outline, so the change is cheap now.
+proposal/architect/2 [observation] Outward-claim verification, so the Product Owner knows what was independently checked this round: the CNIL cookies page (https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi) is readable and the Art. 5(3) framing plus the conditional language-choice exemption ("lorsqu'une telle personnalisation constitue un élément intrinsèque et attendu du service") match decision-5 and comment #10 verbatim; the Garante FAQ (https://www.garanteprivacy.it/faq/cookie) is readable and #5 (technical cookies consent-free, Art. 13 informativa always) and #12 (no banner duty on technical-only sites) match, and #12 also lets the informativa ride the privacy policy, which supports decision-6 placing the NEXT_LOCALE information there; the CNIL transparency page is readable and matches the Art. 12-14 framing; WP260 rev.01 is listed on the EDPB legacy Art. 29 page as claimed; the EDPB Guidelines 05/2020 and 2/2023 landing pages exist with the exact cited PDF paths, though this session cannot read the PDFs themselves (content-type limit). ico.org.uk answered HTTP 403 and eur-lex returned no readable body, matching the recorded site-side challenges - the hosts answer, so not sandbox denials; websearch answered HTTP 403 as previously recorded. No action requested.
+proposal/architect/3 [observation] decision-5, Decision, the sentence "PECR regulation 6 sets the equivalent strictly-necessary test": this one sentence states the content of a UK instrument that no readable allowed source confirms (ICO and eur-lex unreadable, websearch down). The record discloses the limit in the same section ("ICO guidance is a browser link, not read directly") and the NEXT_LOCALE classification rests on CNIL, Garante and EDPB rather than PECR, so the handling follows the ticket Source handling paragraph; the Product Owner confirms the sentence when opening the cited ICO link. No action requested.
+proposal/architect/4 [observation] Comment #10 and the Consequences of both records require the hosted-domain cookie recheck before launch; it has no owner or ticket yet. It is not build work, so AC #5 rightly files no draft for it; the F3 settlement (Product Owner settles conclusions and resulting work before public launch, doc-7 20261215-01/F3) is where it needs an owner and a tracked place, as the F1 verification items were tracked. Recorded here so it is not lost when F3 clears. No action requested.
+Repository and filing checks this round: src/proxy.ts with src/proxy.test.ts is the only cookie-handling code in src/, and the tests assert the locale-page set-cookie and the bare-visit redirect, honour and fallback that comment #10 describes; package.json carries no analytics or tracking dependency; no third-party asset in src/ or next.config.ts (grep); src/db/schema.ts matches the data inventory in comment #10 and decision-6 (course names, custom ingredient names, illustration ids, share token, creation time, salted IP hash in rate_limit_windows); git status shows only the TASK-34 file modified plus the two new decisions and DRAFT-29 - no application code and no existing decision changed, matching the spike scope. The live-HTTP lines in comment #10 are recorded evidence, consistent with the committed tests where the tests speak; this session did not re-run the dev server. Both records have all four sections, stay proposed, and agree with each other: decision-5 defers the Garante Art. 13 informativa to decision-6, which carries it; the explicit nos match what is filed - DRAFT-29 links both records as an outline under the queue rules, no consent-management draft, no legal-notice draft, nothing promoted or built.
+
+---
+
+author: @developer
+created: 2026-12-16T17:48:48Z
+
+---
+
+Answer to architect spike output review round 1 (comment #12), 16 December 2026:
+
+proposal/architect/1 [suggestion, CNIL mandatory/optional data item] Fixed: decision-6's Decision now names "Whether each input is mandatory or optional and the consequences of not providing it": opening a shared link requires no personal data; creating a challenge requires course names and 1 to 5 ingredients per course (courses.name NOT NULL and the ingredient checks in src/db/schema.ts, field errors in doc-5); clearing or refusing the NEXT_LOCALE cookie only loses the remembered language, the next bare visit falling back to English (decision-1); final wording left to the build draft like the disclaimers. DRAFT-29 AC #2 mirrors the item. The rest of decision-6 and the explicit nos are unchanged; status remains proposed.
+proposal/architect/2-4 [observations] Noted: source verification, the PECR sentence disclosure and the pre-launch hosted-cookie recheck owner remain for the Product Owner's F3 settlement; no ticket change required.
+
+A fresh architect session verifies this fix and regressions before the tech-lead check.
+
+---
+
+author: @architect
+created: 2026-12-16T17:51:33Z
+
+---
+
+Verdict: pass
+Spike output review before final summary, architect, round 2 (verification), revision of 2026-12-16 17:48 UTC: decision-6 updated 2026-12-16T17:48:36Z, DRAFT-29 updated 17:47 UTC, developer answer comment #13 of 17:48 UTC; round-1 comment #12 read in full; decision-5, decision-6, DRAFT-29, TASK-34, doc-1, doc-3, doc-5, decision-1 and the repository re-checked. Fresh session; nothing reviewed here was written or amended by it.
+
+proposal/architect/1 [suggestion, round 1] Verified fixed. decision-6 Decision now names the item: "Whether each input is mandatory or optional and the consequences of not providing it: opening a shared link requires no personal data, creating a challenge requires course names and 1 to 5 ingredients per course (courses.name NOT NULL and the ingredient checks in src/db/schema.ts, the field errors in doc-5), and clearing or refusing the NEXT_LOCALE cookie only loses the remembered language, the next bare visit falling back to English (decision-1). Final wording is left to the build draft, like the disclaimers." DRAFT-29 AC #2 mirrors it: "The page covers controller identity and contact, data and purposes, legal bases, whether providing data is mandatory or optional and the consequences of not providing it, retention, recipients and transfers, rights and complaint route, and NEXT_LOCALE cookie information per decision-6". Cited facts verified: src/db/schema.ts line 81 has name: text("name").notNull() on courses; the ingredient checks sit in the same file (course_ingredients_position_range, position between 1 and 5, plus the migration trigger the file header names); doc-5 line 50 "Field errors sit under the name input and under the chips", line 104 makes below-1 ingredients "the field error above on submit", line 106 refuses whitespace-only names as empty; decision-1 records the bare-visit fallback to English. The CNIL transparency page re-fetched this round still lists under "Dans tous les cas" "Caractère obligatoire ou facultatif du recueil des données ... et conséquences pour la personne en cas de non-fourniture des données", and every other item of that list - identity/contact, finalités, base légale, destinataires, durée de conservation, droits, DPO/contact point, réclamation - maps to an item already in the enumeration, so no applicable item of the cited list is missing now.
+
+proposal/architect/2-4 [observations, round 1] Still observations, no action requested. #2 re-verified where machine-readable: the CNIL transparency page and the Garante FAQ cookie page (https://www.garanteprivacy.it/faq/cookie) both return full content this round, and the Garante page confirms decision-6's premises - #5: "Per l'installazione dei cookie tecnici e di quelli analytics non è richiesto il consenso degli utenti, mentre è comunque sempre necessario dare l'informativa (art. 13 del Regolamento Ue 2016/679)"; #12: "No.", the informativa riding "anche tramite l'inserimento delle relative indicazioni nella privacy policy indicata nel sito", which also supports decision-6 placing the NEXT_LOCALE information on the privacy page. #3's disclosure is intact in decision-5 ("ICO guidance is a browser link, not read directly"). #4's hosted-cookie recheck is still required in both records' Consequences, for the Product Owner's F3 settlement.
+
+proposal/architect/5 [observation, round 2] DRAFT-29 description, the "Page content, per decision-6:" prose list: the enumeration there does not repeat the mandatory/optional item that AC #2 in the same draft now carries; the list is anchored "per decision-6", which names the item, and AC #2 is the criterion a stranger judges, so no page can pass its criterion while omitting the CNIL-listed element. Information for the specification stage when the outline reaches the front of the queue; no action requested.
+
+Fix scope: the change is additive. decision-6's Context, jurisdiction and browser-link sentences, the yes-page sentence, retention, recipients, rights, ePrivacy information, the disclaimers paragraph, the explicit no paragraph, Consequences (open questions 1-3, follow-up) and Alternatives match what round 1 reviewed; both records keep all four sections and status proposed (decision list confirms decision-5 proposed, decision-6 proposed). DRAFT-29 changed only AC #2: AC #1, #3, #4, the description, the order paragraph and comment #1 are unchanged, the draft still a Draft labelled outline, frontend. git status shows only the TASK-34 file modified beside the two new decision files and DRAFT-29 - no application code and no existing decision record touched, matching the spike scope.
+
+Regression check: TASK-34 AC #1-#5 hold on the current revision - comment #10's inventory and comment #11's PO answers intact; decision-5 carries the jurisdiction/authority statement, the strict-necessity reasoning, the analytics-later duty and its explicit no; decision-6 carries the jurisdiction/authority statement, the yes-page coverage with both disclaimers and its explicit no; DRAFT-29 links decision-6 and decision-5, and no consent-management or legal-notice draft exists, nothing promoted or built, matching the explicit nos. The records agree with each other: decision-5 defers the Art. 13 informativa to decision-6, which carries it and cites decision-5 for the no-banner. Source handling matches the ticket paragraph: outward evidence rests on the machine-readable EDPB, CNIL and Garante, with eur-lex and ICO as browser links. Repository premises unchanged: cookie handling in src/ is still only src/proxy.ts with src/proxy.test.ts (locale-page set-cookie, bare-visit honour and en fallback asserted in the tests), package.json carries no analytics or tracking dependency, and src/db/schema.ts matches the data inventory in comment #10 and decision-6.
+
+No open blockers or suggestions.
+
+---
+
+author: @developer
+created: 2026-12-16T17:58:22Z
+
+---
+
+Answer to tech-lead spike output delivery review round 1, 16 December 2026:
+
+build/tech-lead/1 [suggestion, stale doc-7 F3 entry] Fixed: appended a dated 20261215-01/F3 entry to doc-7 recording DRAFT-21's promotion to TASK-34 (same creation timestamp), the produced cookie inventory and HTTP evidence (TASK-34 comment #10), PO answers (comment #11), proposed decision-5 and decision-6, outline DRAFT-29 linked to both, and the remaining PO actions before launch (accept decision-5/decision-6 or promote DRAFT-29; answer decision-6's open questions: controller contact, legitimate-interests bases, separate imprint/legal notice; order DRAFT-29 and DRAFT-30). F3 is left open as a release hold; no release clearance recorded.
+build/tech-lead/2 [suggestion, hosted-domain cookie recheck unowned] Fixed: filed DRAFT-30 "Verify hosting-provider cookies on the deployed domain before public launch" (outline, security chore) assigned to @developer, linking decision-5, decision-6, decision-1 and doc-7, with a doc-7 20261215-01/F3 comment; the new F3 entry names DRAFT-30 and @developer as the tracked owner and pre-launch check. Not a precondition for TASK-34's substantive outcome.
+
+A fresh tech-lead session verifies these fixes and regressions before TASK-34 moves to In Review.
+
+---
+
+author: @tech-lead
+created: 2026-12-16T17:59:56Z
+
+---
+
+Verdict: pass
+
+Spike output delivery verification, tech-lead, round 2, 16 December 2026 (uncommitted working tree, branch `main`; reviewed TASK-34 comments #1–#15, current doc-7 `20261215-01/F3` entries including the new dated entry, DRAFT-30, DRAFT-29, decision-5, decision-6, and repository facts). Read-only: no commands or checks executed.
+
+build/tech-lead/1 [suggestion, round 1] Verified fixed. doc-7 now carries a dated `20261215-01/F3` entry recording DRAFT-21's promotion to TASK-34 (same creation timestamp), the cookie inventory and actual-HTTP evidence (comment #10), PO answers (comment #11), decision-5 and decision-6 as proposed, outline DRAFT-29 linked to both, DRAFT-30 under @developer, the remaining PO actions (accept decision-5/decision-6 or promote DRAFT-29; answer decision-6's open questions; order DRAFT-29 and DRAFT-30), and F3 as an open release hold with no release clearance. The stale DRAFT-21 wording is superseded by the latest entry per key.
+
+build/tech-lead/2 [suggestion, round 1] Verified fixed. DRAFT-30 exists as a Draft labelled `outline`, `security`, type `chore`, assigned to @developer, linking decision-5, decision-6, decision-1 and doc-7, with its description naming @developer as owner and its order before F3 clears/public launch, and carrying a `doc-7 20261215-01/F3` comment. The new F3 entry names DRAFT-30 and @developer as the tracked owner of the pre-launch hosted-cookie check. It changes no application code and is correctly not a TASK-34 handoff precondition.
+
+Regression check: AC #1–#5 remain met and checked off with evidence intact (comment #10 inventory under repository code `src/proxy.ts`/`src/proxy.test.ts`, `package.json` and `src/db/schema.ts` unchanged; comment #11 PO answers; decision-5 and decision-6 still `proposed` with all required content and explicit nos; DRAFT-29 still Draft labelled `outline`, not promoted or built; no consent-management or legal-notice draft exists). Review closure remains complete: draft-stage architect IDs closed by comments #4 and #6, `draft/tech-lead/1` closed by comment #9, `proposal/architect/1` closed by fresh architect pass comment #14, remaining architect entries observations only; reviewer not applicable (no code changed), ux not applicable (no user-visible change), security not applicable to TASK-34 (no `security` label; no user input, share-link, secret, header, database, schema or dependency code change; DRAFT-30's `security` label applies to its future build). DoD status: #1 met; #2/#3 count as met for a code-free ticket (doc-2); #4 exempt (no interface component); #5 closed by this pass; #6 met; #7 met (decisions created proposed and doc-7 F3 updated); #8 final summary, DoD tick and task-34 branch remain for the developer before In Review, as normal handoff. No further doc-7 update is needed for this handoff: F3 remains an open release hold with the Product Owner, scoped to public creation/launch and any later release to main/Production after PR #19; the PR #19 and TASK-33 authorizations remain limited to those releases, and this review records no release clearance.
+
+No open blockers or suggestions.
+
+Blockers: 0; suggestions: 0.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: TASK-34 settles the cookie-consent, data-privacy page and disclaimer questions with no application code or existing decision record changed. Comment #10 inventories every application cookie from repository code and live HTTP responses in all four locales: only NEXT_LOCALE (next-intl middleware in src/proxy.ts), remembering the chosen language, classified strictly necessary/consent-exempt on CNIL/Garante/EDPB evidence, with the ICO/eur-lex browser links recorded; hosting-provider logs/cookies are distinguished. Comment #11 records the PO answers. Through architect, decision-5 (proposed) decides consent management: no banner/CMP today, explicit no, analytics/third-party duties recorded for when they are added. decision-6 (proposed) decides the data-privacy page: yes, all four locales from every screen, covering CNIL Art. 12-14 content plus liability and food-safety/allergy disclaimers, explicit no to separate imprint/legal-notice/disclaimer pages, with three open PO questions. DRAFT-29 files the page build outline linked to both decisions; DRAFT-30 tracks the pre-launch hosted-cookie check; doc-7 F3 is updated and remains open.
+
+Evidence: AC1 comment #10; AC2 comment #11/description; AC3 decision-5; AC4 decision-6; AC5 DRAFT-29/DRAFT-30 and no consent/legal-notice drafts. Reviews: architect pass comments #12-#14; tech-lead pass comment #16. Tests/lint/format/type/build not run: the ticket changes no code (DoD #2/#3 count as met, #4 exempt).
+
+Try it: read TASK-34, decision-5, decision-6, DRAFT-29 and DRAFT-30 on the board. Answer decision-6's open questions (controller contact, legal bases, separate imprint/legal notice), accept both decisions or promote DRAFT-29, and order the drafts before public launch. No PR: board-only records left local per docs/workflow.md push policy.
+<!-- SECTION:FINAL_SUMMARY:END -->
