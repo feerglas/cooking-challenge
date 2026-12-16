@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T13:05:04Z'
+updated_date: '2026-12-16T16:17:01Z'
 labels:
   - frontend
 dependencies: []
@@ -572,6 +572,74 @@ Observations:
 - `build/tech-lead/2 [observation]` — no finding on review closure. Remaining standard handoff after this pass: record this pass, tick DoD #5 and the other true items, complete the final summary with evidence/how-to-try, commit TASK-33 with the audit-follow-up board changes separated as acknowledged in `build/reviewer/5`, open the PR for its Vercel Preview, and move TASK-33 to In Review. Do not merge to main/Production until F3 is cleared or authorized and verified by the lead.
 
 Open blockers: 0. Open suggestions: 0.
+
+---
+
+author: @developer
+created: 2026-12-16T16:11:24Z
+
+---
+
+CI failure fix, 16 December 2026. PR #20 run 49803400137 failed only in storybook-de Picked Deep Reopen: trigger top moved 32 px between closed and open at 360 px because the German picked label wrapped in the closed state but fit on one line when open. Root cause: .cc-chooser-trigger[aria-expanded="true"] .cc-chooser-chevron changed the chevron margins from horizontal 4+4 px to 0, shrinking the trigger by 8 px when the list opened; the fixed story only compared trigger top, and local font metrics happened to wrap both states alike. Fixed in CourseIllustrationChooser.css by preserving the horizontal margin on open (margin: var(--s1) var(--s1) 0), and added trigger width and height unchanged assertions to PickedDeepReopen so the width contraction is caught regardless of wrapping. Checks after fix: npm run format:check, lint, typecheck, build pass; npm test 58 files / 286 tests pass; node --test scripts/ 69 pass. Commit 91c209d pushed to task-33-creator-ux.
+
+---
+
+author: @ux
+created: 2026-12-16T16:15:33Z
+
+---
+
+Verdict: pass
+
+Build review, round 3 (UX verification of the CI CSS fix), TASK-33. Reviewed revision: commit `91c209d` on `task-33-creator-ux` (diff `9c29248..91c209d`), ticket comment #24 and prior UX reviews #10/#22; doc-3, doc-4, doc-6, doc-9; approved mockup `docs/design/course-illustrations-no-helper.html`; `CourseIllustrationChooser.css`, `CourseIllustrationChooser.stories.tsx`, `create-screen.browser.tsx` and `vitest.config.ts`. The working tree has only the uncommitted ticket comment (#24); no application files are modified. I did not edit the board or application files, and did not re-execute project checks; comment #24 records format:check, lint, typecheck, build, `npm test` (58 files / 286 tests including `Picked Deep Reopen` in all four locale projects) and `node --test scripts/` (69) passing after the fix.
+
+**Conformity: pass**
+
+- **CSS fix matches the approved mockup.** `CourseIllustrationChooser.css:50–63`: closed chevron `margin: 0 var(--s1) var(--s1)`, open chevron `margin: var(--s1) var(--s1) 0`; horizontal margins stay 4 px on both sides and total vertical margin stays 4 px, so the chevron's outer box is identical closed/open (MDN margin confirms the three-value order top | left/right | bottom: https://developer.mozilla.org/en-US/docs/Web/CSS/margin). This matches `course-illustrations-no-helper.html:40–41` (`margin:0 var(--s1) var(--s1)` and open `margin-block:var(--s1) 0`). It restores the approved open-state visual instead of shrinking the trigger 8 px, which was an unintended deviation. The rotation indicator and `aria-expanded` disclosure state are unchanged, following the W3C APG Disclosure pattern already cited in doc-9 (expanded state is signalled without changing content flow).
+- **No layout shift on opening.** The trigger contributes the same width and height contribution closed and open; only the chevron rotates and swaps its 4 px top/bottom margin. `CourseIllustrationChooser.stories.tsx:346–349` now pins trigger top, width and height after opening alongside scrollY, following content and scene height, checked-option focus/in-list visibility, and Escape focus return; it runs across the five doc-4 viewports (`forEachDoc4Viewport`) in each of the four locale Storybook projects (`vitest.config.ts:39–118`). The 0.5 px tolerance catches the 8 px contraction that caused the German 360 px wrap and 32 px shift. Existing route assertions (`create-screen.browser.tsx:503–572`) still cover the Auto open/close layout snapshot, absolute overlay, scroll reachability and overflow matrix.
+- **States, languages, accessibility.** No copy or catalogue string changed; the German long-label case that failed CI is covered at 360 px by the same story. The chevron remains `aria-hidden`, the trigger keeps its 48 px minimum height, focus ring, label and keyboard model, and no meaning relies on colour alone.
+- **Evidence inspected.** Image input worked. The 390x844 and 1280x800 illustration closed/open pairs show the Auto trigger closed chevron down and open chevron up, with the list overlaying later content and no visible heading/card movement; `360-scrolled-illustration-open` shows the capped list within the 360x800 viewport and `180-zoom-illustration-open` shows wrapped labels/thumbnails inside 180x400 with no horizontal overflow.
+
+**Usability: pass**
+
+The German 360 px failure was a genuine interaction defect: tapping the trigger could shrink it, rewrap the picked-character label and shove the trigger/card down while the list opened. Preserving the trigger's width and height means the control stays under the finger, the label does not reflow and the list alone changes; closing restores the identical closed state. No new workflow, lost context, hover dependency or unnecessary step was introduced.
+
+**Prior IDs and findings**
+
+- `build/ux/1` (outside tap not refocusing the trigger), `build/ux/2` (light-English PNG coverage at 390/1280), `build/ux/3` (limit-note position at five) and `build/ux/4` (no PNG pair for the fold-upward illustration state) remain observations needing no action; their prior evidence is unchanged.
+- `build/ux/5 [observation]` — no refreshed PNG pair exists specifically for the post-fix German 360 px picked-open state; its width/height stability is proven by the `PickedDeepReopen` assertions in all four locale projects, and the existing static pairs were read as above. For final PO visual comparison use the create route or `CourseIllustrationChooser` `PositionedList` / `PickedDeepReopen` stories. No action requested.
+
+No new blockers, suggestions or regressions. **Verdict: pass — 0 blockers, 0 suggestions.**
+
+---
+
+author: @reviewer
+created: 2026-12-16T16:17:01Z
+
+---
+
+Verdict: changes needed
+Build round 5 (CI-fix verification), reviewer. Revision: 91c209d on task-33-creator-ux; working tree carries only the uncommitted TASK-33 board file. Comments #1-#24, doc-2, doc-9, doc-6, decision-4, the diffs 9c29248..91c209d and ee2765d..91c209d, and the PR #20 CI runs read.
+
+Checks run in the dev container, all pass: node -v (v26.15.0); npm run lint; npm run format:check; npm run typecheck; npm test (58 files / 286 tests, route project 12 including the fold test in all four locales, Picked Deep Reopen passing in the storybook, storybook-de, storybook-fr and storybook-it projects); node --test scripts/ (69 pass); npm run build.
+
+Upstream CI verified on GitHub: run 49803400137 on 9c29248 failed exactly as comment #24 records - storybook-de Picked Deep Reopen, expected 433 to be close to 465, difference 32, at the trigger-top assertion; run 49842635178 on 91c209d (PR #20, triggered 16:11 UTC) is Status Success, and both Vercel previews show Ready from that commit.
+
+CI-fix verification:
+- Root cause confirmed in the code: the TASK-16-era rule .cc-chooser-trigger[aria-expanded=true] .cc-chooser-chevron { margin: var(--s1) 0 0 } zeroed the closed-state 4+4 px horizontal chevron margins, shrinking the trigger content width by 8 px when the list opened; with CI font metrics the German picked label (Party-Cupcake, messages/de.json line 90) wrapped closed but fit on one line open, so the trigger top moved 32 px.
+- The fix is correct and restores the accepted design: CourseIllustrationChooser.css line 62 now sets margin: var(--s1) var(--s1) 0; per MDN margin (three values: top, right and left, bottom) the horizontal margins stay var(--s1) in both states and the total vertical margin is unchanged, so the closed and open triggers have an identical footprint, only the block-direction swap compensating the 225-degree rotation. The accepted reference course-illustrations-no-helper.html line 41 uses margin-block: var(--s1) 0 on the open trigger, preserving horizontal margins, so the pre-fix application CSS was itself the deviation from the approved visual and AC #2 visual fidelity now holds.
+- Strengthened PickedDeepReopen verified (CourseIllustrationChooser.stories.tsx lines 346-349): trigger top, width and height are asserted unchanged across open, Escape and reopen at every doc-4 viewport in all four locale projects. The width assertion fails whenever the 8-px contraction reaches the border box (no-wrap and wrap-in-both-states cases) and the height and top assertions fail when the wrap state flips (the CI case), closing the font-metric gap between local runs and CI. All four locale projects pass in this run.
+- No sibling defect: LocaleSwitcher.css keeps its chevron margin-left: var(--s3) in both states (pre-existing TASK-15 rule untouched by this ticket), so the language trigger cannot contract on open.
+
+AC #2 at 91c209d: route test lines 503-572 and the fold test lines 790-881 pass at the five doc-4 viewports in all four locales in this run, asserting the absolute list 8 px below the chooser, inside card and viewport, no horizontal overflow, trigger top and chooser height unchanged, all 25 options reachable, and a full layout snapshot taken while the list is open (lines 548 and 868), so an overlay pushing the heading or card down while open would fail it.
+
+Regressions: none found. illustrationHelper stays absent from src/ and messages/ (only the two negative .cc-chooser-helper assertions remain); the diff 9c29248..91c209d touches exactly the one CSS declaration and adds the two story assertions - nothing weakened, skipped or deleted, suite steady at 58 files / 286 tests; build/reviewer/7 stays resolved (no artifact directories in git status); build/reviewer/5 stays resolved (7b89fca separates the audit follow-up, 1647b6d TASK-33, 9c29248 final summary, 91c209d CI fix); /1, /2, /3, /6 and /8 remain resolved on this revision; /4, /5 and /9 remain acknowledged observations needing no action.
+
+build/reviewer/10 [suggestion] The board record is ahead of the pushed branch: comment #24 (the CI-fix record this round verifies) exists only as an uncommitted modification to the TASK-33 ticket file (git status), so the PR #20 branch still ends at the 9c29248 final-summary state and a merge now would leave the merged ticket history without the CI failure, its cause or this verification. Action: commit the current ticket file (comment #24 plus this round) to task-33-creator-ux before the PR merges, per the one-branch-per-ticket rule and the 9c29248 precedent.
+
+build/reviewer/11 [observation] UX round 2 (comment #22) and the tech-lead pass (comment #23) reviewed the pre-CI-fix revision; the only changes since are the one CSS declaration and the two story assertions, which restore the no-shift behaviour those passes required and match the accepted mockup chevron margins, so no design-conformity question reopens; build/tech-lead/2 already places the lead pre-merge recheck (with the F3 hold) over the final state. No action requested.
+
+Verdict: changes needed - 1 open suggestion (build/reviewer/10), 0 blockers; the CI failure itself is verified fixed with local, container and upstream evidence.
 
 ---
 <!-- COMMENTS:END -->
