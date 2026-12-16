@@ -343,10 +343,10 @@ export const PickedDeepReopen: Story = {
       const listRect = list.getBoundingClientRect();
       const checkedRect = checked.getBoundingClientRect();
       await expect(window.scrollY).toBe(scrollBefore);
-      await expect(trigger.getBoundingClientRect().top).toBeCloseTo(
-        triggerBefore.top,
-        0,
-      );
+      const triggerAfter = trigger.getBoundingClientRect();
+      await expect(triggerAfter.top).toBeCloseTo(triggerBefore.top, 0);
+      await expect(triggerAfter.width).toBeCloseTo(triggerBefore.width, 0);
+      await expect(triggerAfter.height).toBeCloseTo(triggerBefore.height, 0);
       await expect(below.getBoundingClientRect().top).toBeCloseTo(
         belowBefore.top,
         0,
