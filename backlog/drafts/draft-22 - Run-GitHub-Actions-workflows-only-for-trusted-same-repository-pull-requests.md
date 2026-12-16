@@ -4,7 +4,7 @@ title: Run GitHub Actions workflows only for trusted same-repository pull reques
 status: Draft
 assignee: []
 created_date: '2026-12-15T15:26:21Z'
-updated_date: '2026-12-15T15:58:30Z'
+updated_date: '2026-12-16T11:16:19Z'
 labels:
   - security
   - infrastructure
@@ -201,6 +201,15 @@ created: 2026-12-15T15:58:30Z
 ---
 
 Recorded Product Owner confirmation (chat, 15 December 2026): the repository GitHub Actions setting "Approval for running fork pull request workflows from contributors" is now set to "Require approval for all external contributors". No secret or credential recorded. AC #10's setting confirmation is met; the draft still awaits Product Owner promotion.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:19Z
+
+---
+
+doc-7 20261216-01/F2 — Before DRAFT-22 is declared ready or promoted: obtain fresh tech-lead full-spec verification of the current revision after the 15:55 fixes and 15:58 GitHub setting confirmation, rechecked against merged TASK-27 and current scripts/toolchain.test.mjs.
 
 ---
 <!-- COMMENTS:END -->

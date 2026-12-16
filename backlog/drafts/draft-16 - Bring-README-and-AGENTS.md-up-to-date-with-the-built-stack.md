@@ -4,7 +4,7 @@ title: Bring README and AGENTS.md up to date with the built stack
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-16T11:16:25Z'
 labels:
   - documentation
 dependencies: []
@@ -81,6 +81,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5c — Service count corrected against Compose. The documentation work remains open.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:25Z
+
+---
+
+doc-7 20261216-01/F6 — Before promotion/start: refresh the stale description that says README describes no application against the current README/AGENTS and avoid duplicating completed documentation work.
 
 ---
 <!-- COMMENTS:END -->

@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-15T16:07:25Z'
+updated_date: '2026-12-16T11:16:26Z'
 labels:
   - database
   - infrastructure
@@ -228,6 +228,15 @@ created: 2026-12-15T16:07:25Z
 ---
 
 doc-7 20261215-01/F1 — resolved after merge: PR #17 merged as e173fe8; push-to-main run 49584396373 green and Seed production succeeded with 11 categories and 103 ingredients; preview/prod counts verified earlier; TASK-25 remains behind F2 and F3.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:26Z
+
+---
+
+doc-7 20261216-01/F5a — Pending PO decision on the least-privilege Neon role suggestion for CI seed credentials; see DRAFT-27.
 
 ---
 <!-- COMMENTS:END -->

@@ -6,7 +6,7 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-15T15:33:44Z'
-updated_date: '2026-12-15T15:53:58Z'
+updated_date: '2026-12-16T11:16:19Z'
 labels:
   - tooling
   - dependencies
@@ -204,6 +204,15 @@ Answers to the tech-lead review findings (comment 7):
 1. [suggestion, README deployment passage] Fixed — AC #5 now names both the README hosted-seeding passage and the README deployment passage, requiring both to state the trusted-pull-request restriction, the Dependabot checks exception and the preview-seed exclusion.
 2. [suggestion, failed post-merge check follow-through] Fixed — the Description's Post-merge check now states that a failed check (a configuration error or separate per-dependency/per-ecosystem pull requests) opens a new draft ticket as follow-up.
 3. [suggestion, version-update wording] Fixed — AC #2 now qualifies the consolidated pull request as coming from a version-update run with available updates, and the Description also distinguishes version updates from out-of-scope security updates.
+
+---
+
+author: @developer
+created: 2026-12-16T11:16:19Z
+
+---
+
+doc-7 20261216-01/F3 — Before DRAFT-23 readiness/promotion (after DRAFT-22 is Done and merged): refresh stale TASK-27 not-yet-Done wording and DRAFT-22 bot-exception wording, resolve the DRAFT-22 dependency edge, and obtain fresh tech-lead verification of the 15:53 suggestions.
 
 ---
 <!-- COMMENTS:END -->
