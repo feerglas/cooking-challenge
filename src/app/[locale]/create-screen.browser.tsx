@@ -70,6 +70,8 @@ const mocks = vi.hoisted(() => {
       },
       captured: [] as Array<{ payload: unknown; locale: string }>,
       failWithRateLimit: false,
+      hold: false,
+      release: null as null | (() => void),
     },
     failCatalogue: false,
   };
@@ -273,6 +275,12 @@ function installActionMock() {
     const locale = String(formData.get("locale")) as Locale;
     mocks.actionHarness.captured.push({ payload, locale });
     const ui = messagesByLocale[locale].ui;
+    if (mocks.actionHarness.hold) {
+      return await new Promise((resolve) => {
+        mocks.actionHarness.release = () =>
+          resolve({ status: "success", message: ui.challengeCreated });
+      });
+    }
     if (mocks.actionHarness.failWithRateLimit) {
       return { status: "error", formError: ui.rateLimitError };
     }
@@ -301,6 +309,8 @@ function installActionMock() {
 beforeEach(() => {
   mocks.actionHarness.captured = [];
   mocks.actionHarness.failWithRateLimit = false;
+  mocks.actionHarness.hold = false;
+  mocks.actionHarness.release = null;
   mocks.failCatalogue = false;
   installActionMock();
 });
@@ -409,6 +419,43 @@ describe("the create form rate-limit refusal (TASK-28 AC #5)", () => {
       ).toBe("Garden starter");
       expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(1);
       await expectNoOverflowAtEveryViewport(container);
+      await unmountAll();
+    }
+  });
+});
+
+describe("the create form in-flight state (docs-5 Create route states)", () => {
+  it("shows the localized Creating... busy button and keeps typed content in four locales", async () => {
+    mocks.actionHarness.hold = true;
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const labels = uiLabelsFor(locale);
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      const nameInput =
+        container.querySelector<HTMLInputElement>('input[type="text"]')!;
+      await typeInto(nameInput, "Garden starter");
+      await click(buttonByText(container, labels.create));
+      await waitFor(() => {
+        const busy = [
+          ...container.querySelectorAll<HTMLButtonElement>("button"),
+        ].find((button) => button.textContent?.trim() === labels.creating);
+        expect(busy).toBeDefined();
+        expect(busy?.disabled).toBe(true);
+        expect(busy?.getAttribute("aria-busy")).toBe("true");
+      });
+      expect(
+        container.querySelector<HTMLInputElement>('input[type="text"]')?.value,
+      ).toBe("Garden starter");
+      expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(1);
+      await expectNoOverflowAtEveryViewport(container);
+      await act(async () => {
+        mocks.actionHarness.release?.();
+      });
+      await waitFor(() => {
+        expect(container.textContent).toContain(labels.challengeCreated);
+      });
       await unmountAll();
     }
   });
