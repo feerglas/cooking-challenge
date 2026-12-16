@@ -1,7 +1,7 @@
 ---
-id: DRAFT-21
+id: TASK-34
 title: Decide on cookie consent, the data-privacy page and disclaimers
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-14T14:21:10Z'
 updated_date: '2026-12-16T07:40:24Z'
