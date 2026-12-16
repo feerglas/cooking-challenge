@@ -5,6 +5,7 @@ import { CHARACTER_IDS } from "../../illustrations/roster";
 import { routing, type Locale } from "../../i18n/routing";
 import {
   expectNoOverflowAtEveryViewport,
+  forEachDoc4Viewport,
   uiLabelsFor,
 } from "../storyAssertions";
 
@@ -41,9 +42,9 @@ export const AutoClosed: Story = {
     await expect(trigger).not.toContainElement(
       canvasElement.querySelector(".cc-art"),
     );
-    await expect(trigger).toHaveAccessibleDescription(
-      labels.illustrationHelper,
-    );
+    await expect(trigger).not.toHaveAttribute("aria-describedby");
+    await expect(canvasElement.querySelector(".cc-chooser-helper")).toBeNull();
+    await expect(getComputedStyle(trigger).cursor).toBe("pointer");
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
@@ -150,6 +151,97 @@ export const ReducedRoster: Story = {
   },
 };
 
+// The open list overlays the card at every doc-4 viewport: absolutely
+// positioned 8 px below the chooser, capped to the available viewport
+// space, scrolling inside itself so all 25 options stay reachable, and
+// leaving the trigger, neighbours and layout height unchanged.
+export const PositionedList: Story = {
+  args: { roster: CHARACTER_IDS, value: "auto", onPick: fn() },
+  render: (args) => (
+    <div className="min-h-screen p-4">
+      <CourseIllustrationChooser
+        roster={args.roster}
+        value={args.value}
+        onPick={args.onPick}
+      />
+      <p data-testid="chooser-below" className="mt-4">
+        Following content
+      </p>
+      <div className="h-[80rem]" aria-hidden="true" />
+    </div>
+  ),
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const locale = (globals.locale as Locale) ?? routing.defaultLocale;
+    const labels = uiLabelsFor(locale);
+    const trigger = canvas.getByRole("button", {
+      name: `${labels.illustration} ${labels.illustrationAuto}`,
+    });
+    const below = canvas.getByTestId("chooser-below");
+    const chooser = canvasElement.querySelector<HTMLElement>(".cc-chooser")!;
+
+    await forEachDoc4Viewport(async () => {
+      if (trigger.getAttribute("aria-expanded") === "true") {
+        await userEvent.keyboard("{Escape}");
+      }
+      const triggerBefore = trigger.getBoundingClientRect();
+      const belowBefore = below.getBoundingClientRect();
+      const chooserBefore = chooser.getBoundingClientRect();
+      const sceneHeightBefore =
+        canvasElement.querySelector<HTMLElement>(".min-h-screen")!.offsetHeight;
+
+      await userEvent.click(trigger);
+      const list = canvas.getByRole("radiogroup", {
+        name: labels.illustration,
+      });
+      await expect(list).toBeVisible();
+      const style = getComputedStyle(list);
+      const triggerAfter = trigger.getBoundingClientRect();
+      const belowAfter = below.getBoundingClientRect();
+      const chooserAfter = chooser.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+
+      await expect(style.position).toBe("absolute");
+      await expect(style.overflowY).toBe("auto");
+      await expect(listRect.top).toBeCloseTo(chooserBefore.bottom + 8, 0);
+      await expect(listRect.bottom).toBeLessThanOrEqual(
+        window.innerHeight + 0.5,
+      );
+      await expect(triggerAfter.top).toBeCloseTo(triggerBefore.top, 0);
+      await expect(belowAfter.top).toBeCloseTo(belowBefore.top, 0);
+      await expect(chooserAfter.height).toBeCloseTo(chooserBefore.height, 0);
+      await expect(
+        canvasElement.querySelector<HTMLElement>(".min-h-screen")!.offsetHeight,
+      ).toBe(sceneHeightBefore);
+
+      // All 25 options are reachable by scrolling inside the capped list.
+      await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+      list.scrollTop = list.scrollHeight;
+      const options = canvas.getAllByRole("radio");
+      const lastRect = options[options.length - 1].getBoundingClientRect();
+      const listRectAfterScroll = list.getBoundingClientRect();
+      await expect(lastRect.top).toBeGreaterThanOrEqual(
+        listRectAfterScroll.top - 1,
+      );
+      await expect(lastRect.bottom).toBeLessThanOrEqual(
+        listRectAfterScroll.bottom + 1,
+      );
+      await expect(getComputedStyle(options[options.length - 1]).cursor).toBe(
+        "pointer",
+      );
+
+      // Escape closes the overlay and hands focus back to the trigger.
+      await userEvent.keyboard("{Escape}");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toHaveFocus();
+      await expect(below.getBoundingClientRect().top).toBeCloseTo(
+        belowBefore.top,
+        0,
+      );
+    });
+  },
+};
+
 // A picked character on the closed trigger: its thumbnail on the
 // roster's wash and its catalogue name.
 export const PickedClosed: Story = {
@@ -202,5 +294,80 @@ export const PickedExpanded: Story = {
     await expect(trigger).toHaveFocus();
 
     await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// Reopening with a deep picked character must not scroll the page when
+// focus lands on the checked option: the capped list scrolls itself to
+// the option while scrollY and surrounding geometry stay unchanged.
+export const PickedDeepReopen: Story = {
+  args: { roster: CHARACTER_IDS, value: "cupcake", onPick: fn() },
+  render: (args) => (
+    <div className="min-h-screen p-4">
+      <div className="h-[24rem]" aria-hidden="true" />
+      <CourseIllustrationChooser
+        roster={args.roster}
+        value={args.value}
+        onPick={args.onPick}
+      />
+      <p data-testid="deep-below" className="mt-4">
+        Following content
+      </p>
+      <div className="h-[80rem]" aria-hidden="true" />
+    </div>
+  ),
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const locale = (globals.locale as Locale) ?? routing.defaultLocale;
+    const labels = uiLabelsFor(locale);
+    const trigger = canvas.getByRole("button", {
+      name: `${labels.illustration} ${labels.characterNames.cupcake}`,
+    });
+    const below = canvas.getByTestId("deep-below");
+    const scene = canvasElement.querySelector<HTMLElement>(".min-h-screen")!;
+
+    const checkOpen = async () => {
+      const scrollBefore = window.scrollY;
+      const triggerBefore = trigger.getBoundingClientRect();
+      const belowBefore = below.getBoundingClientRect();
+      const heightBefore = scene.offsetHeight;
+      await userEvent.click(trigger);
+      const list = canvas.getByRole("radiogroup", {
+        name: labels.illustration,
+      });
+      const checked = canvas.getByRole("radio", {
+        name: labels.characterNames.cupcake,
+      });
+      await expect(checked).toHaveAttribute("aria-checked", "true");
+      await expect(checked).toHaveFocus();
+      const listRect = list.getBoundingClientRect();
+      const checkedRect = checked.getBoundingClientRect();
+      await expect(window.scrollY).toBe(scrollBefore);
+      await expect(trigger.getBoundingClientRect().top).toBeCloseTo(
+        triggerBefore.top,
+        0,
+      );
+      await expect(below.getBoundingClientRect().top).toBeCloseTo(
+        belowBefore.top,
+        0,
+      );
+      await expect(scene.offsetHeight).toBe(heightBefore);
+      await expect(checkedRect.top).toBeGreaterThanOrEqual(listRect.top - 1);
+      await expect(checkedRect.bottom).toBeLessThanOrEqual(listRect.bottom + 1);
+      await userEvent.keyboard("{Escape}");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toHaveFocus();
+      await expect(window.scrollY).toBe(scrollBefore);
+      await expect(below.getBoundingClientRect().top).toBeCloseTo(
+        belowBefore.top,
+        0,
+      );
+    };
+
+    await forEachDoc4Viewport(async () => {
+      window.scrollTo(0, 0);
+      await checkOpen();
+      await checkOpen();
+    });
   },
 };

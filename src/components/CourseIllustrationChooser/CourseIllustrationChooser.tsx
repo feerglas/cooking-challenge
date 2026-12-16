@@ -12,6 +12,13 @@ import "./CourseIllustrationChooser.css";
 /** The current illustration choice of one course. */
 export type IllustrationChoice = CharacterId | "auto";
 
+// The open list stays at least this tall when it fits on either side of
+// the trigger; below that threshold it opens upward so its options stay
+// visible and reachable instead of collapsing to zero height at the fold.
+const LIST_MIN_HEIGHT = 128;
+const LIST_GAP = 8;
+const VIEWPORT_GUTTER = 16;
+
 export interface CourseIllustrationChooserProps {
   /**
    * The roster this chooser offers, in order; it arrives as a prop from
@@ -46,10 +53,10 @@ export function CourseIllustrationChooser({
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const valueId = useId();
-  const helperId = useId();
   const optionsId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const optionsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
   // The full option order: Auto first, then the roster that arrived.
@@ -61,9 +68,66 @@ export function CourseIllustrationChooser({
   const [rovingIndex, setRovingIndex] = useState<number | null>(null);
   const activeIndex = rovingIndex ?? checkedIndex;
 
+  // The absolutely positioned list (TASK-33) is capped to the viewport
+  // space available below its trigger, so it scrolls inside itself
+  // rather than leaving the viewport when the roster does not fit. When
+  // the space below is too small to be usable (the trigger sits at the
+  // fold), it opens upward using the space above instead. This effect
+  // runs before the focus effect below, so placement and cap are in
+  // place before opening moves focus onto the checked option.
   useEffect(() => {
-    if (open) {
-      optionsRef.current[activeIndex]?.focus();
+    if (!open) {
+      return;
+    }
+    const placeList = () => {
+      const list = listRef.current;
+      const root = rootRef.current;
+      if (!list || !root) {
+        return;
+      }
+      const rootRect = root.getBoundingClientRect();
+      const spaceBelow = Math.max(
+        0,
+        window.innerHeight - rootRect.bottom - LIST_GAP - VIEWPORT_GUTTER,
+      );
+      const spaceAbove = Math.max(0, rootRect.top - LIST_GAP - VIEWPORT_GUTTER);
+      const openAbove = spaceBelow < LIST_MIN_HEIGHT && spaceAbove > spaceBelow;
+      const available = openAbove ? spaceAbove : spaceBelow;
+      list.classList.toggle("cc-chooser-options--above", openAbove);
+      list.style.maxHeight = `${available}px`;
+    };
+    placeList();
+    window.addEventListener("resize", placeList);
+    window.addEventListener("scroll", placeList, true);
+    return () => {
+      window.removeEventListener("resize", placeList);
+      window.removeEventListener("scroll", placeList, true);
+    };
+  }, [open]);
+
+  // Opening lands focus on the roving option, the disclosure pattern.
+  // The focus never scrolls the page: with a deep picked character the
+  // option sits far down the list, so it is revealed by scrolling only
+  // the capped list itself (TASK-33 review blocker 2).
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const list = listRef.current;
+    const option = optionsRef.current[activeIndex];
+    if (!option) {
+      return;
+    }
+    option.focus({ preventScroll: true });
+    if (!list) {
+      return;
+    }
+    const optionRect = option.getBoundingClientRect();
+    const listRect = list.getBoundingClientRect();
+    if (optionRect.top < listRect.top) {
+      list.scrollTop -= listRect.top - optionRect.top;
+    } else if (optionRect.bottom > listRect.bottom) {
+      list.scrollTop += optionRect.bottom - listRect.bottom;
     }
   }, [open, activeIndex]);
 
@@ -142,7 +206,6 @@ export function CourseIllustrationChooser({
           type="button"
           className="cc-chooser-trigger"
           aria-labelledby={`${labelId} ${valueId}`}
-          aria-describedby={helperId}
           aria-expanded={open}
           aria-controls={open ? optionsId : undefined}
           onClick={() => {
@@ -167,11 +230,9 @@ export function CourseIllustrationChooser({
           <span className="cc-chooser-chevron" aria-hidden="true" />
         </button>
       </div>
-      <p id={helperId} className="cc-chooser-helper">
-        {t("illustrationHelper")}
-      </p>
       {open && (
         <div
+          ref={listRef}
           id={optionsId}
           role="radiogroup"
           aria-labelledby={labelId}
@@ -189,7 +250,6 @@ export function CourseIllustrationChooser({
                 type="button"
                 role="radio"
                 aria-checked={checked}
-                aria-describedby={option === "auto" ? helperId : undefined}
                 tabIndex={index === activeIndex ? 0 : -1}
                 className="cc-chooser-option"
                 onFocus={() => setRovingIndex(index)}

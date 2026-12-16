@@ -24,7 +24,10 @@
 }
 .cc-create-brand {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  max-width: 100%;
+  min-width: 0;
   min-height: var(--target);
   padding-block: var(--s2);
   font: var(--brand);

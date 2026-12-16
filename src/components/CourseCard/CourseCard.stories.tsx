@@ -93,6 +93,8 @@ export const Empty: Story = {
     });
     await expect(chooserTrigger).toBeVisible();
     await expect(chooserTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(chooserTrigger).not.toHaveAttribute("aria-describedby");
+    await expect(canvasElement.querySelector(".cc-chooser-helper")).toBeNull();
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
@@ -173,6 +175,7 @@ export const PartlyFilled: Story = {
     await expect(
       canvas.getByRole("searchbox", { name: labels.searchIngredients }),
     ).toBeVisible();
+    await expect(canvas.getByText(labels.pickerHint)).toBeVisible();
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
@@ -196,7 +199,7 @@ export const FullAtLimit: Story = {
     await expect(
       canvas.getByText(labels.count.replace("{n}", "5")),
     ).toBeVisible();
-    await expect(canvas.getByText(labels.ingredientLimitNote)).toBeVisible();
+    await expect(canvas.getByText(labels.pickerLimitNote)).toBeVisible();
     const blocked = canvas.getByRole("button", { name: "Basil" });
     await expect(blocked).toHaveAttribute("aria-disabled", "true");
     const selected = canvas.getByRole("button", {

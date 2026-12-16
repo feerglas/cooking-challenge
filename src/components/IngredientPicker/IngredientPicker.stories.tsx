@@ -58,13 +58,25 @@ export const WithoutSelections: Story = {
     await expect(
       canvas.getByRole("searchbox", { name: labels.searchIngredients }),
     ).toBeVisible();
-    // One group per catalogue category, each with its wrapping chips.
-    await expect(canvas.getByText("Vegetables")).toBeVisible();
+    await expect(canvas.getByText(labels.pickerHint)).toBeVisible();
+    // The custom row sits directly under the search and hint, before the
+    // grouped catalogue options.
+    const custom = canvas.getByRole("textbox", {
+      name: labels.addOwnIngredient,
+    });
+    const vegetables = canvas.getByText("Vegetables");
+    await expect(custom).toBeVisible();
+    await expect(
+      custom.compareDocumentPosition(vegetables) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // One group per catalogue category, each with its toggle tiles.
     await expect(canvas.getByText("Fruits")).toBeVisible();
     await expect(canvas.getByText("Herbs")).toBeVisible();
-    // Pressing a chip hands the toggle to the course.
-    const chip = canvas.getByRole("button", { name: "Radish", pressed: false });
-    await userEvent.click(chip);
+    // Pressing a tile hands the toggle to the course.
+    const tile = canvas.getByRole("button", { name: "Radish", pressed: false });
+    await expect(getComputedStyle(tile).cursor).toBe("pointer");
+    await userEvent.click(tile);
     await expect(args.onToggle).toHaveBeenCalledWith("Radish");
     // The custom input is empty, so Add is disabled.
     await expect(
@@ -96,6 +108,76 @@ export const WithSelections: Story = {
       canvas.getByRole("button", { name: "Pear", pressed: false }),
     ).toBeVisible();
     await expect(canvas.getByText("Vegetables")).toBeVisible();
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// Filtered results (TASK-33): typing in the search narrows the groups
+// in place while the hint and custom row stay reachable above them.
+export const FilteredResults: Story = {
+  args: {
+    catalogue,
+    selected: [],
+    limitReached: false,
+    onToggle: fn(),
+    onAddCustom: fn(),
+  },
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const labels = uiLabelsFor(
+      (globals.locale as Locale) ?? routing.defaultLocale,
+    );
+    const search = canvas.getByRole("searchbox", {
+      name: labels.searchIngredients,
+    });
+    await userEvent.type(search, "pe");
+    await expect(
+      canvas.getByRole("button", { name: "Peas", pressed: false }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Pear", pressed: false }),
+    ).toBeVisible();
+    await expect(canvas.queryByText("Radish")).toBeNull();
+    await expect(canvas.queryByText("Herbs")).toBeNull();
+    await expect(canvas.getByText(labels.pickerHint)).toBeVisible();
+    await expect(
+      canvas.getByRole("textbox", { name: labels.addOwnIngredient }),
+    ).toBeVisible();
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// Long catalogue names wrap inside their toggle tiles at every viewport
+// and in the longer-label locales: no horizontal overflow (doc-4).
+const longNameCatalogue = [
+  {
+    category: "Légumes",
+    ingredients: [
+      "Pommes de terre à chair ferme",
+      "Choux de Bruxelles",
+      "Cavoletti di Bruxelles",
+      "Tomates cerises",
+    ],
+  },
+] as const satisfies readonly IngredientCatalogueGroup[];
+
+export const LongNames: Story = {
+  args: {
+    catalogue: longNameCatalogue,
+    selected: ["Pommes de terre à chair ferme"],
+    limitReached: false,
+    onToggle: fn(),
+    onAddCustom: fn(),
+  },
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", {
+        name: "Pommes de terre à chair ferme",
+        pressed: true,
+      }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Légumes")).toBeVisible();
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
@@ -141,15 +223,17 @@ export const LimitReached: Story = {
     const labels = uiLabelsFor(
       (globals.locale as Locale) ?? routing.defaultLocale,
     );
-    await expect(canvas.getByText(labels.ingredientLimitNote)).toBeVisible();
+    await expect(canvas.getByText(labels.pickerLimitNote)).toBeVisible();
     const blocked = canvas.getByRole("button", { name: "Basil" });
     await expect(blocked).toHaveAttribute("aria-disabled", "true");
+    await expect(getComputedStyle(blocked).cursor).not.toBe("pointer");
     await userEvent.click(blocked);
     await expect(args.onToggle).not.toHaveBeenCalled();
     const selected = canvas.getByRole("button", {
       name: "Mint",
       pressed: true,
     });
+    await expect(getComputedStyle(selected).cursor).toBe("pointer");
     await userEvent.click(selected);
     await expect(args.onToggle).toHaveBeenCalledWith("Mint");
     // The limit blocks the custom path too: Add stays disabled even

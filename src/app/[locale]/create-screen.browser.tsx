@@ -8,7 +8,10 @@ import enMessages from "../../../messages/en.json";
 import frMessages from "../../../messages/fr.json";
 import itMessages from "../../../messages/it.json";
 import {
+  expectNoHorizontalOverflow,
   expectNoOverflowAtEveryViewport,
+  forEachDoc4Viewport,
+  setTestViewport,
   uiLabelsFor,
 } from "@/components/storyAssertions";
 import type { Locale } from "@/i18n/routing";
@@ -219,6 +222,51 @@ async function typeInto(input: HTMLInputElement, value: string) {
   });
 }
 
+async function pressKey(key: string) {
+  await act(async () => {
+    const target =
+      (document.activeElement as HTMLElement | null) ?? document.body;
+    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  });
+}
+
+async function pointerDown(target: Element) {
+  await act(async () => {
+    target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  });
+}
+
+function layoutSnapshot(container: HTMLElement) {
+  const header = container.querySelector("header")!;
+  const heading = container.querySelector("h1")!;
+  const card = container.querySelector("fieldset.cc-card")!;
+  const headerRect = header.getBoundingClientRect();
+  const headingRect = heading.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  return {
+    headerHeight: headerRect.height,
+    headerBottom: headerRect.bottom,
+    headingTop: headingRect.top,
+    cardTop: cardRect.top,
+    cardHeight: cardRect.height,
+    scrollHeight: document.documentElement.scrollHeight,
+    scrollY: window.scrollY,
+  };
+}
+
+function expectSameLayout(
+  before: ReturnType<typeof layoutSnapshot>,
+  after: ReturnType<typeof layoutSnapshot>,
+) {
+  expect(after.headerHeight).toBeCloseTo(before.headerHeight, 0);
+  expect(after.headerBottom).toBeCloseTo(before.headerBottom, 0);
+  expect(after.headingTop).toBeCloseTo(before.headingTop, 0);
+  expect(after.cardTop).toBeCloseTo(before.cardTop, 0);
+  expect(after.cardHeight).toBeCloseTo(before.cardHeight, 0);
+  expect(after.scrollHeight).toBe(before.scrollHeight);
+  expect(after.scrollY).toBe(before.scrollY);
+}
+
 async function waitFor(check: () => void) {
   const deadline = Date.now() + 2000;
   for (;;) {
@@ -386,6 +434,534 @@ describe("the create route at the five doc-4 viewports in four locales (TASK-25 
     } finally {
       mocks.failCatalogue = false;
     }
+  });
+});
+
+describe("creator view overlay menus and reworked picker (TASK-33)", () => {
+  it("positions the language menu absolutely without shifting layout at five viewports in four locales", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      const disclosure =
+        container.querySelector<HTMLButtonElement>(".cc-switch-button")!;
+      expect(disclosure).not.toBeNull();
+
+      await forEachDoc4Viewport(async () => {
+        if (disclosure.getAttribute("aria-expanded") === "true") {
+          await pressKey("Escape");
+        }
+        const before = layoutSnapshot(container);
+        await click(disclosure);
+        await waitFor(() => {
+          expect(disclosure.getAttribute("aria-expanded")).toBe("true");
+          expect(container.querySelector(".cc-switch-menu")).not.toBeNull();
+        });
+        const menu = container.querySelector<HTMLElement>(".cc-switch-menu")!;
+        expect(getComputedStyle(menu).position).toBe("absolute");
+        const menuRect = menu.getBoundingClientRect();
+        const triggerRect = disclosure.getBoundingClientRect();
+        expect(menuRect.top).toBeCloseTo(triggerRect.bottom + 8, 0);
+        expect(menuRect.right).toBeCloseTo(triggerRect.right, 0);
+        expect(menuRect.left).toBeGreaterThanOrEqual(-0.5);
+        expect(menuRect.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+        expect(menuRect.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth,
+        );
+        expect(menu.querySelectorAll(".cc-switch-option")).toHaveLength(4);
+        await waitFor(() => {
+          expect(menu.contains(document.activeElement)).toBe(true);
+        });
+        expectSameLayout(before, layoutSnapshot(container));
+
+        await pressKey("Escape");
+        await waitFor(() => {
+          expect(disclosure.getAttribute("aria-expanded")).toBe("false");
+        });
+        expect(container.querySelector(".cc-switch-menu")).toBeNull();
+        expect(document.activeElement).toBe(disclosure);
+        expectSameLayout(before, layoutSnapshot(container));
+
+        // Outside tap still dismisses without moving anything.
+        await click(disclosure);
+        await waitFor(() => {
+          expect(container.querySelector(".cc-switch-menu")).not.toBeNull();
+        });
+        await pointerDown(container.querySelector("h1")!);
+        await waitFor(() => {
+          expect(container.querySelector(".cc-switch-menu")).toBeNull();
+        });
+        expect(disclosure.getAttribute("aria-expanded")).toBe("false");
+        expectSameLayout(before, layoutSnapshot(container));
+      });
+      await unmountAll();
+    }
+  });
+
+  it("positions and scroll-caps the illustration list without shift at five viewports in four locales", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      const trigger = container.querySelector<HTMLButtonElement>(
+        "fieldset .cc-chooser-trigger",
+      )!;
+      const chooser = container.querySelector<HTMLElement>(".cc-chooser")!;
+      const card = container.querySelector<HTMLElement>("fieldset.cc-card")!;
+      expect(trigger).not.toBeNull();
+
+      await forEachDoc4Viewport(async () => {
+        if (trigger.getAttribute("aria-expanded") === "true") {
+          await pressKey("Escape");
+        }
+        const before = layoutSnapshot(container);
+        const triggerBefore = trigger.getBoundingClientRect();
+        const chooserBefore = chooser.getBoundingClientRect();
+        await click(trigger);
+        await waitFor(() => {
+          expect(container.querySelectorAll(".cc-chooser-option")).toHaveLength(
+            25,
+          );
+        });
+        const list = container.querySelector<HTMLElement>(
+          ".cc-chooser-options",
+        )!;
+        const style = getComputedStyle(list);
+        expect(style.position).toBe("absolute");
+        expect(style.overflowY).toBe("auto");
+        const triggerAfter = trigger.getBoundingClientRect();
+        const chooserAfter = chooser.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        expect(triggerAfter.top).toBeCloseTo(triggerBefore.top, 0);
+        expect(chooserAfter.height).toBeCloseTo(chooserBefore.height, 0);
+        expect(listRect.top).toBeCloseTo(chooserBefore.bottom + 8, 0);
+        expect(listRect.left).toBeGreaterThanOrEqual(cardRect.left - 0.5);
+        expect(listRect.right).toBeLessThanOrEqual(cardRect.right + 0.5);
+        expect(listRect.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth,
+        );
+        expectSameLayout(before, layoutSnapshot(container));
+
+        expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+        list.scrollTop = list.scrollHeight;
+        const options = [
+          ...container.querySelectorAll<HTMLButtonElement>(
+            ".cc-chooser-option",
+          ),
+        ];
+        const lastRect = options[options.length - 1].getBoundingClientRect();
+        const scrolledRect = list.getBoundingClientRect();
+        expect(lastRect.top).toBeGreaterThanOrEqual(scrolledRect.top - 1);
+        expect(lastRect.bottom).toBeLessThanOrEqual(scrolledRect.bottom + 1);
+
+        await pressKey("Escape");
+        await waitFor(() => {
+          expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        });
+        expect(container.querySelector(".cc-chooser-options")).toBeNull();
+        expect(document.activeElement).toBe(trigger);
+        expectSameLayout(before, layoutSnapshot(container));
+      });
+      await unmountAll();
+    }
+  });
+
+  it("renders the reworked ingredient chooser with pointer controls at five viewports in four locales", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const labels = uiLabelsFor(locale);
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      await click(buttonStartingWith(container, labels.addIngredients));
+      await waitFor(() => {
+        expect(container.querySelector(".cc-picker")).not.toBeNull();
+      });
+      const picker = container.querySelector<HTMLElement>(".cc-picker")!;
+      expect(picker.textContent).toContain(labels.pickerHint);
+      const search = picker.querySelector<HTMLInputElement>(
+        'input[type="search"]',
+      )!;
+      const hint = picker.querySelector<HTMLElement>(".cc-picker-hint")!;
+      const ownLabel = picker.querySelector<HTMLElement>(".cc-picker-own")!;
+      const custom = picker.querySelector<HTMLElement>(".cc-picker-custom")!;
+      const group = picker.querySelector<HTMLElement>(".cc-picker-group")!;
+      const follows = (first: Node, second: Node) =>
+        Boolean(
+          first.compareDocumentPosition(second) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      expect(follows(search, hint)).toBe(true);
+      expect(follows(hint, ownLabel)).toBe(true);
+      expect(follows(ownLabel, custom)).toBe(true);
+      expect(follows(custom, group)).toBe(true);
+      const tiles = [
+        ...picker.querySelectorAll<HTMLButtonElement>(
+          "button.cc-picker-option",
+        ),
+      ];
+      expect(tiles).toHaveLength(3);
+      for (const tile of tiles) {
+        expect(tile.getAttribute("aria-pressed")).toBe("false");
+      }
+
+      const interactive = [
+        ...container.querySelectorAll<HTMLElement>(
+          'button:not(:disabled):not([aria-disabled="true"]), a[href]',
+        ),
+      ];
+      expect(interactive.length).toBeGreaterThan(0);
+      for (const control of interactive) {
+        expect(getComputedStyle(control).cursor).toBe("pointer");
+      }
+      const customInput = custom.querySelector<HTMLInputElement>("input")!;
+      expect(getComputedStyle(customInput).cursor).not.toBe("pointer");
+      const addButton = custom.querySelector<HTMLButtonElement>("button")!;
+      expect(addButton.disabled).toBe(true);
+      expect(getComputedStyle(addButton).cursor).not.toBe("pointer");
+
+      await forEachDoc4Viewport(async () => {
+        await expectNoHorizontalOverflow(container);
+      });
+      await unmountAll();
+    }
+  });
+
+  it("keeps both overlays within the viewport on a scrolled page and at 200% zoom", async () => {
+    const expectLanguageOverlay = async (
+      container: HTMLElement,
+      disclosure: HTMLButtonElement,
+    ) => {
+      if (disclosure.getAttribute("aria-expanded") === "true") {
+        await pressKey("Escape");
+      }
+      const before = layoutSnapshot(container);
+      await click(disclosure);
+      await waitFor(() => {
+        expect(container.querySelector(".cc-switch-menu")).not.toBeNull();
+      });
+      const menu = container.querySelector<HTMLElement>(".cc-switch-menu")!;
+      const menuRect = menu.getBoundingClientRect();
+      const triggerRect = disclosure.getBoundingClientRect();
+      expect(getComputedStyle(menu).position).toBe("absolute");
+      expect(menuRect.top).toBeCloseTo(triggerRect.bottom + 8, 0);
+      expect(menuRect.right).toBeCloseTo(triggerRect.right, 0);
+      expect(menuRect.left).toBeGreaterThanOrEqual(-0.5);
+      expect(menuRect.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+      expect(menuRect.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+      expectSameLayout(before, layoutSnapshot(container));
+      await pressKey("Escape");
+      await waitFor(() => {
+        expect(disclosure.getAttribute("aria-expanded")).toBe("false");
+      });
+      expectSameLayout(before, layoutSnapshot(container));
+    };
+
+    const expectIllustrationOverlay = async (
+      container: HTMLElement,
+      trigger: HTMLButtonElement,
+      chooser: HTMLElement,
+      card: HTMLElement,
+    ) => {
+      if (trigger.getAttribute("aria-expanded") === "true") {
+        await pressKey("Escape");
+      }
+      const before = layoutSnapshot(container);
+      const chooserBefore = chooser.getBoundingClientRect();
+      const triggerBefore = trigger.getBoundingClientRect();
+      await click(trigger);
+      await waitFor(() => {
+        expect(container.querySelectorAll(".cc-chooser-option")).toHaveLength(
+          25,
+        );
+      });
+      const list = container.querySelector<HTMLElement>(".cc-chooser-options")!;
+      const listRect = list.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      expect(getComputedStyle(list).position).toBe("absolute");
+      expect(getComputedStyle(list).overflowY).toBe("auto");
+      expect(chooser.getBoundingClientRect().height).toBeCloseTo(
+        chooserBefore.height,
+        0,
+      );
+      expect(trigger.getBoundingClientRect().top).toBeCloseTo(
+        triggerBefore.top,
+        0,
+      );
+      expect(listRect.top).toBeCloseTo(chooserBefore.bottom + 8, 0);
+      expect(listRect.left).toBeGreaterThanOrEqual(cardRect.left - 0.5);
+      expect(listRect.right).toBeLessThanOrEqual(cardRect.right + 0.5);
+      expect(listRect.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+      expectSameLayout(before, layoutSnapshot(container));
+      expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+      list.scrollTop = list.scrollHeight;
+      const options = [
+        ...container.querySelectorAll<HTMLButtonElement>(".cc-chooser-option"),
+      ];
+      const lastRect = options[options.length - 1].getBoundingClientRect();
+      const scrolledRect = list.getBoundingClientRect();
+      expect(lastRect.top).toBeGreaterThanOrEqual(scrolledRect.top - 1);
+      expect(lastRect.bottom).toBeLessThanOrEqual(scrolledRect.bottom + 1);
+      await pressKey("Escape");
+      await waitFor(() => {
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      });
+      expect(document.activeElement).toBe(trigger);
+      expectSameLayout(before, layoutSnapshot(container));
+    };
+
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      const disclosure =
+        container.querySelector<HTMLButtonElement>(".cc-switch-button")!;
+      const trigger = container.querySelector<HTMLButtonElement>(
+        "fieldset .cc-chooser-trigger",
+      )!;
+      const chooser = container.querySelector<HTMLElement>(".cc-chooser")!;
+      const card = container.querySelector<HTMLElement>("fieldset.cc-card")!;
+
+      // Scrolled page at the short doc-4 viewport: header trigger stays
+      // visible while the chooser moves up under the viewport top.
+      await setTestViewport(360, 800);
+      window.scrollTo(0, 0);
+      const baseTriggerTop = disclosure.getBoundingClientRect().top;
+      window.scrollTo(
+        0,
+        Math.min(48, Math.max(0, Math.floor(baseTriggerTop - 8))),
+      );
+      expect(window.scrollY).toBeGreaterThan(0);
+      await expectLanguageOverlay(container, disclosure);
+      window.scrollTo(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      await waitFor(() => {
+        expect(trigger.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+        expect(trigger.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          window.innerHeight,
+        );
+      });
+      await expectIllustrationOverlay(container, trigger, chooser, card);
+      window.scrollTo(0, 0);
+
+      // 200% zoom equivalent of 360x800: a 180x400 CSS viewport. The
+      // language menu wraps at the top; the illustration list is checked
+      // after scrolling the chooser into view.
+      try {
+        expect(await setTestViewport(180, 400)).toBe(true);
+        window.scrollTo(0, 0);
+        await expectLanguageOverlay(container, disclosure);
+        const chooserTop = chooser.getBoundingClientRect().top + window.scrollY;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(
+          0,
+          Math.min(maxScroll, Math.max(0, Math.round(chooserTop - 16))),
+        );
+        await waitFor(() => {
+          expect(trigger.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+          expect(trigger.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+            window.innerHeight,
+          );
+        });
+        await expectIllustrationOverlay(container, trigger, chooser, card);
+        window.scrollTo(0, 0);
+      } finally {
+        await setTestViewport(360, 800);
+      }
+      await unmountAll();
+    }
+  });
+
+  it("opens the illustration list upward with usable height when its trigger sits at the fold", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const labels = uiLabelsFor(locale);
+      const element = await LocalePage({
+        params: Promise.resolve({ locale }),
+      });
+      const container = await mount(element, locale);
+      await click(buttonByText(container, labels.addCourse));
+      await waitFor(() => {
+        expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(2);
+      });
+      const triggers = [
+        ...container.querySelectorAll<HTMLButtonElement>(
+          "fieldset .cc-chooser-trigger",
+        ),
+      ];
+      expect(triggers).toHaveLength(2);
+      const trigger = triggers[1];
+      const choosers = [
+        ...container.querySelectorAll<HTMLElement>(".cc-chooser"),
+      ];
+      const chooser = choosers[1];
+
+      const checkAtFold = async () => {
+        if (trigger.getAttribute("aria-expanded") === "true") {
+          await pressKey("Escape");
+        }
+        window.scrollTo(0, 0);
+        const absoluteBottom =
+          trigger.getBoundingClientRect().bottom + window.scrollY;
+        const targetScroll = absoluteBottom - (window.innerHeight - 8);
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(0, Math.min(Math.max(0, targetScroll), maxScroll));
+        await waitFor(() => {
+          expect(trigger.getBoundingClientRect().bottom).toBeCloseTo(
+            window.innerHeight - 8,
+            0,
+          );
+          expect(trigger.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+        });
+        const before = layoutSnapshot(container);
+        const scrollBefore = window.scrollY;
+        const chooserBefore = chooser.getBoundingClientRect();
+        await click(trigger);
+        await waitFor(() => {
+          expect(container.querySelectorAll(".cc-chooser-option")).toHaveLength(
+            25,
+          );
+        });
+        const list = container.querySelector<HTMLElement>(
+          ".cc-chooser-options",
+        )!;
+        const listRect = list.getBoundingClientRect();
+        expect(getComputedStyle(list).position).toBe("absolute");
+        expect(listRect.height).toBeGreaterThanOrEqual(128);
+        expect(listRect.top).toBeGreaterThanOrEqual(-0.5);
+        expect(listRect.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+        expect(listRect.bottom).toBeLessThanOrEqual(chooserBefore.top + 0.5);
+        expect(window.scrollY).toBe(scrollBefore);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth,
+        );
+        expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+        list.scrollTop = list.scrollHeight;
+        const options = [
+          ...list.querySelectorAll<HTMLButtonElement>(".cc-chooser-option"),
+        ];
+        const lastRect = options[options.length - 1].getBoundingClientRect();
+        const scrolledRect = list.getBoundingClientRect();
+        expect(lastRect.top).toBeGreaterThanOrEqual(scrolledRect.top - 1);
+        expect(lastRect.bottom).toBeLessThanOrEqual(scrolledRect.bottom + 1);
+        await pressKey("Escape");
+        await waitFor(() => {
+          expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        });
+        expect(document.activeElement).toBe(trigger);
+        expect(window.scrollY).toBe(scrollBefore);
+        expectSameLayout(before, layoutSnapshot(container));
+      };
+
+      try {
+        await setTestViewport(360, 800);
+        await checkAtFold();
+        expect(await setTestViewport(180, 400)).toBe(true);
+        await checkAtFold();
+      } finally {
+        await setTestViewport(360, 800);
+      }
+      await unmountAll();
+    }
+  });
+
+  it("selects, adds custom ingredients and enforces duplicate and five-ingredient limits in the reworked picker", async () => {
+    const locale: Locale = "en";
+    const labels = uiLabelsFor(locale);
+    const element = await LocalePage({ params: Promise.resolve({ locale }) });
+    const container = await mount(element, locale);
+    await click(buttonStartingWith(container, labels.addIngredients));
+    await waitFor(() => {
+      expect(container.querySelector(".cc-picker")).not.toBeNull();
+    });
+    const picker = container.querySelector<HTMLElement>(".cc-picker")!;
+    const customInput = picker.querySelector<HTMLInputElement>(
+      ".cc-picker-custom input",
+    )!;
+    const addButton = picker.querySelector<HTMLButtonElement>(
+      ".cc-picker-custom button",
+    )!;
+
+    // A toggle tile selects and shows the removable chip above the picker.
+    await click(buttonByText(picker, "Tomato"));
+    await waitFor(() => {
+      expect(
+        container.querySelector(
+          `button[aria-label="${labels.removeIngredient.replace("{name}", "Tomato")}"]`,
+        ),
+      ).not.toBeNull();
+    });
+    expect(buttonByText(picker, "Tomato").getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+
+    // A duplicate custom ingredient, whatever its spelling, is refused in
+    // place and adds no chip.
+    await typeInto(customInput, "tomato");
+    await waitFor(() => {
+      expect(picker.textContent).toContain(labels.duplicateIngredient);
+    });
+    expect(customInput.getAttribute("aria-invalid")).toBe("true");
+    await click(addButton);
+    expect(
+      container.querySelectorAll(
+        `button[aria-label="${labels.removeIngredient.replace("{name}", "Tomato")}"]`,
+      ),
+    ).toHaveLength(1);
+
+    // New custom ingredients are trimmed, added as chips and clear the input.
+    for (const name of ["smoked salt", "lemon zest", "mint", "basil"]) {
+      await typeInto(customInput, ` ${name} `);
+      await click(addButton);
+      await waitFor(() => {
+        expect(
+          container.querySelector(
+            `button[aria-label="${labels.removeIngredient.replace("{name}", name)}"]`,
+          ),
+        ).not.toBeNull();
+      });
+    }
+    await waitFor(() => {
+      expect(container.textContent).toContain(labels.count.replace("{n}", "5"));
+      expect(picker.textContent).toContain(labels.pickerLimitNote);
+    });
+
+    // At five, unselected tiles are blocked and the custom Add is disabled.
+    const blockedTile = buttonByText(picker, "Carrot");
+    expect(blockedTile.getAttribute("aria-disabled")).toBe("true");
+    expect(getComputedStyle(blockedTile).cursor).not.toBe("pointer");
+    await click(blockedTile);
+    expect(blockedTile.getAttribute("aria-pressed")).toBe("false");
+    await typeInto(customInput, "pepper");
+    expect(addButton.disabled).toBe(true);
+
+    // Deselecting still works; it restores the unselected tiles and removes
+    // the limit note.
+    const selectedTile = buttonByText(picker, "Tomato");
+    expect(getComputedStyle(selectedTile).cursor).toBe("pointer");
+    await click(selectedTile);
+    await waitFor(() => {
+      expect(container.textContent).toContain(labels.count.replace("{n}", "4"));
+      expect(picker.textContent).not.toContain(labels.pickerLimitNote);
+    });
+    expect(
+      buttonByText(picker, "Carrot").getAttribute("aria-disabled"),
+    ).toBeNull();
   });
 });
 

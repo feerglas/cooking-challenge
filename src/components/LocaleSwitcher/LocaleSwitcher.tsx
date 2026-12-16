@@ -49,9 +49,9 @@ export function LocaleSwitcher() {
     }
   }, [open, activeIndex]);
 
-  // A tap outside the switcher closes the menu: on a phone the open
-  // menu pushes the page down, so a reader who opens it by accident
-  // must not have to reach back up to the header to close it.
+  // A tap outside the switcher closes the menu: the open menu overlays
+  // later content, so a reader who opens it by accident can dismiss it
+  // by tapping anywhere and must not have to reach back to the header.
   useEffect(() => {
     if (!open) {
       return;

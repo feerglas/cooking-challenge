@@ -3,7 +3,7 @@ id: doc-5
 title: 'Design: creator and recipient experience'
 type: specification
 created_date: '2026-12-13T17:46:13Z'
-updated_date: '2026-12-14T13:17:23Z'
+updated_date: '2026-12-16T11:51:30Z'
 ---
 ## Purpose
 
@@ -31,7 +31,7 @@ Creator:
 
 1. Opens the site. The page is in the remembered language or English, the catalogue is already loaded, and one empty course card is on screen. There is no sign-in and no landing page: the home page is the create screen.
 2. Types the course name and taps Add ingredients. The picker expands inside the course card. Only one card has its picker open at a time, so ten open pickers never stack on a phone.
-3. Taps catalogue chips to select and to deselect, or types an ingredient of their own and taps Add. Selected ingredients appear as removable chips in the card, with a running count.
+3. Taps catalogue toggle tiles to select and to deselect, or types an ingredient of their own and taps Add. Selected ingredients appear as removable chips in the card, with a running count.
 4. Repeats: Add course appends a card, up to ten; Remove course deletes one. The same ingredient may be picked in several courses; each card remembers only its own.
 5. Taps Create challenge. Anything invalid is refused in place: messages under the offending course, focus moved to the first invalid field, nothing written.
 6. When valid, the server action writes the challenge with its token and redirects to the challenge view with the share panel open. A refused write (rate limit or other failure) shows a message above the button and keeps everything typed.
@@ -41,13 +41,13 @@ Recipient: opens the link, reads the challenge in the resolved language, switche
 
 ## Layout
 
-Every screen has the same header: the application name, Cooking challenge, on the left, linking to the create screen, and the LocaleSwitcher on the right. If the name is ever too long for the row, the row wraps and the switcher drops below the name; the name is never truncated. Cards have 8 px corners; chips and buttons are pill-shaped. Every H1 is 24 px on the two phone viewports and 30 px from 768 up.
+Every screen has the same header: the application name, Cooking challenge, on the left, linking to the create screen, and the LocaleSwitcher on the right. If the name is ever too long for the row, the row wraps and the switcher drops below the name; the name is never truncated. Cards have 8 px corners; chips and buttons are pill-shaped, except the reworked ingredient toggle tiles, which take 8 px corners. Every H1 is 24 px on the two phone viewports and 30 px from 768 up.
 
 Create screen, at 360 px, top to bottom:
 
 1. Header row: name (link), LocaleSwitcher (four 44 px options).
 2. H1 Create a challenge, one intro sentence.
-3. The course cards, stacked, 16 px apart. In each card, top to bottom: the row with the Course name label on the left and Remove course (danger style) on the right; the name input; the count and the selected ingredients as removable chips, wrapping; the Add ingredients button (secondary), which toggles the picker; and, while expanded, the picker (search input, one group per catalogue category with wrapping chips, then Add your own ingredient with input and its secondary Add button). Field errors sit under the name input and under the chips.
+3. The course cards, stacked, 16 px apart. In each card, top to bottom: the row with the Course name label on the left and Remove course (danger style) on the right; the name input; the count and the selected ingredients as removable chips, wrapping; the Add ingredients button (secondary), which toggles the picker; and, while expanded, the picker (search input, one-line hint, Add your own ingredient label with input and its secondary Add button, then one group per catalogue category with selectable toggle tiles, plus the limit note and no-match message in place). Field errors sit under the name input and under the chips.
 4. Add course, secondary, full width. At ten courses it is disabled, with the limit note beneath.
 5. The freeze note, one sentence.
 6. Create challenge, primary, full width. Form-level errors appear just above it.
@@ -101,7 +101,7 @@ Error:
 Limits, from doc-3 and decision-1:
 
 - Courses, 1 to 10. At 10: Add course disabled, note A challenge has at most 10 courses. At 0: submit refused with Add at least one course.
-- Ingredients per course, 1 to 5. At 5: the picker blocks new selections (limit note A course has at most 5 ingredients.), deselecting still works; below 1: the field error above on submit.
+- Ingredients per course, 1 to 5. At 5: the picker blocks new selections (limit note 5 ingredients selected. Remove one to add another.), deselecting still works; below 1: the field error above on submit.
 - The same ingredient may repeat across courses. Within one course a duplicate is prevented: chips toggle, and a repeated custom ingredient gets This ingredient is already in this course.
 - Course names and custom ingredient names have no maximum length: the Product Owner refused a cap on 14 December 2026 (doc-3). The form (DRAFT-9) sets no maxlength on either input, the schema (DRAFT-7) stores both as text without a length limit, and no character counter exists. A long name wraps in the course card and in the read-only view; nothing truncates it. Whitespace-only names are refused as empty, as DRAFT-9 criterion 2 requires; custom names are trimmed on add.
 - Creation is rate limited, 10 per hour per client (decision-1); the refusal is the rate-limit message, and no row is written.
@@ -155,7 +155,7 @@ Language names always appear in their own language: English, Deutsch, Français,
 
 English copy for everything else, keys indicative:
 
-- Create screen: H1 Create a challenge. Intro: Name each course and pick the ingredients it must be cooked with. Field label Course name, placeholder e.g. main dish. Remove course. Count: {n} of 5. No courses yet. A challenge has at most 10 courses. Search ingredients. No ingredients match your search. Add your own ingredient, placeholder e.g. smoked salt, button Add. This ingredient is already in this course. A course has at most 5 ingredients. Freeze note: Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.
+- Create screen: H1 Create a challenge. Intro: Name each course and pick the ingredients it must be cooked with. Field label Course name, placeholder e.g. main dish. Remove course. Count: {n} of 5. No courses yet. A challenge has at most 10 courses. Search ingredients. Hint: Tap to add or remove an ingredient. No ingredients match your search. Add your own ingredient, placeholder e.g. smoked salt, button Add. This ingredient is already in this course. Limit note at five selected: 5 ingredients selected. Remove one to add another. Freeze note: Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.
 - Submit errors: Give this course a name. Choose at least one ingredient for this course. Add at least one course. Too many challenges were created from this network in the last hour. Try again later. The challenge could not be created. Please try again.
 - Challenge view: H1 Your cooking challenge. Subtitle: Cook each course with exactly these ingredients. Panel: Your challenge is ready. Send this link to whoever you are challenging. The challenge is frozen and can no longer be changed. Keep the link: it is the only way back to this challenge. Copy failed. Select the link above and copy it manually.
 - Not found: H1 Challenge not found. This link does not match any challenge. Check that you have the full link.

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooking challenge · Course illustrations · Auto card excerpt without helper</title>
+<style>
+:root{
+ --page:#fff5e5;--surface:#fffdf8;--selected:#ffda76;--ink:#352018;--muted:#695145;--primary:#ab3516;--ui:#866750;--line:#e6cdab;--error:#a51443;
+ --pen:#38211b;--tomato:#ff7656;--pea:#a8d86c;--basil:#61c39a;--lemon:#ffda76;--cream:#fff5e5;--blush:#ec6547;
+ --wash-a:#ffdfcb;--wash-b:#dcf1d3;--wash-c:#fff0b8;
+ --body:400 16px/24px system-ui,sans-serif;--label:600 16px/24px system-ui,sans-serif;--heading:700 24px/32px system-ui,sans-serif;--tight:-.035em;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;
+ --target:44px;--action:48px;--ring:2px;--offset:2px;--card:20px;--corner:8px;--pill:999px;
+ --gutter:var(--s4);--cap:1024px;--measure:65ch;--thumb:64px
+}
+.dark{
+ --page:#211817;--surface:#302321;--selected:#634414;--ink:#fff4df;--muted:#dfc7b5;--primary:#ffab83;--ui:#b89980;--line:#594035;--error:#ff9db6;
+ --wash-a:#61382d;--wash-b:#344b39;--wash-c:#594326
+}
+*{box-sizing:border-box;margin:0;min-width:0}
+section{--lift:0 var(--s1) 0 var(--line);background:var(--page);color:var(--ink);font:var(--body);padding:var(--s8) var(--gutter) var(--s12);overflow-wrap:anywhere}
+.frame{max-width:var(--cap);margin:auto}
+h1{font:var(--heading);letter-spacing:var(--tight)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter);margin-top:var(--s6);align-items:start}
+article,.choices{border:1px solid var(--line);background:var(--surface);padding:var(--s4);border-radius:var(--card);box-shadow:var(--lift)}
+.row,.chips,.field{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.row,.field{justify-content:space-between;font:var(--label)}
+button,input{font:var(--label);background:var(--surface);color:var(--primary);border:1px solid currentColor;min-height:var(--action);min-width:var(--target);max-width:100%;padding:var(--s2) var(--s4);border-radius:var(--pill);overflow-wrap:anywhere}
+button{cursor:pointer}
+.danger{color:var(--error);border-color:transparent;padding-inline:var(--s2)}
+input{display:block;width:100%;margin-top:var(--s2);font:var(--body);padding-inline:var(--s3);color:var(--ink);border-color:var(--ui);border-radius:var(--corner)}
+p{color:var(--muted);max-width:var(--measure);margin-top:var(--s2)}
+.count,.toggle,.field{margin-top:var(--s4)}
+.count{font-variant-numeric:tabular-nums}
+.chips{margin-top:var(--s2)}
+.chips button,[role=radio][aria-checked=true]{background:var(--selected);border-color:var(--primary);color:var(--ink);font:var(--label)}
+.chips button{padding-inline:var(--s3);min-height:var(--target)}
+.field{border-top:1px solid var(--line);padding-top:var(--s4);position:relative}
+.trigger,[role=radio]{display:flex;gap:var(--s2);align-items:center;text-align:left;color:var(--ink);padding:0 var(--s3);border-color:var(--ui)}
+.trigger:after{content:"";flex:none;width:var(--s2);height:var(--s2);margin:0 var(--s1) var(--s1);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.trigger[aria-expanded=true]:after{transform:rotate(225deg);margin-block:var(--s1) 0}
+.choices{display:grid;gap:var(--s2);border-color:var(--ui);padding:var(--s2);position:absolute;z-index:1;inset-inline:0;top:calc(100% + var(--s2));max-height:174px;overflow-y:auto}
+[role=radio]{min-height:var(--target);font:var(--body);border-color:transparent;padding-left:var(--s2)}
+[role=radio][aria-checked=true]:after{content:"";flex:none;width:6px;height:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 var(--s1) var(--s1) auto}
+.focus,:focus-visible{outline:var(--ring) solid var(--primary);outline-offset:var(--offset)}
+svg.art{display:block;height:auto;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;width:var(--thumb);flex:none;border-radius:var(--pill);background:var(--wash-a)}
+button .art.b{background:var(--wash-b)}button .art.c{background:var(--wash-c)}
+.red{fill:var(--tomato)}.green{fill:var(--pea)}.mint{fill:var(--basil)}.gold{fill:var(--lemon)}.cream{fill:var(--cream)}
+.eyes{stroke:var(--pen);stroke-width:5}.cheeks{stroke:var(--blush);stroke-width:5}.flourish{stroke:var(--ink);stroke-width:2.5}
+footer{margin-top:var(--s4);min-height:200px}
+footer button{width:100%}
+footer p{margin-block:var(--s6) var(--s4)}
+footer button:last-child{background:var(--primary);border-color:var(--primary);color:#fff}
+.dark footer button:last-child{color:#381608}
+@media(min-width:768px){
+ :root{--gutter:var(--s6);--heading:700 30px/40px system-ui,sans-serif}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ footer button{width:auto}
+}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <g id="spark" class="flourish"><path d="M17 34q8 0 9-10 0 9 8 10-8 1-9 10-1-9-8-10ZM128 63l8-6m-5 13 10-1M25 76l-9 4"/></g>
+ <g id="smile">
+  <path class="eyes" d="M68 55v3m23-4v3"/><path d="M74 61q6 9 12-1"/>
+  <path class="cheeks" d="M60 62h3m33-1h3"/>
+ </g>
+ <g id="tomato">
+  <use href="#spark"/>
+  <path class="flourish" d="M65 78l-5 13-8-1m41-12 3 13 9-3M51 61q-14 3-15-10m74 6q11 0 15-13"/>
+  <g transform="rotate(-8 80 56)">
+   <path class="red" d="M78 30C31 12 26 87 72 84c13 7 46-6 45-31Q116 18 78 30Z"/>
+   <path class="green" d="M78 28Q59 13 57 24l13 8-14 7 20-2 6 9 5-12 15-2-15-6 2-12-6-2Z"/>
+   <path class="eyes" d="M66 54v3"/><path d="M88 56q4-6 9-1m-23 5q5 13 13 0Z"/><path class="cream" d="M49 46l4-5"/>
+  </g>
+ </g>
+ <g id="mushroom">
+  <use href="#spark"/>
+  <path class="flourish" d="M64 78l-9 12-7-4m44-9 11 10 9-6m-58-9q-13 0-15-13m65 9q17 2 18-16"/>
+  <g transform="rotate(6 80 53)">
+   <path class="cream" d="M59 40q8 11-4 27-11 20 26 18 36 0 24-18-9-14-6-24Z"/>
+   <path class="red" d="M39 40C54 0 106 2 120 40Q128 53 81 48 29 55 39 40Z"/>
+   <path class="cream" d="M55 34q7-14 13-7 5 9-13 7ZM79 14q12 1 12 9-18 6-12-9Zm14 21q6-10 14 2-3 6-14-2Z"/>
+   <use href="#smile" transform="translate(0 5) scale(1 .98)"/>
+  </g>
+ </g>
+ <g id="pear">
+  <use href="#spark"/>
+  <path class="flourish" d="M65 78l-4 12h-9m36-11 4 13h8M55 63q-11-5-14-17m65 14q10 4 13-10"/>
+  <path class="green" d="M80 24Q64 21 62 40c-1 9-19 15-14 31 5 20 60 22 65-2 3-16-14-18-17-34q-2-11-16-11Z"/>
+  <path class="mint" d="M80 24Q81 4 104 10 96 26 80 24Z"/><path d="M80 24q0-9-7-14"/>
+  <path fill="var(--pen)" d="M57 48h19q0 19-16 11Zm27 0h18q0 17-15 12Z"/><path d="M76 50q4-3 8 0m-8 16q6 5 12-2"/>
+ </g>
+</defs>
+</svg>
+<section><div class="frame">
+ <h1>Course illustrations · Light</h1>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="a">Course name</label><button class="danger">Remove course</button></div><input id="a" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Fennel ×</button><button>Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger" aria-expanded="false">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="b">Course name</label><button class="danger">Remove course</button></div><input id="b" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button>Barley ×</button><button>Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger focus" aria-expanded="false">Auto</button></div>
+  </article>
+ </div>
+ <footer><button>Add course</button><p>Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.</p><button>Create challenge</button></footer>
+</div></section>
+<section><div class="frame">
+ <h1>Course illustrations · Light</h1>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="c">Course name</label><button class="danger">Remove course</button></div><input id="c" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Fennel ×</button><button>Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger" aria-expanded="false">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="d">Course name</label><button class="danger">Remove course</button></div><input id="d" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button>Barley ×</button><button>Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="light">Illustration</span><button class="trigger" aria-expanded="true" aria-controls="options">Auto</button>
+    <div class="choices" id="options" role="radiogroup" aria-labelledby="light">
+     <button role="radio" aria-checked="true" class="focus">Auto</button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg><span>Bowing tomato</span></button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg><span>Dancing mushroom</span></button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg><span>Pear in sunglasses</span></button>
+    </div>
+   </div>
+  </article>
+ </div>
+ <footer><button>Add course</button><p>Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.</p><button>Create challenge</button></footer>
+</div></section>
+<section class="dark"><div class="frame">
+ <h1>Course illustrations · Dark</h1>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="e">Course name</label><button class="danger">Remove course</button></div><input id="e" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Fennel ×</button><button>Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger" aria-expanded="false">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="f">Course name</label><button class="danger">Remove course</button></div><input id="f" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button>Barley ×</button><button>Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger focus" aria-expanded="false">Auto</button></div>
+  </article>
+ </div>
+ <footer><button>Add course</button><p>Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.</p><button>Create challenge</button></footer>
+</div></section>
+<section class="dark"><div class="frame">
+ <h1>Course illustrations · Dark</h1>
+ <div class="grid">
+  <article>
+   <div class="row"><label for="g">Course name</label><button class="danger">Remove course</button></div><input id="g" value="Garden starter">
+   <p class="count">2 of 5</p><div class="chips"><button>Fennel ×</button><button>Orange ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field">Illustration<button class="trigger" aria-expanded="false">Auto</button></div>
+  </article>
+  <article>
+   <div class="row"><label for="h">Course name</label><button class="danger">Remove course</button></div><input id="h" value="Sunset supper">
+   <p class="count">2 of 5</p><div class="chips"><button>Barley ×</button><button>Leek ×</button></div>
+   <button class="toggle" aria-expanded="false">Add ingredients +</button>
+   <div class="field"><span id="dark">Illustration</span><button class="trigger" aria-expanded="true" aria-controls="options-dark">Auto</button>
+    <div class="choices" id="options-dark" role="radiogroup" aria-labelledby="dark">
+     <button role="radio" aria-checked="true" class="focus">Auto</button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art" viewBox="0 0 160 100" aria-hidden="true"><use href="#tomato"/></svg><span>Bowing tomato</span></button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art b" viewBox="0 0 160 100" aria-hidden="true"><use href="#mushroom"/></svg><span>Dancing mushroom</span></button>
+     <button role="radio" aria-checked="false" tabindex="-1"><svg class="art c" viewBox="0 0 160 100" aria-hidden="true"><use href="#pear"/></svg><span>Pear in sunglasses</span></button>
+    </div>
+   </div>
+  </article>
+ </div>
+ <footer><button>Add course</button><p>Creating the challenge freezes it. You get a link to send, and the challenge can no longer be changed.</p><button>Create challenge</button></footer>
+</div></section>
+</html>

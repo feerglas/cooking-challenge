@@ -5,6 +5,7 @@ import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { routing, type Locale } from "../../i18n/routing";
 import {
   expectNoOverflowAtEveryViewport,
+  forEachDoc4Viewport,
   uiLabelsFor,
 } from "../storyAssertions";
 
@@ -43,7 +44,81 @@ export const Closed: Story = {
     });
     await expect(disclosure).toBeVisible();
     await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(getComputedStyle(disclosure).cursor).toBe("pointer");
     await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// The open menu keeps the existing design but is anchored absolutely to
+// its trigger: at all five doc-4 viewports it sits 8 px below the
+// trigger, aligned to its inline-end within the viewport, and opening
+// or closing moves no neighbour and changes no layout height.
+export const PositionedMenu: Story = {
+  render: () => (
+    <div className="min-h-screen p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="h-8 w-24" aria-hidden="true" />
+        <LocaleSwitcher />
+      </div>
+      <div
+        data-testid="below-menu"
+        className="mt-8 h-48 rounded border border-[var(--line)] bg-[var(--surface)]"
+        aria-hidden="true"
+      />
+      <div className="h-[80rem]" aria-hidden="true" />
+    </div>
+  ),
+  async play({ canvasElement, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const locale = (globals.locale as Locale) ?? routing.defaultLocale;
+    const labels = uiLabelsFor(locale);
+    const trigger = canvas.getByRole("button", {
+      name: `${labels.language}: ${labels.languageNames[locale]}`,
+    });
+    const below = canvas.getByTestId("below-menu");
+    const scene = canvasElement.querySelector<HTMLElement>(".min-h-screen")!;
+
+    await forEachDoc4Viewport(async () => {
+      if (trigger.getAttribute("aria-expanded") === "true") {
+        await userEvent.keyboard("{Escape}");
+      }
+      const triggerBefore = trigger.getBoundingClientRect();
+      const belowBefore = below.getBoundingClientRect();
+      const heightBefore = scene.offsetHeight;
+
+      await userEvent.click(trigger);
+      const menu = canvas.getByRole("radiogroup", { name: labels.language });
+      await expect(menu).toBeVisible();
+      const style = getComputedStyle(menu);
+      const menuRect = menu.getBoundingClientRect();
+      const triggerAfter = trigger.getBoundingClientRect();
+      const belowAfter = below.getBoundingClientRect();
+
+      await expect(style.position).toBe("absolute");
+      await expect(menuRect.top).toBeCloseTo(triggerBefore.bottom + 8, 0);
+      await expect(menuRect.right).toBeCloseTo(triggerBefore.right, 0);
+      await expect(menuRect.left).toBeGreaterThanOrEqual(0);
+      await expect(menuRect.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+      await expect(triggerAfter.top).toBeCloseTo(triggerBefore.top, 0);
+      await expect(belowAfter.top).toBeCloseTo(belowBefore.top, 0);
+      await expect(scene.offsetHeight).toBe(heightBefore);
+      await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+      await expect(
+        getComputedStyle(
+          canvas.getByRole("radio", { name: labels.languageNames[locale] }),
+        ).cursor,
+      ).toBe("pointer");
+
+      await userEvent.keyboard("{Escape}");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toHaveFocus();
+      await expect(below.getBoundingClientRect().top).toBeCloseTo(
+        belowBefore.top,
+        0,
+      );
+    });
   },
 };
 
