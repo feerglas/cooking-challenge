@@ -1,0 +1,143 @@
+/*
+ * The create screen of doc-5 and docs/design/create.html (TASK-25):
+ * mobile-first page framing around the Storybook components. Route
+ * styles live beside the route per decision-4; tokens come from
+ * src/app/globals.css.
+ */
+.cc-create {
+  min-height: 100dvh;
+  padding: var(--s4) var(--gutter) var(--s12);
+}
+.cc-create-frame {
+  max-width: var(--cap);
+  margin: auto;
+}
+.cc-create-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s8);
+}
+.cc-create-brand {
+  display: inline-flex;
+  align-items: baseline;
+  min-height: var(--target);
+  padding-block: var(--s2);
+  font: var(--brand);
+  letter-spacing: var(--tight);
+  color: var(--ink);
+  text-decoration: none;
+}
+.cc-create-brand em {
+  color: var(--primary);
+}
+.cc-create-heading {
+  font: var(--heading);
+  letter-spacing: var(--tight);
+  max-width: var(--measure);
+}
+.cc-create-intro {
+  margin-top: var(--s2);
+  color: var(--muted);
+  max-width: var(--measure);
+}
+.cc-create-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  align-items: start;
+  margin: var(--s6) 0 var(--s4);
+}
+.cc-create-course {
+  min-width: 0;
+}
+.cc-create-empty {
+  margin: var(--s6) 0 var(--s4);
+  color: var(--muted);
+  max-width: var(--measure);
+}
+.cc-create-limit {
+  margin-top: var(--s2);
+  color: var(--muted);
+  max-width: var(--measure);
+}
+.cc-create-note {
+  margin: var(--s6) 0 var(--s4);
+  color: var(--muted);
+  max-width: var(--measure);
+}
+.cc-create-status {
+  margin-bottom: var(--s2);
+  color: var(--success);
+  max-width: var(--measure);
+}
+.cc-create-form-error {
+  margin-bottom: var(--s2);
+}
+.cc-create-load-error {
+  margin-top: var(--s6);
+}
+.cc-create-retry {
+  display: inline-block;
+  margin-top: var(--s4);
+  min-height: var(--target);
+  padding-block: var(--s2);
+  font: var(--label);
+  color: var(--primary);
+}
+.cc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The route skeleton (doc-5, doc-6): theme-token blocks that breathe
+ * while the route loads, under the no-preference guard only. */
+.cc-skeleton {
+  background: var(--skeleton);
+  border-radius: var(--corner);
+}
+.cc-skeleton-heading {
+  height: var(--bar);
+  width: min(80%, 18rem);
+}
+.cc-skeleton-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  margin-top: var(--s6);
+}
+.cc-skeleton-card {
+  min-height: var(--block);
+  border-radius: var(--card);
+}
+@keyframes cc-skeleton-breathe {
+  from,
+  to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [aria-busy="true"] .cc-skeleton {
+    animation: cc-skeleton-breathe 2800ms ease-in-out infinite;
+  }
+}
+@media (min-width: 768px) {
+  .cc-create-grid,
+  .cc-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

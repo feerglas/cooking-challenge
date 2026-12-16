@@ -1,4 +1,4 @@
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { asc, eq, inArray, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
@@ -86,6 +86,29 @@ export type StoredChallenge = {
   shareToken: string;
   createdAt: Date;
   courses: StoredCourse[];
+};
+
+/** One ingredient to write as part of a new challenge: a catalogue
+ * reference by stable slug or the creator's own trimmed name. */
+export type NewChallengeIngredient =
+  { kind: "catalogue"; slug: string } | { kind: "custom"; name: string };
+
+/** One course to write as part of a new challenge. */
+export type NewChallengeCourse = {
+  name: string;
+  illustrationId: CharacterId;
+  ingredients: NewChallengeIngredient[];
+};
+
+/** The seeded catalogue as the data-access module returns it: rows in
+ * stable slug order, with all four localized names. */
+export type StoredCatalogue = {
+  categories: Array<{ slug: string; names: LocalizedNames }>;
+  ingredients: Array<{
+    slug: string;
+    categorySlug: string;
+    names: LocalizedNames;
+  }>;
 };
 
 /**
@@ -284,6 +307,108 @@ export async function insertCourseIngredient(
   return row;
 }
 
+/**
+ * The seeded catalogue for the create screen (TASK-25), read through
+ * the one data-access module. Categories and ingredients are ordered
+ * by slug here; the display layer restores the shipped file's order.
+ */
+export async function getCatalogue(): Promise<StoredCatalogue> {
+  const categoryRows = await db
+    .select()
+    .from(schema.categories)
+    .orderBy(asc(schema.categories.slug));
+  const ingredientRows = await db
+    .select()
+    .from(schema.catalogueIngredients)
+    .orderBy(asc(schema.catalogueIngredients.slug));
+
+  return {
+    categories: categoryRows.map((row) => ({
+      slug: row.slug,
+      names: {
+        en: row.nameEn,
+        de: row.nameDe,
+        fr: row.nameFr,
+        it: row.nameIt,
+      },
+    })),
+    ingredients: ingredientRows.map((row) => ({
+      slug: row.slug,
+      categorySlug: row.categorySlug,
+      names: {
+        en: row.nameEn,
+        de: row.nameDe,
+        fr: row.nameFr,
+        it: row.nameIt,
+      },
+    })),
+  };
+}
+
+/**
+ * Writes one whole challenge - its challenge row, every course and
+ * every ingredient - in one transaction (TASK-25). A failure anywhere
+ * rolls the challenge back, so no half-built challenge or rowless
+ * course can ever exist. The application-level minimums (at least one
+ * course, at least one ingredient per course) are checked here too,
+ * beside the database's maximum triggers and unique position indexes.
+ */
+export async function createChallengeWithCourses(input: {
+  shareToken: string;
+  courses: NewChallengeCourse[];
+}): Promise<{ id: string; shareToken: string }> {
+  if (input.courses.length < 1 || input.courses.length > 10) {
+    throw new Error("a challenge must have between 1 and 10 courses");
+  }
+  for (const course of input.courses) {
+    if (!(CHARACTER_IDS as readonly string[]).includes(course.illustrationId)) {
+      throw new Error(
+        `illustrationId "${course.illustrationId}" is not in the shipped character roster`,
+      );
+    }
+    if (course.ingredients.length < 1 || course.ingredients.length > 5) {
+      throw new Error("a course must have between 1 and 5 ingredients");
+    }
+  }
+
+  return db.transaction(async (tx) => {
+    const [challenge] = await tx
+      .insert(schema.challenges)
+      .values({ shareToken: input.shareToken })
+      .returning({
+        id: schema.challenges.id,
+        shareToken: schema.challenges.shareToken,
+      });
+
+    for (const [courseIndex, course] of input.courses.entries()) {
+      const [courseRow] = await tx
+        .insert(schema.courses)
+        .values({
+          challengeId: challenge.id,
+          position: courseIndex + 1,
+          name: course.name,
+          illustrationId: course.illustrationId,
+        })
+        .returning({ id: schema.courses.id });
+
+      for (const [
+        ingredientIndex,
+        ingredient,
+      ] of course.ingredients.entries()) {
+        await tx.insert(schema.courseIngredients).values({
+          courseId: courseRow.id,
+          position: ingredientIndex + 1,
+          catalogueSlug:
+            ingredient.kind === "catalogue" ? ingredient.slug : null,
+          name: ingredient.kind === "custom" ? ingredient.name : null,
+        });
+      }
+    }
+
+    return challenge;
+  });
+}
+
 /** The sha256 hex form the rate-limit key must take: 64 lowercase
  * hexadecimal characters, as `sha256(RATE_LIMIT_SALT || ip)` digests
  * produce. Anything else — a readable address above all — is rejected
@@ -324,6 +449,61 @@ export async function recordRateLimitHit(input: {
     })
     .returning({ hits: schema.rateLimitWindows.hits });
   return row;
+}
+
+/**
+ * Atomically consumes one creation from a rate-limit window (TASK-28
+ * AC #2 and #4, decision-1). The conditional upsert inserts a new
+ * window at one hit or increments an existing window only while it is
+ * below `limit`; when the window is already at the limit PostgreSQL
+ * returns no row, so the refusal writes nothing. A creation that gets
+ * a hit then lazily deletes rows whose one-hour window ended more than
+ * one hour before `purgeBefore`'s reference time — the caller computes
+ * that boundary from `now`. Both statements share one transaction.
+ */
+export async function consumeRateLimit(input: {
+  ipHash: string;
+  windowStart: Date;
+  purgeBefore: Date;
+  limit: number;
+}): Promise<{ allowed: boolean; hits: number }> {
+  if (!IP_HASH_SHA256_HEX.test(input.ipHash)) {
+    throw new Error(
+      "ipHash must be the 64-character lowercase hex sha256 digest of the salted client IP",
+    );
+  }
+  if (!Number.isInteger(input.limit) || input.limit < 1) {
+    throw new Error("rate-limit limit must be a positive integer");
+  }
+
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(schema.rateLimitWindows)
+      .values({
+        ipHash: input.ipHash,
+        windowStart: input.windowStart,
+        hits: 1,
+      })
+      .onConflictDoUpdate({
+        target: [
+          schema.rateLimitWindows.ipHash,
+          schema.rateLimitWindows.windowStart,
+        ],
+        set: { hits: sql`${schema.rateLimitWindows.hits} + 1` },
+        setWhere: lt(schema.rateLimitWindows.hits, input.limit),
+      })
+      .returning({ hits: schema.rateLimitWindows.hits });
+
+    if (!row) {
+      return { allowed: false, hits: input.limit };
+    }
+
+    await tx
+      .delete(schema.rateLimitWindows)
+      .where(lt(schema.rateLimitWindows.windowStart, input.purgeBefore));
+
+    return { allowed: true, hits: row.hits };
+  });
 }
 
 /** The challenge a share token addresses, with all its courses and

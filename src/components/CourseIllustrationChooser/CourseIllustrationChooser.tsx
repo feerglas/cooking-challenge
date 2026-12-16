@@ -104,9 +104,9 @@ export function CourseIllustrationChooser({
       return;
     }
     let next: number | null = null;
-    if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
       next = (activeIndex + 1) % options.length;
-    } else if (event.key === "ArrowUp") {
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
       next = (activeIndex - 1 + options.length) % options.length;
     } else if (event.key === "Home") {
       next = 0;
@@ -117,6 +117,12 @@ export function CourseIllustrationChooser({
       event.preventDefault();
       setRovingIndex(next);
       optionsRef.current[next]?.focus();
+      // APG radio group: arrow keys move and select the radio. The
+      // controlled parent updates `value`; the menu stays open.
+      const nextOption = options[next];
+      if (nextOption !== value) {
+        onPick(nextOption);
+      }
     }
   };
 

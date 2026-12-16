@@ -54,7 +54,7 @@ export const AutoClosed: Story = {
 // outside closes the menu.
 export const AutoExpanded: Story = {
   args: { roster: CHARACTER_IDS, value: "auto", onPick: fn() },
-  async play({ canvasElement, globals, userEvent }) {
+  async play({ canvasElement, args, globals, userEvent }) {
     const canvas = within(canvasElement);
     const locale = (globals.locale as Locale) ?? routing.defaultLocale;
     const labels = uiLabelsFor(locale);
@@ -73,12 +73,17 @@ export const AutoExpanded: Story = {
       canvasElement.querySelectorAll(".cc-chooser-options .cc-art"),
     ).toHaveLength(24);
 
-    // The roving tab stop walks and wraps.
+    // The roving tab stop walks and wraps, selecting the radio it moves
+    // onto (APG radio group pattern).
     await expect(options[0]).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{ArrowRight}");
     await expect(options[1]).toHaveFocus();
+    await expect(args.onPick).toHaveBeenCalledWith("tomato");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(options[2]).toHaveFocus();
     await userEvent.keyboard("{End}");
     await expect(options[24]).toHaveFocus();
+    await expect(args.onPick).toHaveBeenCalledWith("cupcake");
     await userEvent.keyboard("{ArrowDown}");
     await expect(options[0]).toHaveFocus();
 
@@ -102,12 +107,12 @@ export const AutoExpanded: Story = {
 
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
-  render: () => (
+  render: (args) => (
     <div className="p-4">
       <CourseIllustrationChooser
-        roster={CHARACTER_IDS}
-        value="auto"
-        onPick={fn()}
+        roster={args.roster}
+        value={args.value}
+        onPick={args.onPick}
       />
       {/* Click target for the outside-tap assertion above. */}
       <div data-testid="chooser-outside" className="h-16" />

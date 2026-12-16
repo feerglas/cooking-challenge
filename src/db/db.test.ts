@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -10,9 +10,21 @@ import {
   type IngredientCatalogue,
 } from "../catalogue/ingredients";
 import { seedCatalogue, seedCatalogueFromFile } from "../catalogue/seed";
-import type { CharacterId } from "../illustrations/roster";
+import { groupCatalogueForLocale } from "../catalogue/display";
+import { createChallenge } from "../challenges/create";
+import {
+  hashClientIp,
+  RATE_LIMIT_MAX_CREATIONS,
+} from "../challenges/rate-limit";
+import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
+import deMessages from "../../messages/de.json";
+import enMessages from "../../messages/en.json";
+import frMessages from "../../messages/fr.json";
+import itMessages from "../../messages/it.json";
 
 import {
+  createChallengeWithCourses,
+  getCatalogue,
   getChallengeByShareToken,
   insertCatalogueIngredient,
   insertCategory,
@@ -631,5 +643,606 @@ describe("seeding the ingredient catalogue (TASK-20)", () => {
       .from(schema.catalogueIngredients)
       .where(eq(schema.catalogueIngredients.slug, "tomato"));
     expect(tomatoRow).toHaveLength(1);
+  });
+});
+
+describe("the creator flow (TASK-25)", () => {
+  const messages = {
+    en: enMessages,
+    de: deMessages,
+    fr: frMessages,
+    it: itMessages,
+  } as const;
+
+  beforeAll(async () => {
+    await seedCatalogueFromFile();
+  });
+
+  beforeEach(async () => {
+    await cleanupDb.delete(schema.rateLimitWindows);
+  });
+
+  const formDataFor = (payload: unknown, locale = "en"): FormData => {
+    const formData = new FormData();
+    formData.set("locale", locale);
+    formData.set(
+      "payload",
+      typeof payload === "string" ? payload : JSON.stringify(payload),
+    );
+    return formData;
+  };
+
+  const headersFor = (
+    ip: string,
+    values: Record<string, string> = {},
+  ): Headers =>
+    new Headers({
+      origin: "http://localhost:3000",
+      host: "localhost:3000",
+      "x-forwarded-for": ip,
+      ...values,
+    });
+
+  const runCreate = (
+    payload: unknown,
+    locale = "en",
+    options: { headers?: Headers; ip?: string; now?: Date } = {},
+  ) =>
+    createChallenge(
+      { status: "idle" },
+      formDataFor(payload, locale),
+      options.headers ?? headersFor(options.ip ?? "198.51.100.1"),
+      options.now ?? new Date("2026-12-15T12:30:00.000Z"),
+    );
+
+  const tokensNow = async () => {
+    const rows = await cleanupDb
+      .select({ shareToken: schema.challenges.shareToken })
+      .from(schema.challenges);
+    return rows.map((row) => row.shareToken);
+  };
+
+  const newTokenSince = async (before: string[]) => {
+    const after = await tokensNow();
+    const added = after.filter((token) => !before.includes(token));
+    expect(added).toHaveLength(1);
+    return added[0]!;
+  };
+
+  const course = (overrides: Record<string, unknown> = {}) => ({
+    name: "Garden starter",
+    illustration: "auto",
+    ingredients: [{ kind: "catalogue", slug: "tomato" }],
+    ...overrides,
+  });
+
+  const payloadOf = (courses: unknown[]) => ({ courses });
+
+  it("reads the seeded catalogue and groups it in the active locale", async () => {
+    const rows = await getCatalogue();
+    expect(rows.categories).toHaveLength(11);
+    expect(rows.ingredients).toHaveLength(103);
+    for (const entry of [...rows.categories, ...rows.ingredients]) {
+      for (const locale of ["en", "de", "fr", "it"] as const) {
+        expect(entry.names[locale].trim()).not.toBe("");
+      }
+    }
+
+    const display = groupCatalogueForLocale(rows, "de");
+    expect(display.groups).toHaveLength(11);
+    expect(display.groups[0]?.category).toBe("Gemüse");
+    expect(display.slugByName.Tomate).toBe("tomato");
+    expect(display.groups.every((group) => group.ingredients.length > 0)).toBe(
+      true,
+    );
+  });
+
+  it("creates a challenge with catalogue and custom ingredients in one transaction", async () => {
+    const before = await tokensNow();
+    const result = await runCreate(
+      payloadOf([
+        course({
+          name: "Garden starter",
+          illustration: "toast",
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "  smoked salt  " },
+          ],
+        }),
+        course({
+          name: "Main dish",
+          illustration: "auto",
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "barley" },
+          ],
+        }),
+      ]),
+    );
+
+    expect(result).toEqual({
+      status: "success",
+      message: enMessages.ui.challengeCreated,
+    });
+    const token = await newTokenSince(before);
+    expect(token).toHaveLength(26);
+    expect(token).toMatch(/^[A-Z2-7]{26}$/);
+
+    const stored = await getChallengeByShareToken(token);
+    expect(stored?.courses).toHaveLength(2);
+    expect(stored?.courses[0]?.name).toBe("Garden starter");
+    expect(stored?.courses[0]?.illustrationId).toBe("toast");
+    expect(stored?.courses[0]?.ingredients).toEqual([
+      { position: 1, catalogueSlug: "tomato", name: null },
+      { position: 2, catalogueSlug: null, name: "smoked salt" },
+    ]);
+    // The same catalogue ingredient in two courses (AC #4).
+    expect(stored?.courses[1]?.ingredients[0]).toEqual({
+      position: 1,
+      catalogueSlug: "tomato",
+      name: null,
+    });
+    // Auto resolved once to a concrete shipped character and is frozen.
+    const autoIllustration = stored?.courses[1]?.illustrationId;
+    expect(autoIllustration).toBeDefined();
+    expect(CHARACTER_IDS).toContain(autoIllustration);
+    expect(autoIllustration).not.toBe("auto");
+    expect(
+      (await getChallengeByShareToken(token))?.courses[1]?.illustrationId,
+    ).toBe(autoIllustration);
+  });
+
+  it("gives each challenge a unique token and resolves Auto per course", async () => {
+    const firstBefore = await tokensNow();
+    expect((await runCreate(payloadOf([course()]))).status).toBe("success");
+    const firstToken = await newTokenSince(firstBefore);
+
+    const secondBefore = await tokensNow();
+    expect((await runCreate(payloadOf([course()]))).status).toBe("success");
+    const secondToken = await newTokenSince(secondBefore);
+
+    expect(firstToken).not.toBe(secondToken);
+    const first = await getChallengeByShareToken(firstToken);
+    const second = await getChallengeByShareToken(secondToken);
+    expect(CHARACTER_IDS).toContain(first?.courses[0]?.illustrationId);
+    expect(CHARACTER_IDS).toContain(second?.courses[0]?.illustrationId);
+  });
+
+  it("rolls the whole write back when a row fails inside the transaction", async () => {
+    const before = await tokensNow();
+    await expectRejectedWith(
+      () =>
+        createChallengeWithCourses({
+          shareToken: uniqueToken(),
+          courses: [
+            {
+              name: "Broken course",
+              illustrationId: "tomato",
+              ingredients: [{ kind: "catalogue", slug: "no-such-ingredient" }],
+            },
+          ],
+        }),
+      /foreign key/i,
+    );
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("refuses zero or eleven courses with a localized message and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const before = await tokensNow();
+      const zero = await runCreate(payloadOf([]), locale);
+      expect(zero).toEqual({
+        status: "error",
+        formError: messages[locale].ui.addAtLeastOneCourse,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+
+      const eleven = await runCreate(
+        payloadOf(Array.from({ length: 11 }, () => course())),
+        locale,
+      );
+      expect(eleven).toEqual({
+        status: "error",
+        formError: messages[locale].ui.courseLimitNote,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+    }
+  });
+
+  it("refuses a course with zero or six ingredients and writes no row", async () => {
+    let before = await tokensNow();
+    const zero = await runCreate(payloadOf([course({ ingredients: [] })]));
+    expect(zero).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.courseIngredientError }],
+    });
+    expect(await tokensNow()).toHaveLength(before.length);
+
+    before = await tokensNow();
+    const six = await runCreate(
+      payloadOf([
+        course({
+          ingredients: Array.from({ length: 6 }, (_, index) => ({
+            kind: "custom",
+            name: `ingredient ${index + 1}`,
+          })),
+        }),
+      ]),
+    );
+    expect(six).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.ingredientLimitNote }],
+    });
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("refuses empty or whitespace-only course names in every locale and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      for (const name of ["", "   ", "\t\n "]) {
+        const before = await tokensNow();
+        const result = await runCreate(payloadOf([course({ name })]), locale);
+        expect(result).toEqual({
+          status: "error",
+          courseErrors: [{ nameError: messages[locale].ui.courseNameError }],
+        });
+        expect(await tokensNow()).toHaveLength(before.length);
+      }
+    }
+  });
+
+  it("refuses an illustration id outside the shipped roster with a localized message and writes no row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      for (const illustration of ["banana", "", "TOMATO"]) {
+        const before = await tokensNow();
+        const result = await runCreate(
+          payloadOf([course({ illustration })]),
+          locale,
+        );
+        expect(result).toEqual({
+          status: "error",
+          formError: messages[locale].ui.illustrationError,
+        });
+        expect(await tokensNow()).toHaveLength(before.length);
+      }
+    }
+  });
+
+  it("refuses duplicates within one course, unknown catalogue slugs and malformed payloads without writing", async () => {
+    const before = await tokensNow();
+
+    const duplicate = await runCreate(
+      payloadOf([
+        course({
+          ingredients: [
+            { kind: "catalogue", slug: "tomato" },
+            { kind: "custom", name: "Tomato" },
+          ],
+        }),
+      ]),
+    );
+    expect(duplicate).toEqual({
+      status: "error",
+      courseErrors: [{ ingredientError: enMessages.ui.duplicateIngredient }],
+    });
+
+    const unknownSlug = await runCreate(
+      payloadOf([
+        course({
+          ingredients: [{ kind: "catalogue", slug: "no-such-ingredient" }],
+        }),
+      ]),
+    );
+    expect(unknownSlug).toEqual({
+      status: "error",
+      formError: enMessages.ui.createFailed,
+    });
+
+    expect(await runCreate("not json")).toEqual({
+      status: "error",
+      formError: enMessages.ui.createFailed,
+    });
+
+    expect(await tokensNow()).toHaveLength(before.length);
+  });
+
+  it("refuses a foreign, missing, null or malformed Origin before writing any row", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const missing = headersFor("203.0.113.50");
+      missing.delete("origin");
+      const foreign = headersFor("203.0.113.50", {
+        origin: "https://evil.example",
+      });
+      const nullOrigin = headersFor("203.0.113.50", { origin: "null" });
+      const malformed = headersFor("203.0.113.50", {
+        origin: "http://localhost:3000/path",
+      });
+
+      for (const headers of [missing, foreign, nullOrigin, malformed]) {
+        const challengesBefore = await tokensNow();
+        const rateRowsBefore = await cleanupDb
+          .select()
+          .from(schema.rateLimitWindows);
+        const result = await runCreate(payloadOf([course()]), locale, {
+          headers,
+        });
+        expect(result).toEqual({
+          status: "error",
+          formError: messages[locale].ui.createFailed,
+        });
+        expect(await tokensNow()).toHaveLength(challengesBefore.length);
+        expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+          rateRowsBefore,
+        );
+      }
+    }
+  });
+
+  it("refuses more than the exported hourly limit from one client, and the 11th writes no row", async () => {
+    expect(RATE_LIMIT_MAX_CREATIONS).toBe(10);
+    const headers = headersFor("203.0.113.20");
+    const now = new Date("2026-12-15T10:05:00.000Z");
+
+    for (let hit = 1; hit <= RATE_LIMIT_MAX_CREATIONS; hit += 1) {
+      const before = await tokensNow();
+      const result = await runCreate(payloadOf([course()]), "en", {
+        headers,
+        now,
+      });
+      expect(result.status).toBe("success");
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+    }
+
+    const beforeEleventh = await tokensNow();
+    const rateRowsBefore = await cleanupDb
+      .select()
+      .from(schema.rateLimitWindows);
+    const eleventh = await runCreate(payloadOf([course()]), "en", {
+      headers,
+      now,
+    });
+    expect(eleventh).toEqual({
+      status: "error",
+      formError: enMessages.ui.rateLimitError,
+    });
+    expect(await tokensNow()).toHaveLength(beforeEleventh.length);
+    expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+      rateRowsBefore,
+    );
+
+    // The next hourly window starts fresh for the same client.
+    const nextHour = await runCreate(payloadOf([course()]), "en", {
+      headers,
+      now: new Date("2026-12-15T11:05:00.000Z"),
+    });
+    expect(nextHour.status).toBe("success");
+  });
+
+  it("shows the rate-limit refusal in each active locale", async () => {
+    let client = 30;
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      client += 1;
+      const headers = headersFor(`203.0.113.${client}`);
+      const now = new Date("2026-12-15T10:05:00.000Z");
+      for (let hit = 1; hit <= RATE_LIMIT_MAX_CREATIONS; hit += 1) {
+        expect(
+          (
+            await runCreate(payloadOf([course()]), locale, {
+              headers,
+              now,
+            })
+          ).status,
+        ).toBe("success");
+      }
+      expect(
+        await runCreate(payloadOf([course()]), locale, { headers, now }),
+      ).toEqual({
+        status: "error",
+        formError: messages[locale].ui.rateLimitError,
+      });
+    }
+  });
+
+  it("stores no readable IP address, only sha256(salt || ip)", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previousSalt = env.RATE_LIMIT_SALT;
+    try {
+      env.RATE_LIMIT_SALT = "task-28-test-salt";
+      const ip = "203.0.113.77";
+      const result = await runCreate(payloadOf([course()]), "en", {
+        headers: headersFor(ip),
+      });
+      expect(result.status).toBe("success");
+
+      const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+      const expected = createHash("sha256")
+        .update(`${env.RATE_LIMIT_SALT}${ip}`)
+        .digest("hex");
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.ipHash).toBe(expected);
+      expect(rows[0]?.ipHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(JSON.stringify(rows)).not.toContain(ip);
+    } finally {
+      if (previousSalt === undefined) {
+        delete env.RATE_LIMIT_SALT;
+      } else {
+        env.RATE_LIMIT_SALT = previousSalt;
+      }
+    }
+  });
+
+  it("deletes rate-limit windows that ended more than one hour earlier", async () => {
+    const oldWindow = new Date("2026-12-15T09:00:00.000Z");
+    const recentWindow = new Date("2026-12-15T11:00:00.000Z");
+    const now = new Date("2026-12-15T12:30:00.000Z");
+    await recordRateLimitHit({
+      ipHash: ipHashOf("old client"),
+      windowStart: oldWindow,
+    });
+    await recordRateLimitHit({
+      ipHash: ipHashOf("recent client"),
+      windowStart: recentWindow,
+    });
+
+    const result = await runCreate(payloadOf([course()]), "en", {
+      ip: "203.0.113.88",
+      now,
+    });
+    expect(result.status).toBe("success");
+
+    const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+    const starts = rows.map((row) => row.windowStart.getTime());
+    expect(starts).not.toContain(oldWindow.getTime());
+    expect(starts).toContain(recentWindow.getTime());
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ipHash: hashClientIp("203.0.113.88", process.env.RATE_LIMIT_SALT!),
+          windowStart: new Date("2026-12-15T12:00:00.000Z"),
+        }),
+        expect.objectContaining({
+          ipHash: ipHashOf("recent client"),
+          windowStart: recentWindow,
+        }),
+      ]),
+    );
+  });
+
+  it("allows a valid creation on a production-shaped or Vercel runtime once controls pass", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+      NODE_ENV: env.NODE_ENV,
+    };
+    const restore = (key: "VERCEL" | "VERCEL_ENV" | "NODE_ENV") => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
+    try {
+      env.VERCEL = "1";
+      env.VERCEL_ENV = "preview";
+      env.NODE_ENV = "production";
+      const headers = headersFor("203.0.113.90", {
+        origin: "https://cooking-challenge-preview.vercel.app",
+        host: "cooking-challenge-preview.vercel.app",
+        "x-forwarded-host": "cooking-challenge-preview.vercel.app",
+        "x-forwarded-proto": "https",
+      });
+      const before = await tokensNow();
+      const preview = await runCreate(payloadOf([course()]), "en", { headers });
+      expect(preview.status).toBe("success");
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+
+      // A production-shaped runtime without Vercel's optional system
+      // variables is no longer refused by the removed TASK-25 guard.
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      const productionHeaders = headersFor("203.0.113.91", {
+        origin: "https://cooking-challenge.example",
+        host: "cooking-challenge.example",
+        "x-forwarded-proto": "https",
+      });
+      const production = await runCreate(payloadOf([course()]), "en", {
+        headers: productionHeaders,
+      });
+      expect(production.status).toBe("success");
+    } finally {
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+      restore("NODE_ENV");
+    }
+  });
+
+  it("allows a direct local dev request without proxy IP headers under the loopback fallback", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      NODE_ENV: env.NODE_ENV,
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+    };
+    const restore = (key: "NODE_ENV" | "VERCEL" | "VERCEL_ENV") => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
+    try {
+      env.NODE_ENV = "development";
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      const headers = new Headers({
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      });
+      const before = await tokensNow();
+      const result = await runCreate(payloadOf([course()]), "en", { headers });
+      expect(result).toEqual({
+        status: "success",
+        message: enMessages.ui.challengeCreated,
+      });
+      expect(await tokensNow()).toHaveLength(before.length + 1);
+      const rows = await cleanupDb.select().from(schema.rateLimitWindows);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.ipHash).toBe(
+        hashClientIp("127.0.0.1", process.env.RATE_LIMIT_SALT!),
+      );
+    } finally {
+      restore("NODE_ENV");
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+    }
+  });
+
+  it("fails closed without a client IP on a deployed runtime, or without the salt", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      NODE_ENV: env.NODE_ENV,
+      VERCEL: env.VERCEL,
+      VERCEL_ENV: env.VERCEL_ENV,
+      RATE_LIMIT_SALT: env.RATE_LIMIT_SALT,
+    };
+    const restore = (key: keyof typeof previous) => {
+      if (previous[key] === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous[key];
+      }
+    };
+    try {
+      env.NODE_ENV = "production";
+      delete env.VERCEL;
+      delete env.VERCEL_ENV;
+      const noIp = headersFor("203.0.113.95");
+      noIp.delete("x-forwarded-for");
+      const before = await tokensNow();
+      expect(
+        await runCreate(payloadOf([course()]), "en", { headers: noIp }),
+      ).toEqual({
+        status: "error",
+        formError: enMessages.ui.createFailed,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+
+      delete env.RATE_LIMIT_SALT;
+      expect(
+        await runCreate(payloadOf([course()]), "en", { ip: "203.0.113.96" }),
+      ).toEqual({
+        status: "error",
+        formError: enMessages.ui.createFailed,
+      });
+      expect(await tokensNow()).toHaveLength(before.length);
+      expect(await cleanupDb.select().from(schema.rateLimitWindows)).toEqual(
+        [],
+      );
+    } finally {
+      restore("NODE_ENV");
+      restore("VERCEL");
+      restore("VERCEL_ENV");
+      restore("RATE_LIMIT_SALT");
+    }
   });
 });

@@ -45,6 +45,7 @@ const handlers = {
   onRemoveIngredient: fn(),
   onToggleIngredient: fn(),
   onAddCustomIngredient: fn(),
+  onPickIllustration: fn(),
 };
 
 // A card the creator just appended (doc-6 course-enter plays): empty,
@@ -85,6 +86,55 @@ export const Empty: Story = {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(toggle);
     await expect(args.onTogglePicker).toHaveBeenCalled();
+    // The illustration chooser sits inside the fieldset after the
+    // ingredient controls (TASK-25 AC #12).
+    const chooserTrigger = within(card).getByRole("button", {
+      name: `${labels.illustration} ${labels.illustrationAuto}`,
+    });
+    await expect(chooserTrigger).toBeVisible();
+    await expect(chooserTrigger).toHaveAttribute("aria-expanded", "false");
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+// A picked character on the card: the chooser trigger shows its
+// thumbnail and localized name inside the fieldset, and the menu opens
+// with the character checked.
+export const IllustrationPicked: Story = {
+  args: {
+    index: 1,
+    name: "Garden starter",
+    ingredients: ["Fennel", "Orange"],
+    catalogue,
+    pickerOpen: false,
+    illustration: "toast",
+    ...handlers,
+  },
+  async play({ canvasElement, args, globals, userEvent }) {
+    const canvas = within(canvasElement);
+    const labels = uiLabelsFor(
+      (globals.locale as Locale) ?? routing.defaultLocale,
+    );
+    const card = canvas.getByRole("group", {
+      name: labels.courseLegend.replace("{n}", "1"),
+    });
+    const trigger = within(card).getByRole("button", {
+      name: `${labels.illustration} ${labels.characterNames.toast}`,
+    });
+    await expect(trigger).toBeVisible();
+    await expect(trigger.querySelector(".cc-art")).toBeInTheDocument();
+    await userEvent.click(trigger);
+    const checked = canvas.getByRole("radio", {
+      name: labels.characterNames.toast,
+    });
+    await expect(checked).toHaveAttribute("aria-checked", "true");
+    // The widest composition: the full menu open inside the card at all
+    // five doc-4 viewports.
+    await expectNoOverflowAtEveryViewport(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("radio", { name: labels.characterNames.melon }),
+    );
+    await expect(args.onPickIllustration).toHaveBeenCalledWith("melon");
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };
