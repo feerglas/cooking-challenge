@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T17:07:14Z'
+updated_date: '2026-12-16T17:12:53Z'
 labels:
   - frontend
 dependencies: []
@@ -737,6 +737,36 @@ Other delivery gates checked:
 - Build review closure: draft and build findings verified closed across architect, reviewer (rounds 1–6), UX (rounds 1–3), security (rounds 1–2) and tech-lead recheck; `cab7d7a` changes only board records. PR body wording (review round counts and "do not merge" F3 note) is stale but is an `[observation]` only; update it when recording this verification. No suggestions.
 
 Verdict: changes needed — 2 open blockers (`release/tech-lead/1`, `release/tech-lead/2`), 0 suggestions.
+
+---
+
+author: @tech-lead
+created: 2026-12-16T17:12:53Z
+
+---
+
+Verdict: pass
+
+Pre-merge release-gate verification, tech-lead, round 2 (verification) — TASK-33 / PR #20. Reviewed revision: `246212bb2e4f926be8383be3dec58ccc6bb6e975` (PR #20 head; base `main` `ee2765d`). Read TASK-33 in full, doc-7 latest entry per key including the new `20261215-01/F3` entry, docs/workflow.md Delivery gates, PR #20 metadata/commits/statuses, and GitHub check-runs for CI run 49855155502. Evidence basis: project files and public GitHub API records, read-only; no board or application files changed, no project checks re-executed.
+
+`release/tech-lead/1` **[blocker] Closed — the recorded PO authorization now names both the F3 risk and this release.**
+Evidence: the latest `20261215-01/F3` entry records the PO quote: "I accept the F3 privacy, consent and disclaimer risk for merging PR #20 (TASK-33) to main/Production now." Its recorded scope explicitly names the F3 privacy, consent and disclaimer risk and this specific release, lifts the hold for merging PR #20 (TASK-33) to main/Production only, and states that it does not settle the cookie-consent, privacy-page or disclaimer decision and does not waive F3 for any later release or public launch. DRAFT-21 remains Draft. This satisfies docs/workflow.md Delivery gates for an explicit recorded PO authorization naming both risk and release, limited to that release.
+
+`release/tech-lead/2` **[blocker] Closed — CI on the current head completed successfully.**
+Evidence: CI run 49855155502 on `246212b` is `completed` with conclusion `success`; `Checks` job 153624760434 is `success`, `Seed hosted catalogue` job 153624760228 is `success`, and `Vercel Preview Comments` is `success`. Vercel statuses for `cooking-challenge` and `cooking-challenge-storybook` on `246212b` are both `success`; PR #20 reports `mergeable: true`, `mergeable_state: "clean"`, open and unmerged at head `246212b`. Commit `246212b` changes only `backlog/docs/doc-7` and the TASK-33 board file; application code remains the previously reviewed revision.
+
+Other delivery gates rechecked:
+- `20261215-01/F3` — **scope:** privacy, consent and disclaimers before public creation/launch and any release to main/Production after PR #19 not named in an authorization. **Current evidence:** the latest recorded PO authorization clears the hold for PR #20 (TASK-33) to main/Production only. F3 remains open for all later releases and public launch; DRAFT-21 remains Draft and the privacy conclusions/resulting work remain unsettled. Owner: PO → developer. Next step after merge: PO reviews/promotes DRAFT-21 and settles conclusions/resulting work, or records authorization naming the F3 risk for each later release; lead verifies before that release.
+- `20261215-01/F1` and `F2`: resolved; no hold for PR #20.
+- `20261216-01/F4a/F4b/F5a/F5b/F5c/F6` and `20261215-01/F4/F5a/F5b`: concern other drafts/tasks and later work; TASK-33 is UI-only and does not change CI seeding, so F5a's pre-release condition is not triggered by this change. No other doc-7 entry blocks PR #20.
+- Audit checkpoint: 31 Done at the 2026-12-16 audit; TASK-33's Done is one new completion since then, below the five-completion threshold, so no fresh audit is due.
+- Build review closure: draft/build findings remain closed across architect, reviewer (rounds 1–6), UX (rounds 1–3), security (rounds 1–2) and tech-lead recheck; `246212b` changes only board records. No suggestions.
+
+`release/tech-lead/3` **[observation]** PR #20's body still carries the earlier review-round counts and pre-authorization "do not merge" F3 note. No action required for this release gate; update the body when recording this verification.
+
+Continuation validity: this pass remains valid for a subsequent board-only commit that appends this verification under `20261215-01/F3` in doc-7 and in TASK-33 comments, provided that commit changes only board records, leaves application/test/config code and the recorded PO authorization unchanged, and CI on that exact board-only head completes successfully. If any code or non-board change lands, the authorization/scope changes, or CI on the new head is pending or fails, this verification is stale and requires fresh lead pre-merge verification.
+
+Verdict: pass — 0 open blockers, 0 open suggestions.
 
 ---
 <!-- COMMENTS:END -->
