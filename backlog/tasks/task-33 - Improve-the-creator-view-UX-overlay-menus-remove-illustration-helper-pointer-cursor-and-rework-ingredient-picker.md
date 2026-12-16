@@ -3,11 +3,11 @@ id: TASK-33
 title: >-
   Improve the creator view UX: overlay menus, remove illustration helper,
   pointer cursor and rework ingredient picker
-status: In Progress
+status: In Review
 assignee:
   - '@developer'
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T13:03:42Z'
+updated_date: '2026-12-16T13:05:04Z'
 labels:
   - frontend
 dependencies: []
@@ -37,24 +37,24 @@ Out of scope: redesigning the language switcher or illustration chooser visuals 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Opening or closing the existing language-switcher dropdown moves no other element and changes no layout height at the five doc-4 viewports in all four locales; its open menu is positioned absolutely relative to its trigger, stays within the viewport and keeps its existing visual design and keyboard and outside-click behaviour
-- [ ] #2 Opening or closing the existing illustration chooser shifts neither the course card nor surrounding content; its open list is positioned absolutely relative to the chooser, scrolls vertically when it does not fit the available space, causes no horizontal overflow at all five doc-4 viewports in all four locales, keeps its existing visual design and stays keyboard operable
-- [ ] #3 The illustration helper sentence and its illustrationHelper keys are removed from all four message catalogues, with no remaining story or test references
-- [ ] #4 Every interactive element on the creator view uses cursor: pointer where appropriate; the team confirms or challenges the Product Owner rule and the decision is recorded on this ticket
-- [ ] #5 The ingredient chooser has a reworked design produced by ui-designer and approved by the Product Owner that makes searching, selecting and adding ingredients understandable
-- [ ] #6 The built creator view implements the reworked ingredient chooser and passes the existing checks at all five doc-4 viewports in all four locales
+- [x] #1 Opening or closing the existing language-switcher dropdown moves no other element and changes no layout height at the five doc-4 viewports in all four locales; its open menu is positioned absolutely relative to its trigger, stays within the viewport and keeps its existing visual design and keyboard and outside-click behaviour
+- [x] #2 Opening or closing the existing illustration chooser shifts neither the course card nor surrounding content; its open list is positioned absolutely relative to the chooser, scrolls vertically when it does not fit the available space, causes no horizontal overflow at all five doc-4 viewports in all four locales, keeps its existing visual design and stays keyboard operable
+- [x] #3 The illustration helper sentence and its illustrationHelper keys are removed from all four message catalogues, with no remaining story or test references
+- [x] #4 Every interactive element on the creator view uses cursor: pointer where appropriate; the team confirms or challenges the Product Owner rule and the decision is recorded on this ticket
+- [x] #5 The ingredient chooser has a reworked design produced by ui-designer and approved by the Product Owner that makes searching, selecting and adding ingredients understandable
+- [x] #6 The built creator view implements the reworked ingredient chooser and passes the existing checks at all five doc-4 viewports in all four locales
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
@@ -73,9 +73,10 @@ Out of scope: redesigning the language switcher or illustration chooser visuals 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Implemented positioned overlay menus, helper removal, pointer cursor rule and reworked ingredient picker with stories, route tests and doc-5/doc-6 updates.
-Checks: format:check, lint, typecheck, build pass; full npm test 58 files / 280 tests pass.
-Browser evidence and screenshot paths recorded in comment #9 (branch task-33-creator-ux, uncommitted working tree).
+Implemented positioned language menu, helper-free scroll-capped illustration list with fold flip and focus without page scroll, pointer cursor rule and reworked picker, plus stories/route tests and doc-5/6/9 updates.
+Added scrolled-page/200% zoom coverage, fold-opening and deep-pick reopen tests; fixed the route viewport helper and 200% brand wrap.
+Checks: format:check, lint, typecheck, build pass; npm test 58 files / 286 tests; node --test scripts/ 69.
+Reviews: reviewer rounds 1-4, UX rounds 1-2, security rounds 1-2, tech-lead final pass; PR #20.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -574,3 +575,13 @@ Open blockers: 0. Open suggestions: 0.
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+**What changed.** The creator view (`/[locale]`) now positions the language-switcher menu and illustration list absolutely with no layout shift: the illustration list scrolls inside a viewport cap, opens 8 px above its chooser when space below is under 128 px, and deep-picked reopening never scrolls the page. The illustration helper sentence is gone from all four catalogues. Enabled interactive controls use `cursor: pointer`. The ingredient picker follows the approved ui-designer rework: search, hint, custom row before grouped toggle tiles, persistent chips/count, limit/duplicate/no-match states. doc-5, doc-6 and doc-9 are updated.
+
+**Evidence.** AC #1: route language-menu test + `LocaleSwitcher` `PositionedMenu` story at five doc-4 viewports x four locales, including scrolled and 200% zoom. AC #2: route illustration tests (scrolled, zoom, fold, scroll reachability, no overflow) + `CourseIllustrationChooser` `PositionedList`/`PickedDeepReopen` stories. AC #3: helper absent from all four catalogues and no component/story/test reference. AC #4: route/story computed-cursor assertions; team confirmation comment #3. AC #5: implementation matches approved `docs/design/create-ingredients.html`, `components-ingredients.html`, `course-illustrations-no-helper.html`. AC #6: stories and route matrix; checks: `npm run format:check`, `lint`, `typecheck`, `build` pass; `npm test` 58 files / 286 tests pass; `node --test scripts/` 69 pass.
+
+**Try it.** Open PR #20's Vercel preview or run `npm run dev`, go to `/en` (also de/fr/it), resize through 360x800–1536x960, and compare with the three mockups and `LocaleSwitcher` (`PositionedMenu`), `CourseIllustrationChooser` (`PositionedList`, `PickedDeepReopen`) and `IngredientPicker` stories in Storybook (`npm run storybook`). Expect menus/lists to overlay without shifting content, the illustration list to scroll and flip above at the fold, and the picker to guide search, custom add, duplicates and the 5-item limit. PR: https://github.com/feerglas/cooking-challenge/pull/20.
+<!-- SECTION:FINAL_SUMMARY:END -->
