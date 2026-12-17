@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-17T08:36:48Z'
-updated_date: '2026-12-17T14:46:43Z'
+updated_date: '2026-12-17T15:34:15Z'
 labels:
   - backend
   - security
@@ -29,8 +29,8 @@ Split from DRAFT-32. A permitted creation currently deletes old windows, so no f
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Synthetic tests prove expiry with no new creations, boundary behaviour, preservation of active limits and safe repeated cleanup.
-- [x] #2 A scheduled run in a controlled environment, stale-row monitoring, missed-run alert and documented recovery demonstrate the proposed bound or identify the remaining blocker; never record IPs or hashes in the evidence.
-- [x] #3 Document target versus measured retention, scheduler owner and escalation. DRAFT-30 verifies the production schedule before a hard limit can be published; residual backups are separate.
+- [x] #2 A scheduled run in a controlled environment and documented manual recovery demonstrate the proposed bound or identify the remaining blocker; never record IPs or hashes in the evidence.
+- [x] #3 Document target versus measured retention, scheduler owner and manual recovery. TASK-45 verifies the production schedule before a hard limit can be published; residual backups are separate.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -92,6 +92,15 @@ created: 2026-12-17T14:44:32Z
 17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b. [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600), Preview seed, app and Storybook builds green. Last isolated full run 346 tests, 74 tooling tests passed. PO waived specialist reviews for this batch, not a pass; DoD5 stays unchecked. PO alone accepts (DoD9). F3 open. Existing In Review retained. No UI (DoD4 exempt). Isolated PostgreSQL proof only. No hosted scheduling, external alerting or measured retention promise; DRAFT-30 must verify those first.
 
 ---
+
+author: @developer
+created: 2026-12-17T15:29:57Z
+
+---
+
+17 Dec 2026 · PO removed cleanup monitoring, missed-run checks and alerting from all criteria. Supersedes those requirements in historical comments, plans and linked checklists. Keep scheduled cleanup, manual recovery and evidence of actual timing. Contact mailbox is for privacy requests only. No 48-hour guarantee.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -104,4 +113,6 @@ Evidence: AC1 db.test.ts passed the strict two-hour boundary, preserved active c
 Checks in Compose dev with temporary PostgreSQL: db:generate, db:migrate, targeted tests 45/45, full npm test 294/294, db:seed 11 categories and 103 ingredients, node --test scripts/ 73/73, npm run lint, format:check, typecheck, build, IDE diagnostics, git diff --check and backlog doctor passed. Typecheck initially flagged missing NODE_ENV on a test child, fixed and rerun. [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b: CI green. No hosted maintenance run. Reviews waived; F3 open.
 
 Try: sh scripts/check-privacy.sh from the project root. It creates and removes an isolated PostgreSQL cluster. Expect both checks to pass. See docs/privacy-operations.md. No real records, hosted migration or schedule involved.
+
+17 Dec 2026 · Revised AC2–3 verified on the combined drafts branch. sh scripts/check-privacy.sh passed: no-traffic expiry, active limits preserved, one-shot and repeated recovery on isolated PostgreSQL. docs/privacy-operations.md specifies the hourly Actions job, developer owner, manual recovery and measured vs. proposed limits. PO removed monitoring and alerting. TASK-45 owns hosted activation and timing evidence; no hosted run or guarantee.
 <!-- SECTION:FINAL_SUMMARY:END -->

@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-17T15:12:42Z'
+updated_date: '2026-12-17T15:36:22Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -219,3 +219,22 @@ Earlier keyed dispositions remain in force where no new evidence was supplied. P
 - **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · [DRAFT-31 — privacy verification follow-up](../drafts/draft-31%20-%20Resolve-outstanding-privacy-and-release-checks-from-TASK-44.md) created 17 Dec 15:09 UTC consolidates the remaining evidence for TASK-35/39/40/41/44. It is not the historical language draft promoted to TASK-36. No scope transfer or closure yet. Require PO promotion and explicit agreement on any source-ticket split; keep every unresolved obligation and public-release hold in force.
 
 - **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · DRAFT-31 (17 Dec 15:09:08 UTC) promoted as [TASK-45](../tasks/task-45%20-%20Resolve-outstanding-privacy-and-release-checks-from-TASK-44.md), To Do. PO approved the split after promotion. Its transfer ledger preserves all 14 open requirements: TASK-35 AC1–6 → AC1; TASK-40 AC4–5 → AC2; TASK-39 AC2–4 → AC3; TASK-41 AC2 → AC4; TASK-44 AC1 and AC3 → AC5 and AC6 respectively. AC7 requires evidence per item. TASK-35 archived as superseded (0/6 passed); TASK-39/40/41/44 in PO review for completed scope only. No release clearance: verify restored access restrictions, resolve Preview traffic, provider, legal and operational checks and Phase B, and require current lead verification before public release. Other holds unchanged.
+
+## Combined drafts 26–30 · 17 Dec 2026
+
+PO chat: one branch, no separate tickets or agent reviews for this batch. No authorization for hosted writes, purchases, merge, or release. No independent reviews claimed. The existing TASK-45 public-release hold remains.
+
+- **20261216-01/F4b** · resolved · PO approved DRAFT-26 in chat. Developer corrected TASK-32 AC8 to identify TASK-32, any current tracking draft by subject and follow-up drafts. Diff verified; F4a still applies before starting TASK-32.
+- **20261216-01/F5a** · rejected · PO explicitly declined TASK-27 security suggestion 2 (15:37 UTC) in the DRAFT-27 chat choice. Keep existing application credentials for Preview and Production catalogue CI only, accepting broader application access to avoid managing two additional credentials. TASK-27 comment records scope; no secrets or workflow changed. No maintenance privileges or release approval implied.
+- **20261216-01/F5b** · resolved · PO approved DRAFT-28 in chat. Developer verified the three exact config reads, denied edits and adjacent denials against resolved OpenCode rules (scripts/check-ui-designer.mjs passed). See TASK-29. Earlier unrelated review items are not reclassified.
+- **20261217-01/F1** · tracked · PO explicitly removed monitoring, missed-run checks and alerts, including from TASK-38 and TASK-45 criteria. DRAFT-29 implementation complete: opt-in hourly GitHub Actions cleanup, isolated role script and manual recovery. Developer verified synthetic expiry, repeat, permissions and host refusal with sh scripts/check-privacy.sh. PO assigned separate hosted activation and proof to TASK-45. Preview first, then Production only with approval. No guaranteed retention period.
+- **20261217-01/F2** · tracked · DRAFT-30 local scope complete. Disposable PostgreSQL passed exact match to one UUID, ambiguity, refusal, missing record and separate authorized removal. Controller and developer verify hosted grants and handoff under TASK-45 before live reliance. No live lookup.
+- **20261215-01/F3** · tracked · PO confirmed in chat: “Yes, I accept that risk for this push only. Push directly to main.” Limited to the combined DRAFT-26–30 branch on base 089c4c4, including Production deployment and catalogue seeding, with protection unchanged and the open privacy and legal risk named. PO waived separate tickets and agent reviews, including for this direct delivery. No review pass implied. No public reopening, migration, cleanup enablement, or later release authorized. TASK-45 remains open.
+
+### Archived batch index · 17 Dec 2026
+
+- 20261216-01/F4b: [DRAFT-26](../archive/drafts/draft-26%20-%20PO-decision-20261216-01-F4b-Correct-the-TASK-32-AC-8-DRAFT-24-reference.md)
+- 20261216-01/F5a: [DRAFT-27](../archive/drafts/draft-27%20-%20PO-decision-20261216-01-F5a-Accept-full-database-CI-seed-credentials-or-require-a-least-privilege-Neon-role.md)
+- 20261216-01/F5b: [DRAFT-28](../archive/drafts/draft-28%20-%20PO-decision-20261216-01-F5b-Keep-the-tech-lead-read-allowlist-narrow-or-allow-three-config-files.md)
+- 20261217-01/F1: [DRAFT-29](../archive/drafts/draft-29%20-%20Run-scheduled-privacy-cleanup-in-GitHub-Actions.md)
+- 20261217-01/F2: [DRAFT-30](../archive/drafts/draft-30%20-%20Resolve-a-verified-privacy-report-to-one-challenge-safely.md)

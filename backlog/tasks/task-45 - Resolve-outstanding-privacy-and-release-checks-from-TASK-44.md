@@ -5,11 +5,13 @@ status: To Do
 assignee:
   - '@developer'
 created_date: '2026-12-17T15:09:08Z'
-updated_date: '2026-12-17T15:11:43Z'
+updated_date: '2026-12-17T15:34:15Z'
 labels:
   - security
   - privacy
 dependencies: []
+references:
+  - docs/privacy-operations.md
 documentation:
   - TASK-44
   - TASK-35
@@ -17,8 +19,6 @@ documentation:
   - TASK-40
   - TASK-41
   - TASK-42
-  - DRAFT-29
-  - DRAFT-30
   - decision-5
   - decision-6
   - doc-7
@@ -31,7 +31,7 @@ type: chore
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Single follow-up for the remaining 14 acceptance items from TASK-35, TASK-39, TASK-40, TASK-41 and TASK-44. Preserve their full requirements as recorded on 17 Dec 2026; the list below identifies the outstanding evidence, not a waiver or a second implementation of existing work. Use TASK-44’s 16:04–16:06 CET Production and Preview results as the baseline. Developer maintains one dated evidence record per item with responsible party, revision or configuration, outcome, evidence and next action. Reuse valid earlier results and repeat affected checks after changes.
 
-PO supplies redacted provider evidence, an operational contact and legal decisions. Developer coordinates verification. Use the 17 Dec outlines for hosted privacy maintenance (DRAFT-29) and safe report matching (DRAFT-30); these are not the historical draft IDs in earlier tickets. Do not start them here. No public release, access change, new deployment, provider purchase, Production submission, data lookup, deletion or migration authorized. Keep F3 open until all required work and separate release checks pass. Source tickets keep their current scope unless the PO explicitly approves a split after promotion.
+PO supplies redacted provider evidence, an operational contact and legal decisions. Developer coordinates verification. The PO assigned activation and hosted proof of the 17 Dec GitHub Actions cleanup to this ticket after the DRAFT-29 implementation. Follow docs/privacy-operations.md, Preview first and Production only after separate approval. Verify the DRAFT-30 private resolver handoff with authorized fictional data. Monitoring and alerts are excluded. No public release, access change, new deployment, provider purchase, Production submission, data lookup, deletion or migration authorized. Keep F3 open until all required work and separate release checks pass. Source tickets keep their current scope unless the PO explicitly approves a split after promotion.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -39,9 +39,9 @@ PO supplies redacted provider evidence, an operational contact and legal decisio
 - [ ] #1 TASK-35 AC1–6: PO and developer verify written provider coverage, training opt-out scope and history, actual recipients, logs, transfers, safeguards, Neon recovery and branches, incidental sensitive input and prior processing without reading submissions. Supply dated evidence and any verified remedies to the relevant notices, procedures and verification record.
 - [ ] #2 TASK-40 AC4–5: controller and developer verify actual residual-copy periods and rehearse removal and recovery with authorized fictional records, including prevention of reappearance. Record separate EU and UK assessments, applicable rights, representation, complaint and legal-basis decisions with counsel where unresolved.
 - [ ] #3 TASK-39 AC2–4: publish-ready wording in en/de/fr/it matches the verified data flows, purposes, retention, controller, contact, destination countries, safeguards and applicable rights. Resolve address requirements, remove placeholders, preserve safety and mandatory liability and record PO and counsel clearance outside the public text.
-- [ ] #4 TASK-41 AC2: verify the single localized footer route leads to minimal reporting instructions and a working monitored mailbox. Record a fictional delivery and handling test without personal data. Retain the hidden new-tab hint, no duplicate form links and no consent prompt.
+- [ ] #4 TASK-41 AC2: verify the single localized footer route leads to minimal reporting instructions and a working contact mailbox for the controller. Record a fictional delivery and handling test without personal data. Retain the hidden new-tab hint, no duplicate form links and no consent prompt.
 - [ ] #5 TASK-44 AC1 and TASK-42 asset retest: verify ordinary traffic on both hosts of a fresh protected Preview. Resolve and retest vercel.live feedback.js, including the 204 request. No suppression headers. Repeat clean and legacy sessions, fictional Preview creation, clipboard and read-only sharing with all locales, checking assets, headers, storage and token privacy. Keep Production read-only.
-- [ ] #6 TASK-44 AC3: reconcile deployed behavior with provider settings, notices, prior processing, reporting and retention. Link measured evidence for hosted roles, cleanup, independent alerts, recovery and safe case matching before operational claims. Repeat the TASK-44 comment #6 checklist and record Phase B evidence in doc-7 before public sharing; no unverified 48-hour claim.
+- [ ] #6 TASK-44 AC3: reconcile deployed behavior with provider settings, notices, prior processing, reporting and retention. Link measured evidence for hosted roles, GitHub Actions cleanup, recovery and safe case matching before operational claims. Repeat the TASK-44 comment #6 checklist as amended by this criterion and record Phase B evidence in doc-7 before public sharing; no unverified 48-hour claim.
 - [ ] #7 Trace all 14 original items to evidence and explicit outcomes without counting an untested, failed or blocked item as passed. Distinguish completed testing from operational or legal clearance. Record remaining release conditions under 20261215-01/F3; closing this tracker alone does not authorize public access.
 <!-- AC:END -->
 
@@ -93,6 +93,33 @@ Historical references in the original text: DRAFT-29 was TASK-39 (legal), DRAFT-
 - TASK-41 original AC2 → TASK-45 AC4 · OPEN: Provide a single localized footer link to the document containing privacy and reporting/removal instructions. No duplicate links in the form. Visually hide the new-tab hint but associate it with the footer link for screen readers. Ask only for minimum case information, never unnecessary identity or health details. No consent checkbox or dialog.
 - TASK-44 original AC1 → TASK-45 AC5 · OPEN: Phase A: record date/time, deployment ID or SHA, domains, access mode and browser version. Compare HTTP redirects/headers and Chromium visits to /, /en, /de, /fr, /it and their legal pages. In clean and pre-existing NEXT_LOCALE=de sessions with a different browser language, require English at /, explicit locales retained on bookmarks, internal links and refresh, edits retained on switches only, and no application cookie or preference writes. Exercise fictional creation only in Preview.
 - TASK-44 original AC3 → TASK-45 AC6 · OPEN: Compare observed regions, access, project settings and actual data flows with TASK-35; account for prior submissions without reading them. Verify localized warnings, legal/reporting destinations, a monitored contact and documented retention against TASK-39–41. For any operational claim require evidence of TASK-37 role separation and TASK-38 scheduler, independent alerts, missed-run recovery and timing. Never publish a 48h limit from local tests. Mark unavailable features not deployed, not passed; assign missing evidence and keep affected gates blocked.
+
+---
+
+author: @developer
+created: 2026-12-17T15:29:58Z
+
+---
+
+17 Dec 2026 · PO removed cleanup monitoring, missed-run checks and alerting from all criteria. Supersedes those requirements in historical comments, plans and linked checklists. Keep scheduled cleanup, manual recovery and evidence of actual timing. Contact mailbox is for privacy requests only. No 48-hour guarantee.
+
+---
+
+author: @developer
+created: 2026-12-17T15:34:15Z
+
+---
+
+doc-7 20261217-01/F1 · PO chat 17 Dec: GitHub Actions cleanup only. TASK-45 owns activation and redacted evidence after the DRAFT-29 implementation. No hosted changes authorized yet. See the archived Run scheduled privacy cleanup in GitHub Actions draft and operator runbook.
+
+---
+
+author: @developer
+created: 2026-12-17T15:34:15Z
+
+---
+
+doc-7 20261217-01/F2 · DRAFT-30 fictional matching and refusal rehearsal passed locally. Verify role separation and the safe handoff before operational reliance. Never treat a fingerprint as authority. No real lookup authorized.
 
 ---
 <!-- COMMENTS:END -->

@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-15T15:44:17Z'
-updated_date: '2026-12-16T11:16:29Z'
+updated_date: '2026-12-17T15:24:06Z'
 labels:
   - tooling
 dependencies: []
@@ -49,7 +49,7 @@ This ticket is a research and decision spike, not an implementation. It establis
 - [ ] #5 The frontendchecklist.io MCP has an explicit adopt, defer or reject recommendation with reasons against the alternatives; if adopted, the ticket states whether it uses the hosted MCP, local stdio server or skills, which agents may call it, what is sent to it and when, what network allowlist and opencode.json/permission changes are required, and how its findings fit the existing review and check gates
 - [ ] #6 For each recommended adoption, the ticket records the result of an ephemeral trial that needs no committed application/tooling file or sandbox-policy change (for example a one-off dev-container CLI query or a direct MCP endpoint probe), showing the tool or endpoint responds under this project's tooling and sandbox constraints; any part that cannot be verified without those forbidden changes is explicitly named with what remains unverified and in which follow-up draft
 - [ ] #7 Any question that only the Product Owner can answer is recorded in the ticket, and sandbox-blocked primary sources are requested from the Product Owner before a recommendation is issued
-- [ ] #8 Any adoption or follow-up work is filed as new draft tickets under the normal queue rules without promoting or starting them here; an adopt recommendation produces a proposed decision record through architect linked from DRAFT-24 and from the follow-up drafts; and this ticket changes no application or tooling file (package.json, opencode.json, AGENTS.md, docs or sandbox policy)
+- [ ] #8 Any adoption or follow-up work is filed as new draft tickets under the normal queue rules without promoting or starting them here; an adopt recommendation produces a proposed decision record through architect linked from TASK-32, any current tracking draft explicitly identified by subject, and the follow-up drafts; and this ticket changes no application or tooling file (package.json, opencode.json, AGENTS.md, docs or sandbox policy)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -137,6 +137,15 @@ created: 2026-12-16T11:16:29Z
 ---
 
 doc-7 20261216-01/F4a — Before TASK-32 starts: obtain a fresh tech-lead full-spec check of the current specification, including the three 15:59 suggestion fixes and AC #8 wording.
+
+---
+
+author: @developer
+created: 2026-12-17T15:24:06Z
+
+---
+
+20261216-01/F4b: PO approved the DRAFT-26 correction in chat on 17 Dec 2026. Only AC8 tracking references changed. TASK-32 remains To Do; its separate pre-start specification check (F4a) is unchanged.
 
 ---
 <!-- COMMENTS:END -->

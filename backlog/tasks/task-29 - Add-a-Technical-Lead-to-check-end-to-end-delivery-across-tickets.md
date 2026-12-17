@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@cursor'
 created_date: '2026-12-15T11:53:37Z'
-updated_date: '2026-12-16T11:16:26Z'
+updated_date: '2026-12-17T15:26:05Z'
 labels:
   - process
   - agents
@@ -174,6 +174,15 @@ created: 2026-12-16T11:16:26Z
 ---
 
 doc-7 20261216-01/F5b — Pending PO decision on allowing tech-lead read access to .nvmrc, .npmrc and .vercel/repo.json; see DRAFT-28.
+
+---
+
+author: @developer
+created: 2026-12-17T15:26:05Z
+
+---
+
+20261216-01/F5b · 17 Dec 2026 · PO approved the three read additions in chat. Resolved OpenCode rules tested offline with scripts/check-ui-designer.mjs: .nvmrc, .npmrc and .vercel/repo.json readable, edits denied, adjacent private paths and shell still denied. https://opencode.ai/docs/permissions/ · No delegated review requested for this batch.
 
 ---
 <!-- COMMENTS:END -->

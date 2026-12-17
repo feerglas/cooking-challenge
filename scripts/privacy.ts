@@ -5,23 +5,29 @@ import { schedule } from "../src/maintenance/schedule";
 const [job, ...extra] = process.argv.slice(2);
 const { stdin, stdout } = process;
 const scheduled = extra.length === 1 && extra[0] === "--schedule";
+const interactive = job === "remove" || job === "resolve";
 
 if (
-  (extra.length && !scheduled) ||
-  (job !== "remove" && job !== "purge" && job !== "check") ||
-  (job === "remove" && (scheduled || !stdin.isTTY || !stdout.isTTY))
+  (extra.length && (!scheduled || job !== "purge")) ||
+  (!interactive && job !== "purge" && job !== "check") ||
+  (interactive && (scheduled || !stdin.isTTY || !stdout.isTTY))
 ) {
   console.error(
-    "Expected remove (interactive only), purge [--schedule] or check [--schedule].",
+    "Expected resolve or remove (interactive only), purge [--schedule] or check.",
   );
   process.exitCode = 2;
 } else {
-  const terminal =
-    job === "remove" ? createInterface({ input: stdin, output: stdout }) : null;
+  const terminal = interactive
+    ? createInterface({ input: stdin, output: stdout, historySize: 0 })
+    : null;
   const run = async () => {
+    const connection = process.env.PRIVACY_DATABASE_URL ?? "";
+    const expectedHost = process.env.PRIVACY_EXPECTED_HOST;
+    if (expectedHost && new URL(connection).hostname !== expectedHost)
+      throw new Error("Unexpected database host");
     const result = await runMaintenance(
       job,
-      process.env.PRIVACY_DATABASE_URL ?? "",
+      connection,
       terminal ? (question) => terminal.question(question) : undefined,
     );
     if (result.startsWith("ALERT:")) {
@@ -30,10 +36,15 @@ if (
     } else {
       console.log(result);
       if (job === "remove" && result !== "Removed") process.exitCode = 2;
+      if (
+        job === "resolve" &&
+        ["Cancelled", "Unresolved; escalate"].includes(result)
+      )
+        process.exitCode = 2;
     }
   };
   try {
-    if (scheduled && job !== "remove") await schedule(job, run);
+    if (scheduled && job === "purge") await schedule(job, run);
     else await run();
   } catch {
     // Never surface connection details, query parameters or database errors.

@@ -3,6 +3,10 @@
 import postgres from "postgres";
 
 const jobs = {
+  resolve: {
+    login: "challenge_resolver",
+    grant: "public.resolve_privacy_report(text)",
+  },
   remove: {
     login: "challenge_remover",
     grant: "public.remove_one_challenge(uuid,uuid,text,timestamptz)",
@@ -18,6 +22,21 @@ type Job = keyof typeof jobs;
 type Ask = (prompt: string) => Promise<string>;
 
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
+async function resolveReport(sql: postgres.Sql, ask: Ask, host: string) {
+  const reference = await ask("Independently authorized case UUID: ");
+  if (!uuid.test(reference)) return "Cancelled";
+  const fingerprint = await ask("One exact SHA-256 fingerprint (no link): ");
+  if (!/^[a-f0-9]{64}$/.test(fingerprint)) return "Unresolved; escalate";
+  const confirmation = await ask(
+    `Check controller approval and locator on ${host}. Type RESOLVE followed by the case UUID, or Enter to cancel: `,
+  );
+  if (confirmation !== `RESOLVE ${reference}`) return "Cancelled";
+
+  const [row] = await sql<{ target: string | null }[]>`
+    select public.resolve_privacy_report(${fingerprint}) as target`;
+  return row.target ?? "Unresolved; escalate";
+}
 
 async function remove(sql: postgres.Sql, ask: Ask, host: string) {
   const reference = await ask("Approved case UUID: ");
@@ -91,10 +110,14 @@ export async function runMaintenance(job: Job, connection: string, ask?: Ask) {
   try {
     const [auth] = await sql<{ authorized: boolean }[]>`
       select session_user = ${login} and current_user = session_user
+        and not has_table_privilege('public.challenges', 'SELECT,INSERT,UPDATE,DELETE')
+        and not has_table_privilege('public.removal_receipts', 'SELECT,INSERT,UPDATE,DELETE')
+        and not has_table_privilege('public.rate_limit_windows', 'SELECT,INSERT,UPDATE,DELETE')
         and has_function_privilege(${grant}, 'EXECUTE') as authorized`;
     if (!auth.authorized) throw new Error("Maintenance access denied");
-    if (job === "remove") {
+    if (job === "remove" || job === "resolve") {
       if (!ask) throw new Error("Interactive terminal required");
+      if (job === "resolve") return await resolveReport(sql, ask, url.hostname);
       return await remove(sql, ask, url.hostname);
     }
     if (job === "purge") {

@@ -144,7 +144,7 @@ The pulls and the two migrate commands are environment-agnostic like every route
 
 ### Private maintenance
 
-Run `sh scripts/check-privacy.sh` to rehearse exceptional removal, scheduled cleanup, monitoring and offline restore reconciliation. It uses a disposable PostgreSQL 17 cluster and fictional cases. The [operator runbook](docs/privacy-operations.md) explains permissions, receipt expiry, alerts and recovery. The [controller procedure](docs/privacy-requests.md) covers requests, third-party notice, retention reviews and unresolved legal questions. Deploying the web app does **not** provision these logins or start the jobs.
+Run `sh scripts/check-privacy.sh` to rehearse private report matching, exceptional removal, scheduled cleanup and offline restore reconciliation. It uses a disposable PostgreSQL 17 cluster and fictional cases. The [operator runbook](docs/privacy-operations.md) explains isolated permissions, opt-in hourly GitHub Actions cleanup and manual recovery. The [controller procedure](docs/privacy-requests.md) covers requests, third-party notice, retention reviews and unresolved legal questions. Deploying the web app does **not** provision these logins or enable cleanup.
 
 ### Dependencies and the settle window
 

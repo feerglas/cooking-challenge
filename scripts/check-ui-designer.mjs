@@ -82,6 +82,9 @@ for (const path of [
   "backlog/decisions/decision-1 - Example.md",
   "backlog/docs/doc-3 - Product.md",
   ".github/workflows/ci.yml",
+  ".nvmrc",
+  ".npmrc",
+  ".vercel/repo.json",
   "src/db/schema.ts",
   ".env.example",
 ]) {
@@ -92,6 +95,9 @@ check("glob", "backlog/tasks/*.md", "allow", lead);
 for (const [action, resource] of [
   ["read", ".env"],
   ["read", ".env.prod"],
+  ["read", ".vercel/project.json"],
+  ["read", ".npmrc.local"],
+  ["read", "private/.nvmrc"],
   ["read", "backlog/tasks/.env.preview"],
   ["read", "scripts/.env.preview"],
   ["webfetch", "http://example.org"],

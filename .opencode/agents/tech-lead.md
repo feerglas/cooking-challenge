@@ -55,6 +55,15 @@ permissions:
     resource: "opencode.json"
     effect: allow
   - action: read
+    resource: ".nvmrc"
+    effect: allow
+  - action: read
+    resource: ".npmrc"
+    effect: allow
+  - action: read
+    resource: ".vercel/repo.json"
+    effect: allow
+  - action: read
     resource: "*.config.*"
     effect: allow
   - action: read

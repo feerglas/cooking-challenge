@@ -3,8 +3,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import postgres from "postgres";
+import { fingerprint } from "../../scripts/report-fingerprint.mjs";
 import { schedule } from "../maintenance/schedule";
 import {
   closeDatabase,
@@ -28,12 +30,16 @@ async function login(name: string) {
   // PostgreSQL DDL requires literals. The server quotes the identifier and
   // the ephemeral fixture password; neither comes from command line input.
   const [role] =
-    await db`select format('create role %I login password %L', ${name}::text, ${url.password}::text) as ddl`;
+    await db`select format('alter role %I login password %L', ${name}::text, ${url.password}::text) as ddl`;
   await db.unsafe(role.ddl);
   return url.href;
 }
 
-function cli(command: string, connection: string) {
+function cli(
+  command: string,
+  connection: string,
+  expectedHost = base.hostname,
+) {
   return spawnSync(
     process.execPath,
     ["--import", "tsx", "scripts/privacy.ts", command],
@@ -42,6 +48,7 @@ function cli(command: string, connection: string) {
         NODE_ENV: "test",
         PATH: process.env.PATH,
         PRIVACY_DATABASE_URL: connection,
+        PRIVACY_EXPECTED_HOST: expectedHost,
       },
       encoding: "utf8",
       timeout: 10_000,
@@ -49,8 +56,62 @@ function cli(command: string, connection: string) {
   );
 }
 
+async function verifyRoles() {
+  await db.unsafe(await readFile("scripts/privacy-roles.sql", "utf8"));
+  const functions = [
+    "public.remove_one_challenge(uuid,uuid,text,timestamptz)",
+    "public.resolve_privacy_report(text)",
+    "public.run_privacy_cleanup()",
+  ];
+  const roles = [
+    "challenge_remover",
+    "challenge_resolver",
+    "retention_worker",
+    "challenge_runtime",
+  ];
+  for (const [i, role] of roles.entries()) {
+    for (const [j, fn] of functions.entries()) {
+      const [result] = await db`select has_function_privilege(
+        ${role}, ${fn}, 'EXECUTE') as allowed`;
+      assert.equal(result.allowed, i === j);
+    }
+    const [grants] = await db`select
+      has_table_privilege(${role}, 'public.challenges', 'SELECT') as browse,
+      has_table_privilege(${role}, 'public.challenges', 'DELETE') as erase,
+      has_table_privilege(${role}, 'public.removal_receipts', 'SELECT,INSERT,UPDATE,DELETE') as receipts`;
+    assert.equal(grants.browse, role === "challenge_runtime");
+    assert.equal(grants.erase, false);
+    assert.equal(grants.receipts, false);
+  }
+  console.log("Runtime, worker, resolver and removal grants are isolated.");
+}
+
+async function resolveCase(reference: string, token: string, other: string) {
+  const resolver = await login("challenge_resolver");
+  assert.equal(cli("resolve", resolver).status, 2);
+  await assert.rejects(runMaintenance("resolve", resolver), /Interactive/);
+  const resolve = (locator: string, confirm = `RESOLVE ${reference}`) => {
+    const answers = [reference, locator, confirm];
+    return runMaintenance("resolve", resolver, async () => answers.shift()!);
+  };
+  const locator = fingerprint(token);
+  assert.equal(await resolve(locator, ""), "Cancelled");
+  assert.equal(await resolve(locator, `RESOLVE ${randomUUID()}`), "Cancelled");
+  for (const invalid of [
+    token,
+    locator.slice(1),
+    `${locator},${fingerprint(other)}`,
+    fingerprint(token.toLowerCase()),
+    fingerprint("C".repeat(26)),
+  ]) {
+    assert.equal(await resolve(invalid), "Unresolved; escalate");
+  }
+  return resolve(locator);
+}
+
 async function removal() {
   const operator = await login("challenge_remover");
+  await db`revoke execute on function public.remove_one_challenge(uuid,uuid,text,timestamptz) from challenge_remover`;
   let prompts = 0;
   const denied = () =>
     runMaintenance("remove", operator, async () => {
@@ -92,6 +153,11 @@ async function removal() {
   const other = await create("B");
   const control = await getChallengeByShareToken(other.shareToken);
   const ref = randomUUID();
+  const resolved = await resolveCase(ref, target.shareToken, other.shareToken);
+  assert.equal(resolved, target.id);
+  console.log(
+    "Exact private match, ambiguous evidence, no match and refusal passed.",
+  );
   const expiry = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
   function request(id: string, confirm = `REMOVE ${id}`) {
     const answers = [ref, id, "privacy", expiry, confirm];
@@ -102,7 +168,7 @@ async function removal() {
   assert.equal(await request(target.id, `REMOVE ${other.id}`), "Cancelled");
   assert.equal(await request(randomUUID()), "Not found");
   assert.ok(await getChallengeByShareToken(target.shareToken));
-  assert.equal(await request(target.id), "Removed");
+  assert.equal(await request(resolved), "Removed");
   assert.equal(await request(target.id), "Not found");
   assert.equal(await getChallengeByShareToken(target.shareToken), null);
   // Reusing the case makes the receipt fail AFTER the delete. Cascades must roll back.
@@ -132,8 +198,9 @@ async function removal() {
 
 async function retention() {
   const worker = await login("retention_worker");
+  // Local diagnostics only; the hosted setup creates no monitor.
+  await db`create role retention_monitor nologin`;
   const monitor = await login("retention_monitor");
-  await db`grant execute on function public.run_privacy_cleanup() to retention_worker`;
   await db`grant execute on function public.privacy_cleanup_status() to retention_monitor`;
   const [permissions] = await db`select
     has_function_privilege('retention_monitor','public.run_privacy_cleanup()','EXECUTE') as can_purge,
@@ -144,6 +211,10 @@ async function retention() {
     (repeat('a',64),now()-interval '4 hours',1),(repeat('b',64),now(),7)`;
   await db`insert into removal_receipts values
     (gen_random_uuid(),'privacy',now()-interval '2 days',now()-interval '1 day')`;
+  assert.equal(cli("purge", worker, "wrong.invalid").status, 1);
+  await db`grant select on public.challenges to retention_worker`;
+  assert.equal(cli("purge", worker).status, 1);
+  await db`revoke select on public.challenges from retention_worker`;
   const alert = cli("check", monitor);
   assert.equal(alert.status, 1);
   assert.match(
@@ -172,6 +243,9 @@ async function retention() {
     "Expired windows removed: 0",
   ]);
   assert.equal(cli("check", monitor).status, 0);
+  const manual = cli("purge", worker);
+  assert.equal(manual.status, 0);
+  assert.equal(manual.stdout.trim(), "Expired windows removed: 0");
   const [active] =
     await db`select count(*)::int as n, sum(hits)::int as hits from rate_limit_windows`;
   assert.equal(active.n, 1);
@@ -283,6 +357,7 @@ try {
   const [cluster] = await db`show data_directory`;
   assert.equal(cluster.data_directory, "/tmp/privacy-fixture");
   await migrateDatabase();
+  await verifyRoles();
   restoreCase = await removal();
   await retention();
 } finally {

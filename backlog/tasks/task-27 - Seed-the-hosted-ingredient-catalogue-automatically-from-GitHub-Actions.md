@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-15T11:04:36Z'
-updated_date: '2026-12-16T11:16:26Z'
+updated_date: '2026-12-17T15:26:05Z'
 labels:
   - database
   - infrastructure
@@ -237,6 +237,15 @@ created: 2026-12-16T11:16:26Z
 ---
 
 doc-7 20261216-01/F5a — Pending PO decision on the least-privilege Neon role suggestion for CI seed credentials; see DRAFT-27.
+
+---
+
+author: @developer
+created: 2026-12-17T15:26:05Z
+
+---
+
+20261216-01/F5a · 17 Dec 2026 · PO decision in chat: decline the security suggestion (TASK-27, 15:37 UTC, item 2) to introduce dedicated CI catalogue roles. Retain existing app credentials for Preview and Production seeding to avoid managing two additional credentials. PO explicitly accepts broader application data access by the seed jobs. This does not authorize owner, migration or maintenance privileges, any secret change, or a release. See https://neon.com/docs/manage/roles.
 
 ---
 <!-- COMMENTS:END -->
