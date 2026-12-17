@@ -5,18 +5,20 @@ status: In Progress
 assignee:
   - '@developer'
 created_date: '2026-12-17T07:41:50Z'
-updated_date: '2026-12-17T08:59:14Z'
+updated_date: '2026-12-17T15:12:41Z'
 labels:
   - security
   - infrastructure
+  - superseded
 dependencies: []
 documentation:
   - decision-5
   - decision-6
   - doc-7
-  - DRAFT-29
-  - DRAFT-30
   - DRAFT-37
+  - TASK-39
+  - TASK-44
+  - TASK-45
 priority: high
 type: chore
 ---
@@ -46,12 +48,12 @@ If a term cannot be confirmed, identify documented alternative controls or hosti
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every doc-4 viewport in all four locales, with rendering and accessibility checks passing; changed interactions have in-context browser evidence and UX checks conformity and usability (small: reviewer verifies the fix)
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every doc-4 viewport in all four locales, with rendering and accessibility checks passing; changed interactions have in-context browser evidence and UX checks conformity and usability (small: reviewer verifies the fix)
 - [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
 - [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
@@ -136,6 +138,33 @@ Provider register · 17 Dec 2026 09:58 CET (08:58 UTC) · PO console check repor
 4. Recovery — [Free history](https://neon.com/docs/postgres/backup-restore/history-window) up to 6h/1 GB, [manual snapshots](https://neon.com/docs/guides/backup-restore) can persist without expiry, [provider recovery versions](https://neon.com/docs/security/security-overview) retained 30 days, [deleted project recovery](https://neon.com/docs/manage/projects) 7 days. Distinct mechanisms, not a single deletion guarantee. No user-visible backup reported; no inference about other copies.
 
 Handoff: developer tracks evidence gaps for DRAFT-37, DRAFT-29 and DRAFT-30. PO supplies supplier response and confirms settings; legal/transfer applicability remains open. doc-7 20261215-01/F3 stays open. No release, provider changes or access to submissions.
+
+---
+
+author: @developer
+created: 2026-12-17T14:44:56Z
+
+---
+
+17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b · [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600) green. PO batch review exception; no review pass or release. Production and Preview creator requests showed fra1::iad1 in x-vercel-id. Treat function processing separately from the reported Neon Frankfurt location; evidence of one route is not a full inventory or confirmation of project settings. Preview injected vercel.live feedback.js. Reassess delivery/logs, recipients, prior processing and transfers including token-bearing paths with the supplier. No contact with suppliers or access to account settings. Vercel reply, team/project scope, contractual and residual-copy evidence outstanding. See DRAFT-30. DoD2–4 exempt for non-code research.
+
+---
+
+author: @developer
+created: 2026-12-17T15:07:08Z
+
+---
+
+TASK-44 · 17 Dec 16:04–16:06 CET · Reconcile dynamic creator fra1::iad1 and the remaining Preview-only vercel.live contact with provider processing and transfer evidence. Production creator and legal pages contacted their own host only. No inference about server-side recipients or prior data.
+
+---
+
+author: @developer
+created: 2026-12-17T15:12:41Z
+
+---
+
+17 Dec 2026 · Superseded by TASK-45 with explicit PO approval after promotion. All six original requirements remain open under TASK-45 AC1 and are copied verbatim in its transfer ledger. Preserve this register, support request, training opt-out and Neon evidence for follow-up. Archival is not acceptance, processor clearance or removal of the F3 public-release hold.
 
 ---
 <!-- COMMENTS:END -->

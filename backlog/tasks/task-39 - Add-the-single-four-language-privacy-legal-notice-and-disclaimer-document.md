@@ -1,16 +1,15 @@
 ---
 id: TASK-39
 title: Add the single four-language privacy, legal-notice and disclaimer document
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-16T17:40:03Z'
-updated_date: '2026-12-17T10:19:59Z'
+updated_date: '2026-12-17T15:13:16Z'
 labels:
   - frontend
 dependencies:
   - TASK-36
-  - TASK-35
   - TASK-40
 documentation:
   - decision-6
@@ -27,37 +26,36 @@ documentation:
   - DRAFT-10
   - TASK-38
   - TASK-40
+  - TASK-45
 type: feature
+ordinal: 39000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Provide one readable legal document in English, German, French and Italian. Decision-6 is the content specification. TASK-35 provides verified provider facts, DRAFT-37 the rights process and retention criteria, and TASK-36 the application language behaviour. Include only features actually operating when published. Confirm controller identity and monitored email privately. Resolve postal address, scope, sensitive data, retention and final wording with the PO and counsel before publication. No residential details without explicit approval.
+Provide a single draft document in en/de/fr/it with stable, independently reachable sections and recognizable navigation from every screen. Review scope is presentation, keyboard access, localization and navigation only. Decision-6 governs the content; draft placeholders and unresolved statements are not publication-ready. No residential details without explicit approval.
 
-Use short plain-language sections and stable localized anchors. No ticket references, vendor negotiations, provisional contracts, proposed cleanup limits or unverified cookie-free claims in public copy. DRAFT-33 adds contextual warnings and links here. DRAFT-34 links to the full food warning. DRAFT-10 adds sharing-specific disclosures before the first public share; these future screens do not block the initial document.
+17 Dec PO split: original AC2–4 → TASK-45 AC3. See the transfer ledger for the complete outstanding scope. F3 remains open.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Every existing screen including error states has recognizable localized navigation to one document with four independently reachable sections: privacy, legal notice, site liability and food safety/allergies. Keep anchors useful on language switch. No new banner, tracking or third-party assets.
-- [ ] #2 State required and optional input and consequences; distinguish automatically processed IP/request data, stored salted hash/window/count, saved challenges and tokens, reporting correspondence, provider logs and telemetry. Explain each purpose, actual recipients, retention criteria and residual copies; no manual input is not no processing.
-- [ ] #3 Name the controller and usable contact route, actual destination countries and relevant safeguards or exceptions per flow. Explain applicable rights, indirect collection and complaint routes under decision-6. Include any applicable representative, legal bases, legitimate interests and distinct objection notice. Check every factual claim against evidence available at publication.
-- [ ] #4 Preserve mandatory liability without a blanket exclusion. Include complete safety and allergy guidance. Record PO and counsel clearance of final wording separately from public copy and resolve any required address before publication.
-- [x] #5 Verify all four languages, navigation, direct links, keyboard accessibility, doc-4 viewports and component-first Storybook coverage. No dependence on later reporting or recipient UI.
+- [x] #2 Verify all four languages, navigation, direct links, keyboard accessibility, doc-4 viewports and component-first Storybook coverage. No dependence on later reporting or recipient UI.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
 - [ ] #4 Interface components have Storybook stories at every doc-4 viewport in all four locales, with rendering and accessibility checks passing; changed interactions have in-context browser evidence and UX checks conformity and usability (small: reviewer verifies the fix)
 - [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -212,14 +210,45 @@ created: 2026-12-17T10:19:59Z
 17 Dec 11:16 CET PO revision: removed legal-preview.ts and the Storybook restriction. Legal route and footer now unconditional, independently of sharing. Vercel access controls are external, reported by PO, not independently verified. Draft label retained in all languages, no longer says local. README and doc-5 updated. No deployment or release approval; F3 remains open. Replaced obsolete visibility tests with actual route coverage for local, CI, Vercel, Preview and Production. npm run build and node scripts/check-legal.mjs passed in both simulated Production and ordinary local builds (four languages × six sizes each). Simulated hosted npm run build-storybook passed. Targeted Vitest 42/42, node tooling tests 74/74, typecheck, lint, format:check, IDE diagnostics, git diff --check and backlog doctor passed. Full sharing run not repeated; unrelated SVG comparison unchanged.
 
 ---
+
+author: @developer
+created: 2026-12-17T14:44:57Z
+
+---
+
+17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b · [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600) green. PO batch review exception; no review pass or release. Anonymous Preview legal routes returned 200 in en/de/fr/it. All four section links, keyboard focus and #safety language changes worked at all five widths. The draft still explicitly has no available reporting mailbox; no actual controller/contact, verified transfers, retention or final legal clearance. Production /en/legal is 404 on the old build. Restore protection. Automated UI tests passed; independent UX review waived, not performed.
+
+---
+
+author: @developer
+created: 2026-12-17T15:07:08Z
+
+---
+
+TASK-44 · 17 Dec 16:04–16:06 CET · Production e53c36b serves all four localized legal pages with functioning anchors and URL-only locale behavior, but still labels the notice a draft with an unavailable contact. Supplier, controller and retention facts remain outstanding.
+
+---
+
+author: @developer
+created: 2026-12-17T15:12:16Z
+
+---
+
+17 Dec 2026 · PO-approved split after promotion of TASK-45. Original AC2–4 → TASK-45 AC3. Retained AC numbers (original→current): 1→1, 5→2. All transferred texts are preserved in TASK-45, Transfer ledger. Existing verification and the prior PO review exception apply only to the completed scope; no skipped review marked passed. No release or acceptance implied. Original title: Add the single four-language privacy, legal-notice and disclaimer document. Original description for reference:
+
+Provide one readable legal document in English, German, French and Italian. Decision-6 is the content specification. TASK-35 provides verified provider facts, DRAFT-37 the rights process and retention criteria, and TASK-36 the application language behaviour. Include only features actually operating when published. Confirm controller identity and monitored email privately. Resolve postal address, scope, sensitive data, retention and final wording with the PO and counsel before publication. No residential details without explicit approval.
+
+Use short plain-language sections and stable localized anchors. No ticket references, vendor negotiations, provisional contracts, proposed cleanup limits or unverified cookie-free claims in public copy. DRAFT-33 adds contextual warnings and links here. DRAFT-34 links to the full food warning. DRAFT-10 adds sharing-specific disclosures before the first public share; these future screens do not block the initial document.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-The legal document uses one centered text column with four plain section links and no sticky sidebar. The footer link keeps its screen-reader-only new-tab hint.
+Delivered one centered reading column with four anchors, shared footer and screen-reader-only new-tab text. AC1 (original 1): local browser checks and read-only Production visits verified localized navigation, anchors and switching. No new application tracking. Preview provider injection remains a failed external check under TASK-45 AC5. AC2 (original 5): six targeted tests, Storybook, four languages and five-width browser matrix passed; see the single-column evidence comment.
 
-AC1/5: six targeted tests and built browser matrix passed; commands and captures in the single-column revision comment. AC2–4 still require provider and retention facts, controller contact, destinations, legal assessment, address and wording clearance.
+Run npm run dev and open /en/legal. Use the section links and change language; expect the selected section to stay in view. Compare LegalDocument/LocalDocument. TASK-45 AC3 owns final content and clearance.
 
-Run npm run dev and open /en/legal. Confirm a single column at wide and narrow sizes, select Legal notice and switch languages. Compare LegalDocument/LocalDocument in Storybook. No PR, deployment or paid mockup. F3 remains open.
+[PR #21](https://github.com/feerglas/cooking-challenge/pull/21) merged at e53c36b. Main CI passed. Batch reviews waived by PO, not passed. F3 remains open.
 <!-- SECTION:FINAL_SUMMARY:END -->

@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-14T14:21:10Z'
-updated_date: '2026-12-17T08:47:48Z'
+updated_date: '2026-12-17T14:54:25Z'
 labels: []
 dependencies: []
 documentation:
@@ -14,8 +14,6 @@ documentation:
   - decision-5
   - decision-6
   - doc-7
-  - DRAFT-29
-  - DRAFT-30
   - DRAFT-31
   - DRAFT-32
   - DRAFT-33
@@ -23,6 +21,8 @@ documentation:
   - DRAFT-35
   - DRAFT-36
   - DRAFT-37
+  - TASK-39
+  - TASK-44
 type: spike
 ordinal: 33000
 ---

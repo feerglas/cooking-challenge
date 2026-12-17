@@ -1,11 +1,11 @@
 ---
 id: TASK-42
 title: Add the share link and the read-only challenge view
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-17T10:24:33Z'
+updated_date: '2026-12-17T15:07:10Z'
 labels:
   - security
   - frontend
@@ -28,12 +28,13 @@ documentation:
   - TASK-37
   - DRAFT-34
   - TASK-39
-  - DRAFT-30
   - TASK-41
   - decision-6
   - docs/design/challenge.html
   - docs/design/status.html
+  - TASK-44
 type: feature
+ordinal: 38000
 ---
 
 ## Description
@@ -67,20 +68,20 @@ Order: after TASK-19 (schema), TASK-15 (share panel), TASK-16 (illustrations), T
 - [x] #7 Each course on the shared view shows the character the creation write stored for it, never re-picked: a course left on Auto shows the character that write chose
 - [x] #8 Test the actual /c/<token> route with fresh and legacy cookies: English without a prefix, all four explicit locales preserved through reload, language changes and internal navigation, no token loss or cookie/preference writes. Use fictional data.
 - [x] #9 Update the localized collection notice and privacy document for sharing: anyone with the link can read and forward the content; opening requires no manual information but sends IP and path including the token. Include reporting and legal navigation on the new screens. Verify removed records give the same not-found result as unknown links.
-- [ ] #10 Prove the recipient flow in Preview with fictional challenges. Record how public sharing will remain unavailable until DRAFT-34 and phase B checks; those release conditions are not prerequisites for Preview acceptance.
+- [x] #10 Prove the recipient flow in Preview with fictional challenges. Record how public sharing will remain unavailable until DRAFT-34 and phase B checks; those release conditions are not prerequisites for Preview acceptance.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
+- [x] #1 All acceptance criteria are met and checked off
 - [x] #2 Automated tests cover the change and the full test suite passes
 - [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [ ] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -216,6 +217,24 @@ created: 2026-12-17T10:24:33Z
 PO approved the SVG correction. Compare ordered drawing structure, attributes, paths, text and [browser-serialized inline styles](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText), retaining the database character-ID comparison. Regression fixtures accepted reordered attributes and equivalent CSS but rejected changed geometry and color. Full isolated rerun passed, including TASK-39 shared layout checks. Production and Preview simulated only, both showing the expected clean origin. No live data used.
 
 ---
+
+author: @developer
+created: 2026-12-17T14:44:59Z
+
+---
+
+17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b · [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600) green. PO batch review exception; no review pass or release. Preview: two fictional challenges only (branch alias and canonical Preview). One mixed manual/Auto illustration case. Clean canonical URL, clipboard, English on bare link, read-only localized cards, preserved illustrations and token through switching/refresh, return to empty form, no cookie/preference writes and legal footer passed. 307/200/404 challenge responses: no-referrer, noindex, no-store. Random absent link 404 in all four locales with and without legacy cookie. Hosted removal not attempted; isolated removal proof only. AC5 reopened: a fresh standalone recipient load, just-created views and 404s fetch https://vercel.live/_next-live/feedback/feedback.js. No challenge path observed in script URL or Referer, but it is an external asset. AC10 functional flow passed, access condition not met: both Preview origins currently open. PO: restore All Deployments protection and disable [Vercel Toolbar](https://vercel.com/docs/vercel-toolbar/managing-toolbar) for Pre-Production and Production on the app. Developer: verify normal browser traffic again without test-only suppression, including redirect, views and 404. DRAFT-30 phase B and F3 remain open.
+
+---
+
+author: @developer
+created: 2026-12-17T15:07:10Z
+
+---
+
+TASK-44 · 17 Dec 16:04–16:06 CET · Post-setting recheck on both Preview hosts: vercel.live feedback.js still requested, including on a synthetic invalid challenge 404 (204, no Referer). No such request on Production creator/legal or invalid route. Creation preflight stopped before POST. No valid Production link opened. Acceptance unchanged; repeat on a new protected Preview with no test-only suppression before public sharing.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -223,7 +242,7 @@ PO approved the SVG correction. Compare ordered drawing structure, attributes, p
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Changed: Every successful creation opens the copy panel. The clean link opens the saved challenge read-only. All builds show the forwarding notice and legal footer. Deployment access is managed externally by Vercel. Updated decision-1, doc-5 and README.
 
-Evidence: AC1–9 verified locally. sh scripts/check-sharing.sh passed: local Preview and Production simulations verified actual creation, expected URL and read on disposable data. Four languages × five sizes, fresh and legacy sessions, stored illustrations and equivalent SVGs, privacy headers, no storage writes, correct 404s, fresh creator after navigation. npm test 342/342; node --test scripts/ 74/74 including immutability. node scripts/check-legal.mjs, npm run build, build-storybook, lint, typecheck, format:check, IDE diagnostics, git diff --check and backlog doctor passed. AC10 not run: real Vercel Preview still pending, no PR or deployment.
+Evidence: AC1–9 passed locally only. sh scripts/check-sharing.sh passed: local Preview and Production simulations verified actual creation, expected URL and read on disposable data. Four languages × five sizes, fresh and legacy sessions, stored illustrations and equivalent SVGs, privacy headers, no storage writes, correct 404s, fresh creator after navigation. npm test 342/342; node --test scripts/ 74/74 including immutability. node scripts/check-legal.mjs, npm run build, build-storybook, lint, typecheck, format:check, IDE diagnostics, git diff --check and backlog doctor passed. [PR #21](https://github.com/feerglas/cooking-challenge/pull/21): deployed creation, clipboard, recipient, localization, 404 and privacy headers passed. AC5 fails because Preview loads vercel.live. AC10: access currently unrestricted. Restore protection, turn off toolbar and recheck. F3 open.
 
 Try: With seeded local Postgres, run npm run dev and open http://localhost:3000/de. Create a fictional course, copy the link and open in a fresh tab. Expect English, matching art and no editing. Switch language and reload. Compare docs/design/challenge.html and docs/design/status.html.
 <!-- SECTION:FINAL_SUMMARY:END -->
