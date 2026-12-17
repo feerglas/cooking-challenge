@@ -4,7 +4,7 @@ title: Keep the interface language in the URL only and remove language storage
 status: Draft
 assignee: []
 created_date: '2026-12-17T07:40:54Z'
-updated_date: '2026-12-17T08:19:26Z'
+updated_date: '2026-12-17T08:38:44Z'
 labels:
   - frontend
   - outline
@@ -19,32 +19,25 @@ documentation:
   - DRAFT-20
   - DRAFT-30
   - decision-5
+priority: high
 type: feature
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Product Owner decision of 17 December 2026 (TASK-34, decision-1 amendment): the URL is the sole source of the interface language. Remove all language-preference storage rather than manage it: no NEXT_LOCALE cookie, no replacement cookie, localStorage, sessionStorage, IndexedDB, server-side visitor preference or other persistence, and no remember-language checkbox or preference UI. This supersedes decision-1's cookie remembering the chosen locale; the Product Owner authorized the decision-1 amendment and this separate implementation draft.
+Implement the PO-authorized URL-only routing in decision-1 and decision-5. In next-intl 4.17.2 use localeDetection: false and localeCookie: false with always-prefixed paths (https://next-intl.dev/docs/routing/configuration). Reconcile src/proxy.ts, src/i18n/routing.ts, current tests and README; no header workaround, analytics, tracking, replacement storage or remember UI.
 
-Required behaviour:
-- `/` redirects to `/en`; `/en`, `/de`, `/fr`, `/it` display their language. A visit without an explicit language always defaults to English, including during an existing browser session. No automatic language detection through browser settings, Accept-Language, geolocation or other mechanisms.
-- The LocaleSwitcher remains on every screen; switching changes the URL while preserving the current page and applicable context (including challenge pages/tokens and query where applicable). Refreshing a localized URL preserves its language; internal navigation preserves the active language through localized URLs; bookmarks and explicitly localized shared links retain their language.
-- An unlocalized shared link `/c/<token>` defaults to English while preserving the challenge identifier (redirect to `/en/c/<token>` or equivalent), and localized `/de/c/<token>` links retain their language. DRAFT-10 must implement/verify this route behaviour; no locale cookie or storage is used.
-- Existing legacy `NEXT_LOCALE` cookies from earlier deployments must no longer influence routing; the app does not need to delete the cookie but must ignore it and set no replacement.
-- Installed next-intl is 4.17.2. Official docs and installed middleware code confirm `localeDetection: false` disables locale resolution from cookie and Accept-Language, and `localeCookie: false` disables middleware Set-Cookie and navigation/Link/router cookie syncing; `localePrefix` remains 'always' so `/` still redirects to defaultLocale `/en`. Configure `src/i18n/routing.ts` accordingly, revise `src/proxy.ts` comments/logic and tests, and keep LocaleSwitcher's next-intl router usage (router.push(pathname, {locale: target})) without cookie writes. Do not leave a manual Accept-Language workaround that implies detection still exists; tests must prove the header cannot change locale.
-
-Affected existing tests/tickets/specs to update in this implementation: src/i18n/routing.ts, src/proxy.ts, src/proxy.test.ts (replace cookie-honouring/set-cookie assertions with no-cookie/legacy-ignored assertions plus all-locale HTTP/browser coverage), create-screen browser tests and DRAFT-15 Playwright flow (switching, refresh, navigation, share link), DRAFT-10 share-link locale/route and DRAFT-20 prefill path; doc-5 lines 26/32 (remembered choice wording), README line 75, DRAFT-30 deployment verification; keep TASK-4 as historical record (do not rewrite its summary). The implementation must prove via automated tests, actual HTTP responses in all four locales and browser behaviour (client-side switching, refresh, legacy cookie, storage empty) that zero application cookies and no application-managed persistent preferences exist. No analytics or third-party assets are introduced.
+Switching language must retain unsent work in memory, never in a URL, browser storage or server profile. A full reload preserves the language, not necessarily unsent edits. This ticket covers existing screens only. DRAFT-10 owns new share routes and tokens, DRAFT-15 their CI coverage and DRAFT-30 all post-deployment checks. No dependency on those later tickets.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The URL is the sole source of the interface language: / redirects to /en; /en, /de, /fr and /it display their language; Accept-Language and other automatic detection never choose the language
-- [ ] #2 No application cookie or persistence exists: middleware responses set no NEXT_LOCALE or other app cookie, legacy NEXT_LOCALE cookies are ignored on every route, and no localStorage, sessionStorage, IndexedDB or server-side visitor preference stores language; no remember-language UI exists
-- [ ] #3 src/i18n/routing.ts sets localeDetection:false and localeCookie:false (next-intl 4.17.2), and src/proxy.ts/comments/tests are updated consistently without a misleading Accept-Language workaround
-- [ ] #4 LocaleSwitcher keeps the current page/context and updates the URL with no cookie sync; refreshes, internal navigation, bookmarks and localized links preserve language; unlocalized /c/<token> defaults to English preserving token and localized /de/c/<token> retains language
-- [ ] #5 Automated unit, HTTP and browser tests prove all four locales, legacy-cookie ignoring, no Set-Cookie, switcher/refresh/navigation/shared-link behaviour and empty browser storage; full test suite, lint, format, type checks and build pass
-- [ ] #6 doc-5, README line 75, DRAFT-10/DRAFT-15/DRAFT-20 references and DRAFT-30 verification are reconciled and the deployment verification records zero application cookies/storage after release
+- [ ] #1 In all sessions / redirects to /en; /en, /de, /fr and /it render their selected language. Browser settings, Accept-Language, geolocation and legacy NEXT_LOCALE never choose or override a locale.
+- [ ] #2 No application Set-Cookie, client-side cookie sync, preference UI or replacement persistence on load, navigation, switching or reload. Legacy cookies may remain unchanged. Compare storage before and after, including localStorage, sessionStorage and IndexedDB.
+- [ ] #3 Switching preserves the current screen, meaningful query/fragment and in-progress course order, names, selected catalogue ingredients, typed custom ingredients and illustration choices. Translate interface labels without changing entered text, submitting, duplicating or losing data.
+- [ ] #4 All four localized bookmarks, internal links and reloads retain language. Automated unit, HTTP and in-context browser checks cover fresh and legacy sessions, populated forms, current screens and storage deltas locally or in Preview, with before/after evidence.
+- [ ] #5 Update README and affected routing comments, tests and doc-5 references. Run the full required suite, lint, formatting, type checks and build. Production evidence is not an acceptance requirement here.
 <!-- AC:END -->
 
 ## Definition of Done

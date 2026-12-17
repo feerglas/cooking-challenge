@@ -4,15 +4,19 @@ title: Add the Playwright create-and-share test and run it in CI
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-17T07:42:55Z'
+updated_date: '2026-12-17T08:39:55Z'
 labels:
   - testing
 dependencies:
   - TASK-26
   - TASK-25
+  - DRAFT-10
+  - DRAFT-34
 documentation:
   - doc-3
   - doc-4
+  - DRAFT-10
+  - DRAFT-34
 type: chore
 ---
 
@@ -35,6 +39,7 @@ Order: after the creator flow, the share view and the CI workflow, which it exte
 - [ ] #3 It runs against a production build in the Postgres-backed CI workflow, not the dev server
 - [ ] #4 CI runs it on pull requests and main, and a deliberately broken flow fails the job
 - [ ] #5 The spec switches the interface language and sees the translated copy, proving the locale switcher in the real app
+- [ ] #6 Cover the clean English-default link, localized switching with the same token, refresh, ignored legacy language cookies, no application cookie or preference writes, and visible safety warning on both just-created and recipient views.
 <!-- AC:END -->
 
 ## Definition of Done

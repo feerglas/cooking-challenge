@@ -6,12 +6,14 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-17T07:41:24Z'
-updated_date: '2026-12-17T08:06:25Z'
+updated_date: '2026-12-17T08:39:26Z'
 labels:
   - outline
   - frontend
   - security
-dependencies: []
+dependencies:
+  - DRAFT-29
+  - DRAFT-37
 documentation:
   - decision-6
   - doc-3
@@ -20,30 +22,24 @@ documentation:
   - DRAFT-29
   - DRAFT-32
   - DRAFT-35
+  - DRAFT-37
 type: feature
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Course names and custom ingredient names are unrestricted free text and may contain the creator's or a third party's personal data or health/allergy information (sensitive personal data under FADP Art. 5(c)(2); special-category data under GDPR Art. 9 if ever applicable; Art. 14 information for third-party data). Rather than adding mandatory checkboxes or consent dialogs, add a short contextual notice before submission and a practical reporting/removal route.
+Before submission explain the free-text risk in the creator flow. DRAFT-37 owns request intake and the FADP 19(3)–(5)/20 notice or exception assessment for people named by others. The creator warning is neither third-party notice nor consent. DRAFT-32 supplies exceptional removal; DRAFT-35 owns contractual suitability and prior-submission assessment. Never imply the warning resolves a provider prohibition.
 
-Scope:
-- On the create screen before the submit action, add concise, visible, localized (en/de/fr/it) copy in all four locales: do not enter personal or sensitive information (names, contact details, health/allergy details of yourself or others); anyone who has a share link can read and forward its contents; challenges cannot ordinarily be edited after creation.
-- Link clearly to the privacy/legal document (DRAFT-29) and the dedicated contact/reporting route; no mandatory checkbox or consent dialog unless Swiss counsel advises one is legally required.
-- Provide a practical reporting/removal procedure (contact email/route, how to report a link or request removal, what information is needed) and connect it to the operator-only removal mechanism in DRAFT-32. The notice reduces but does NOT resolve the Vercel DPA Schedule 1 §6 prohibition on sensitive data in Customer Data (and upgrading to Pro does not remove it); DRAFT-35 tracks the provider-contract question, remediation assessment and any hosting/control change, while the Swiss-law sensitive-data question remains separate counsel advice. Assess/remediate potentially affected existing submissions without reading or exposing content.
-- Keep the interaction lightweight on phone-first viewports (doc-4), accessible (visible focus, 16px body, no overflow in all four languages, no colour-only meaning) and component-first with a Storybook story if a new component is introduced. Update doc-5 and DRAFT-10/15/20 where affected; use wording reviewed by architect/tech-lead and PO.
-
-Out of scope: adding field caps or blocking content, mandatory consent checkboxes, bulk moderation, and implementing changes in TASK-34.
+Give minimal reporting instructions and a monitored route. Do not invite medical details or automatically include the full link or personal text in email, analytics or logs. No bulk moderation, new field caps or mandatory checkbox. Use copy appropriate to the available features; DRAFT-10 activates sharing-specific wording when that feature ships.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The create screen shows a concise localized notice before submission in all four locales telling users not to enter personal or sensitive information, that anyone with a share link can read and forward contents, and that challenges cannot ordinarily be edited after creation
-- [ ] #2 The notice links to the privacy/legal document and a practical reporting/removal route; no mandatory checkbox or consent dialog is added unless counsel requires it
-- [ ] #3 A reporting/removal procedure is documented and connects to the operator-only removal mechanism in DRAFT-32 without exposing existing user content
-- [ ] #4 The notice meets doc-4 viewports and accessibility requirements, uses four catalogues, and any new component has a Storybook story at all viewports in all four locales
-- [ ] #5 A reporting/removal procedure is documented and connects to the operator-only removal mechanism in DRAFT-32 without exposing existing user content, and records the relationship to DRAFT-35's Vercel sensitive-data contract question and existing-submission assessment
+- [ ] #1 Before submission, show concise text in all four languages: enter no personal or sensitive details about yourself or others; challenges cannot ordinarily be edited. When sharing is offered, warn that anyone with the link can read and forward it.
+- [ ] #2 Provide working localized links to the privacy section and reporting/removal route. Ask only for minimum case information, never unnecessary identity or health details. No consent checkbox or dialog.
+- [ ] #3 Demonstrate with fictional cases that reporting leads to DRAFT-37 assessment of indirect notice, earlier disclosure deadlines, exceptions and escalation, and DRAFT-32 removal where justified. Link the separate DRAFT-35 assessment internally without exposing submissions.
+- [ ] #4 Verify placement, accessible focus and contrast, no overflow and readable text at all doc-4 viewports in all locales. Include Storybook coverage for new components and in-context browser checks.
 <!-- AC:END -->
 
 ## Definition of Done

@@ -4,11 +4,14 @@ title: Add the single four-language privacy, legal-notice and disclaimer documen
 status: Draft
 assignee: []
 created_date: '2026-12-16T17:40:03Z'
-updated_date: '2026-12-17T08:06:05Z'
+updated_date: '2026-12-17T08:39:25Z'
 labels:
   - outline
   - frontend
-dependencies: []
+dependencies:
+  - DRAFT-31
+  - DRAFT-35
+  - DRAFT-37
 documentation:
   - decision-6
   - decision-5
@@ -22,31 +25,26 @@ documentation:
   - DRAFT-34
   - DRAFT-35
   - DRAFT-10
+  - DRAFT-36
+  - DRAFT-37
 type: feature
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Decision-6 (revised proposed, 17 December 2026; amended for security review) requires one well-structured privacy and legal document in all four locales, reachable from every screen through clearly recognizable navigation links, with four independently identifiable and directly accessible sections: privacy policy, legal notice/Impressum, website liability disclaimer, and food-safety/allergy disclaimer. Decision-5 records no application cookies/storage, no cookie banner or CMP, and no application-level analytics/third-party tracking. This outline is the build work that follows; it is not ready to promote until the Product Owner accepts the revised decision-6/decision-5 and answers the recorded open questions.
+Provide one readable legal document in English, German, French and Italian. Decision-6 is the content specification. DRAFT-35 provides verified provider facts, DRAFT-37 the rights process and retention criteria, and DRAFT-31 the application language behaviour. Include only features actually operating when published. Confirm controller identity and monitored email privately. Resolve postal address, scope, sensitive data, retention and final wording with the PO and counsel before publication. No residential details without explicit approval.
 
-Content per decision-6:
-- Controller: the Product Owner as a private individual in Switzerland; real name and dedicated contact email supplied separately. Do not publish residential details without explicit PO approval; complete physical address is subject to the UWG Art. 3(1)(s)/Swiss-counsel question.
-- Privacy section: data and purposes (free-text course names and custom ingredient names, chosen catalogue ingredients, illustrations, creation time, share token, salted IP hash; no accounts, application analytics, application tracking or NEXT_LOCALE cookie after DRAFT-31); mandatory vs optional inputs and consequences of not providing; legal bases assessed Swiss-first under FADP Art. 6/31 for service delivery, operational logging and abuse prevention separately (no GDPR Art. 6 import; EU/UK Art. 6(1)(f) only if Art. 3(2) ever applies); retention (ordinary immutable/non-expiring challenges plus exceptional operator removal via DRAFT-32; rate-limit rows proposed hard cap 48h target 2h only once deployed cleanup/scheduler evidence supports it, otherwise stated as target subject to DRAFT-32; residual Vercel Hobby runtime-log observability limit 1h but NOT a guarantee all provider copies/derived data are deleted; Neon Free change history 6h/1GB; Neon encrypted backups 30 days; deleted Neon project recovery 7 days; any manual Neon snapshot never expires unless an expiration is set and deleted snapshots cannot be recovered — DRAFT-35 inventories any snapshot/expiration and DRAFT-32 covers its handling; no application logs); recipients/processors and roles: Vercel Inc. (US) is processor for Customer Data only where its DPA applies (Hobby DPA gap recorded in DRAFT-35) and controller of Service-Generated Data/System Data under DPA §4.2, Privacy Notice and Terms §11.4 with provider-controlled purposes, recipients, transfers and retention; Neon LLC/Databricks Inc. (US) as database processor and its subprocessors; transfers under Swiss-US DPF/recognised EU SCCs/UK IDTA; rights (FADP Art. 25 access, Art. 32 correction/deletion/restriction, limited portability; GDPR/UK rights only if applicable); complaint route FDPIC (CNIL/Garante/ICO only where EU/UK law applies); hosting-provider storage check per decision-5 and DRAFT-30.
-- Sensitive free text: course/ingredient names may contain own/third-party personal or health/allergy data (sensitive under FADP Art. 5(c); GDPR Art. 9/14 if applicable). Add short contextual notice before submission and reporting/removal route (DRAFT-33/DRAFT-32), no mandatory checkbox/consent dialog; note Vercel DPA Schedule 1 §6 prohibits sensitive data in Customer Data, that the notice reduces but does not resolve that contractual prohibition, that Pro activates rather than removes it, and that DRAFT-35 tracks the support question/decision and assessment/remediation for potentially affected existing submissions without reading content; Swiss-law sensitive-data question remains separate counsel question.
-- Legal notice/Impressum section: real name and dedicated email (conservative choice); no general Swiss Impressum found; German MStV §18 not applicable absent German establishment under §1(7)/DDG §§2-3; physical address only if PO/counsel confirm required and PO approves publication.
-- Disclaimers: precise liability disclaimer preserving mandatory liability under Swiss CO Art. 100/101 (no generic blanket as-is/no-liability exclusion) and complete food-safety/allergy disclaimer; concise visible recipient-screen warning tracked by DRAFT-34.
-- Clearly recognizable navigation links to the document/sections on every screen (localized labels such as Privacy, Legal notice, Disclaimers; not unrelated labels); no separate legal-notice or disclaimer pages unless counsel later requires; no cookie banner/CMP; no application analytics/third-party assets.
-
-Provider/open facts (DRAFT-35): resolve Vercel Hobby DPA gap and sensitive-data clause, send revised support question or decide Pro ($20/month + tax) / alternative; confirm Vercel AI-training opt-out in Team and Project Data Preferences (prospective; assess prior sharing); confirm Neon Free DPA/SCC/DPF/security coverage, actual region, manual snapshot/expiration and subprocessors. Final wording is subject to PO acceptance and Swiss-counsel review; engineering assessment, not legal advice. Do not build from TASK-34; order after PO acceptance and before F3 clears/public launch. This outline's UX design, any required mockup and full specification/review happen when it reaches the front of the queue.
+Use short plain-language sections and stable localized anchors. No ticket references, vendor negotiations, provisional contracts, proposed cleanup limits or unverified cookie-free claims in public copy. DRAFT-33 adds contextual warnings and links here. DRAFT-34 links to the full food warning. DRAFT-10 adds sharing-specific disclosures before the first public share; these future screens do not block the initial document.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 One privacy and legal document is available in all four locales, reachable from every screen through clearly recognizable navigation links, with four independently identifiable and directly accessible sections; no cookie banner/CMP and no separate legal-notice or disclaimer page exist
-- [ ] #2 The privacy section covers controller real name and dedicated email, data/purposes, mandatory/optional inputs and consequences, Swiss-first legal bases assessed separately for service/logging/abuse, retention and residual copies (including provider roles/telemetry and any manual snapshot), Vercel/Neon processors, transfers, rights and complaint route per decision-6, with no application analytics/tracking or NEXT_LOCALE cookie
-- [ ] #3 The document carries the legal notice/Impressum and precise liability and food-safety/allergy disclaimers; no residential address is published without explicit PO approval; no generic blanket liability exclusion is used
-- [ ] #4 The notice/reporting link (DRAFT-33), sensitive-data contractual limitation and existing-submission assessment (DRAFT-35), operator removal/bounded cleanup and snapshot handling (DRAFT-32), confirmed provider facts (DRAFT-35) and recipient warning link (DRAFT-34) are reflected; page meets doc-4/accessibility/component-first Storybook rules; legal wording is reviewed with PO/Swiss counsel before publication
+- [ ] #1 Every existing screen including error states has recognizable localized navigation to one document with four independently reachable sections: privacy, legal notice, site liability and food safety/allergies. Keep anchors useful on language switch. No new banner, tracking or third-party assets.
+- [ ] #2 State required and optional input and consequences; distinguish automatically processed IP/request data, stored salted hash/window/count, saved challenges and tokens, reporting correspondence, provider logs and telemetry. Explain each purpose, actual recipients, retention criteria and residual copies; no manual input is not no processing.
+- [ ] #3 Name the controller and usable contact route, actual destination countries and relevant safeguards or exceptions per flow. Explain applicable rights, indirect collection and complaint routes under decision-6. Include any applicable representative, legal bases, legitimate interests and distinct objection notice. Check every factual claim against evidence available at publication.
+- [ ] #4 Preserve mandatory liability without a blanket exclusion. Include complete safety and allergy guidance. Record PO and counsel clearance of final wording separately from public copy and resolve any required address before publication.
+- [ ] #5 Verify all four languages, navigation, direct links, keyboard accessibility, doc-4 viewports and component-first Storybook coverage. No dependence on later reporting or recipient UI.
 <!-- AC:END -->
 
 ## Definition of Done

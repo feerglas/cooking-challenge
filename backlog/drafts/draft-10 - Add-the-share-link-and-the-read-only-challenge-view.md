@@ -4,12 +4,13 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-17T07:42:19Z'
+updated_date: '2026-12-17T08:40:29Z'
 labels:
   - security
   - frontend
 dependencies:
   - DRAFT-31
+  - DRAFT-33
 documentation:
   - doc-3
   - decision-1
@@ -20,6 +21,10 @@ documentation:
   - DRAFT-31
   - DRAFT-32
   - DRAFT-34
+  - DRAFT-29
+  - DRAFT-30
+  - DRAFT-33
+  - decision-6
 type: feature
 ---
 
@@ -52,6 +57,9 @@ Order: after DRAFT-31 (URL-only language) and the existing creator flow/share-pa
 - [ ] #5 Challenge responses send Referrer-Policy: no-referrer and X-Robots-Tag: noindex and load no third-party assets
 - [ ] #6 The approved design for the recipient view is linked from Documentation
 - [ ] #7 Each course on the shared view shows the character the creation write stored for it, never re-picked: a course left on Auto shows the character that write chose
+- [ ] #8 Test the actual /c/<token> route with fresh and legacy cookies: English without a prefix, all four explicit locales preserved through reload, language changes and internal navigation, no token loss or cookie/preference writes. Use fictional data.
+- [ ] #9 Update the localized collection notice and privacy document for sharing: anyone with the link can read and forward the content; opening requires no manual information but sends IP and path including the token. Include reporting and legal navigation on the new screens. Verify removed records give the same not-found result as unknown links.
+- [ ] #10 Prove the recipient flow in Preview with fictional challenges. Record how public sharing will remain unavailable until DRAFT-34 and phase B checks; those release conditions are not prerequisites for Preview acceptance.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -123,6 +131,15 @@ created: 2026-12-15T17:30:58Z
 ---
 
 Carried from TASK-25 (Product Owner confirmation, 15 December 2026): TASK-25's interim "Challenge created." success state and wording with no link is accepted for now, on condition that it changes when this share view lands. This ticket replaces the interim reset/status with doc-5 Flow step 6's redirect to the challenge view and share panel.
+
+---
+
+author: @developer
+created: 2026-12-17T08:39:55Z
+
+---
+
+doc-7 20261215-01/F3 — Owns real shared-route checks after DRAFT-31. DRAFT-34 builds on this view; keep sharing inaccessible to the public until the warning and deployed verification are complete.
 
 ---
 <!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: Resolve Vercel Hobby and Neon Free processor agreements and privacy setti
 status: Draft
 assignee: []
 created_date: '2026-12-17T07:41:50Z'
-updated_date: '2026-12-17T08:06:47Z'
+updated_date: '2026-12-17T08:39:25Z'
 labels:
   - outline
   - security
@@ -16,32 +16,31 @@ documentation:
   - doc-7
   - DRAFT-29
   - DRAFT-30
+  - DRAFT-37
+priority: high
 type: chore
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Resolve the hosting/processor contractual and settings gaps found in TASK-34 revision (17 December 2026) before relying on the current Hobby/Free arrangement for personal data. This is tracked work with PO manual actions and developer documentation; no purchase, upgrade or production configuration change happens without PO approval.
+Establish whether the actual hosting arrangements can support the Swiss public service. Start promptly: exposure already exists. Keep a dated internal register of purpose, contracting entity, role, plan, data, actual subprocessors and processing/support countries, retention, applicable safeguards and evidence per flow. Use it for DRAFT-29, DRAFT-30 and DRAFT-37. The legal notice must not reproduce this investigation. Do not inspect existing submissions or disclose secrets.
 
-Scope:
-- Vercel Hobby processor agreement: obtain written confirmation whether a binding processor agreement (GDPR Art. 28 / Swiss FADP Art. 9, with Swiss/EU SCCs or DPF and security terms) applies to Hobby, given Terms §11.1 incorporates the DPA but DPA effective 31 Mar 2026 §1/§4.1 limit it to Pro/Enterprise plans. PO to send the prepared support question (TASK-34 comment #20, revised in this draft's comment #2) or answer it with Vercel; if no adequate DPA, PO decides between written coverage, Pro upgrade ($20/month + tax, included usage credit) or alternative hosting retaining the Next.js architecture. Record response/decision. No purchase/plan change made here.
-- Sensitive-data clause (Vercel DPA Schedule 1 §6 prohibits sensitive data/special categories in Customer Data): the free-text notice (DRAFT-33) reduces but does not resolve that contractual prohibition, and Pro activates rather than removes it. Ask Vercel how incidental user-entered sensitive data is treated and what contractual protection/controls are available; assess remediation for potentially affected existing submissions without reading/exposing their content; record the PO decision or hosting/control change. Keep the separate Swiss-law sensitive-data counsel question open.
-- Vercel Hobby AI model training: Hobby/trial Pro is opted in by default (March 17 2026 changelog); PO manually opts out in Team Settings → Data Preferences and in each Project Settings; confirm no project override and record evidence including that opt-out is prospective only and assess prior sharing; Hobby cannot opt out of Vercel product improvement usage.
-- Vercel roles/logs/retention/subprocessors: Vercel is processor for Customer Data only where DPA applies and controller for Service-Generated Data/System Data under DPA §4.2, Privacy Notice and Terms §11.4; provider telemetry/device/IP data exists even with no application analytics; Hobby runtime-log observability retention is 1 hour but is not proof every provider copy/derived System Data is deleted then; provider-controlled purposes/recipients/transfers/retention must be confirmed (not promised); inspect current subprocessor list at security.vercel.com/subprocessors and record request paths/token exposure; update DRAFT-29/30.
-- Neon Free: retain evidence that Databricks MCSA + DPA (with 2021 SCCs/DPF) + Security Addendum cover the Free self-service plan; PO/developer confirm actual project region (Console or hostname before .aws.neon.tech), plan settings, subprocessors and whether any manual snapshot exists, its expiration and any backup branches. Neon docs: manual snapshots never expire unless an expiration is set and deleted snapshots cannot be recovered; change history 6h/1GB Free; encrypted backups 30d; deleted project recoverable 7d. Record actual facts in DRAFT-29/DRAFT-30; do not expose credentials.
-- Update DRAFT-29 and DRAFT-30 with confirmed facts; if Vercel Hobby cannot be contracted or sensitive-data risk cannot be controlled, track migration/upgrade/control as a launch blocker until PO decides.
-Out of scope: making purchases, changing production env/secrets, deploying configuration changes, or giving legal advice.
+Vercel: use comment #2 for the PO support request. The [terms](https://vercel.com/legal/terms) incorporate a [DPA](https://vercel.com/legal/dpa) limited in §§1/4.1 to Pro and Enterprise. Confirm Hobby coverage under FADP 9 and GDPR 28 where applicable. Distinguish controller telemetry under §4.2 from processing on our behalf, and the runtime log console window from actual deletion. Assess path/token exposure once sharing exists. Schedule 1 §6 sensitive-data restrictions require separate resolution even on Pro. Neither a warning nor a plan purchase is sufficient by itself.
+
+Neon: verify [platform terms](https://neon.com/platform-terms), [Databricks DPA](https://www.databricks.com/legal/dpa) and applicable security terms for the actual Free account. Validate history limits, underlying recovery copies, deleted-project recovery, manual snapshot expiries and backup branches separately. Verify any Swiss-US DPF coverage or Swiss-adjusted SCCs per recipient, not just the region on the console.
+
+If a term cannot be confirmed, identify documented alternative controls or hosting with costs and trade-offs. Any necessary change requires separate PO authorization, tracked implementation and verification. Keep F3 blocked unless resolved; no reliance on silence, a PO choice or risk acceptance. No support message, purchase, migration, configuration change or production access is authorized by this outline.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Vercel Hobby processor-agreement question (including sensitive-data clause handling) is sent and the written response recorded; if no adequate DPA or sensitive-data control applies, PO decides between written coverage, Pro upgrade ($20/month + tax) or an alternative retaining the architecture before launch
-- [ ] #2 Vercel Team and Project Data Preferences are confirmed opted out of AI model training, with evidence and prospective-only/prior-sharing assessment recorded; no production configuration changed without PO approval
-- [ ] #3 Vercel roles (processor vs controller), provider telemetry/retention limits, request path/token log exposure and current subprocessor list are verified and recorded; provider retention is not overstated
-- [ ] #4 Vercel sensitive-data clause remediation/existing-submission assessment is recorded (without reading/exposing content) and linked from DRAFT-33; Swiss counsel sensitive-data question remains separate
-- [ ] #5 Neon Free MCSA/DPA/SCC/DPF/Security Addendum coverage, actual region, plan, subprocessor list, any manual snapshot/expiration and backup branches are verified without exposing credentials and recorded
-- [ ] #6 Confirmed provider roles, transfers, retention and snapshot facts are reflected in DRAFT-29 and DRAFT-30; F3 remains open until PO decides and orders any resulting work
+- [ ] #1 Record written provider coverage and applicable terms for actual processing. Obtain the Hobby support response if relying on Hobby. If unavailable or inadequate, record a separately authorized, implemented and verified compliant alternative before treating coverage as resolved.
+- [ ] #2 Confirm Vercel team and project AI training opt-out using redacted PO evidence if retained; account for prospective effect, prior sharing and distinct service-improvement terms. Verify equivalent settings for any replacement.
+- [ ] #3 Document provider roles, logging, telemetry, real data flows, retention and processing countries including remote support. For each foreign disclosure verify adequacy or the particular safeguard or exception under FADP 16–19. No generic vendor list or assumed deletion date.
+- [ ] #4 Obtain a supported resolution of incidental sensitive data and assess prior submissions without reading them. Record verified controls, remediation or provider replacement; legal treatment is separate from contractual permission. Keep unresolved use blocked.
+- [ ] #5 Verify Neon Free coverage, actual project region, subprocessors, history and recovery periods, snapshots and branches. Record source, date, owner and reassessment trigger for each finding.
+- [ ] #6 Supply verified disclosures to DRAFT-29, DRAFT-30 and DRAFT-37 without waiting for those tickets. Link evidence for completed remedies or keep the affected gate open; no release authority follows from this ticket.
 <!-- AC:END -->
 
 ## Definition of Done

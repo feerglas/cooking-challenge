@@ -1,11 +1,11 @@
 ---
 id: TASK-34
 title: Decide on cookie consent, the data-privacy page and disclaimers
-status: In Review
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-14T14:21:10Z'
-updated_date: '2026-12-17T08:31:46Z'
+updated_date: '2026-12-17T08:47:48Z'
 labels: []
 dependencies: []
 documentation:
@@ -13,7 +13,18 @@ documentation:
   - decision-1
   - decision-5
   - decision-6
+  - doc-7
+  - DRAFT-29
+  - DRAFT-30
+  - DRAFT-31
+  - DRAFT-32
+  - DRAFT-33
+  - DRAFT-34
+  - DRAFT-35
+  - DRAFT-36
+  - DRAFT-37
 type: spike
+ordinal: 33000
 ---
 
 ## Description
@@ -64,7 +75,7 @@ Amended 17 December 2026 on the Product Owner's return and authorization (commen
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -81,6 +92,8 @@ Amended 17 December 2026 on the Product Owner's return and authorization (commen
 5. Reconcile DRAFT-29, DRAFT-30, DRAFT-10 and other affected specs; create outline drafts for language change, retention/exception deletion, free-text sensitive-data notice/reporting, recipient food-safety warning, provider-agreement gap and any other required work.
 
 6. Provide prioritized implementation order (launch blockers, recommended, optional, PO manual actions), unresolved Swiss-counsel questions, revised final summary and evidence; obtain security, independent architect and tech-lead reviews; move to In Review for PO acceptance.
+
+17 Dec, direct PO-requested revision: correct the scope and notice evidence, split DRAFT-32, separate pre-release and production checks, record the F3 sequence, then validate the Backlog graph and changed records. No review round or release in this revision.
 <!-- SECTION:PLAN:END -->
 
 ## Comments
@@ -753,14 +766,61 @@ Blockers: 0; suggestions: 0.
 Verdict: pass — blockers: 0; suggestions: 0.
 
 ---
+
+author: @developer
+created: 2026-12-17T08:36:36Z
+
+---
+
+Lesson: Testing each proposed acceptance criterion against the functionality available before its own release would have exposed the circular delivery requirements.
+
+---
+
+author: @developer
+created: 2026-12-17T08:36:36Z
+
+---
+
+The PO requested direct revisions without another review round. Earlier verdicts cover the earlier text only. Neither acceptance nor release authorization is inferred.
+
+---
+
+author: @developer
+created: 2026-12-17T08:43:16Z
+
+---
+
+17 Dec 2026 — Direct correction to comments #10, #19–21. Historical measurements stand. NEXT_LOCALE is a session cookie used to remember language, but the automatic writes in #20 do not establish an explicit choice. The older blanket exemption is not relied on. Treat unproven uses as requiring prior consent wherever the applicable rule requires it absent an exemption; remove the storage by product choice rather than building a preference UI. Swiss TCA 45c information/refusal duties remain relevant to actual storage. UK PECR regulation 6 was substituted on 5 February 2026, not the older text cited in #19: https://www.legislation.gov.uk/uksi/2003/2426/regulation/6 and https://www.legislation.gov.uk/uksi/2003/2426/schedule/A1. Paragraph 6 of Schedule A1 sets conditions for appearance/functionality including clear information and simple free objection; see https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/ . No new production test was run.
+
+Decision-6 now weighs the expressly intended EU audience and leaves territorial application open for documented resolution. It separates IP processing from stored hashes, recipients from manual input, and Swiss indirect notice under Arts. 19(3)–(5)/20 from a warning to the creator. Corrected Art. 31 justification, Art. 25 access and CO 100/101 distinctions. Confirm destinations and safeguards per actual flow. No current controller address, provider agreement, sensitive-data clearance or retention guarantee is inferred.
+
+---
+
+author: @developer
+created: 2026-12-17T08:43:16Z
+
+---
+
+Delivery correction to #21: prepare high-priority DRAFT-35 (support question in its comment #2) and DRAFT-31 independently. DRAFT-32 contains the proposed decision-1 exception, pending explicit approval. DRAFT-36 is cleanup; DRAFT-37 handles requests and ongoing retention assessment, then DRAFT-29 and DRAFT-33. DRAFT-10 owns actual shared routes; DRAFT-34 integrates safety before public sharing; DRAFT-15 automates the complete flow. DRAFT-30 checks deployed creator behaviour after authorized rollout and supplies a second checklist for the sharing release. See latest doc-7 20261215-01/F3 for containment, authorization, evidence and rollback conditions. No promotions or releases. The previous review passes do not certify this direct revision.
+
+---
+
+author: @developer
+created: 2026-12-17T08:46:26Z
+
+---
+
+17 December 2026 — Explicit PO approval in chat, not draft promotion: “I accept decision-5 and decision-6. Keep the F3 release hold open.” The PO also approved the decision-1 amendment proposed in DRAFT-32. Only an authorized operator may exceptionally remove an entire challenge for a verified privacy, abuse, safety or retention need. No public editing or revocation, routine expiry, actual deletion, ticket acceptance, promotion or release authorized. doc-7 20261215-01/F3 stays open.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-What changed: TASK-34 was returned and comprehensively revised on 17 December 2026; no application code, production configuration, secrets, existing user content or services were changed and no draft was promoted or built. The revision records the PO's Swiss private non-commercial facts and widened sources; amends accepted decision-1 (PO-authorized) so the URL is the sole language source with no NEXT_LOCALE cookie or replacement persistence; and revises decision-5 (proposed) to no application cookies/storage and no banner/CMP, with Swiss TCA Art. 45c/FADP primary and EU/UK law only where territorial scope is established, current production still setting NEXT_LOCALE (not falsely cookie-free), hosting-provider storage to verify, and explicit revisit conditions for analytics/third-party assets. decision-6 (proposed) now requires one four-language privacy/legal document with privacy, legal notice/Impressum, liability and food-safety/allergy sections, recognizable navigation, Swiss-first legal bases, controller name + dedicated email (physical address open unless PO/counsel confirm), retention/operator-only deletion/bounded cleanup/manual snapshot disclosure, Vercel processor-vs-controller roles and sensitive-data clause, Neon Free DPA/SCC/DPF/region facts, CO Art. 100/101-precise disclaimers and separate counsel questions. DRAFT-29 and DRAFT-30 were revised; DRAFT-31–DRAFT-35 filed as outlines; DRAFT-10, DRAFT-15, DRAFT-20 and doc-5 reconciled; doc-7 F3 updated, still open. Prioritized order, PO manual actions and Swiss-counsel questions are in comment #21.
+Changed: Revised the privacy decisions and separated operator removal, cleanup and privacy procedures. On 17 December 2026 the PO explicitly accepted decision-5 and decision-6 in chat and approved the decision-1 exception for operator-only removal (DRAFT-32). This approves the design, not implementation or public release.
 
-Evidence: AC1 comments #10, #18, #20 (code/HTTP/Playwright production: currently sets/honours legacy NEXT_LOCALE; browser storage otherwise empty; only first-party host on create screen); AC2 comments #11, #18; AC3 revised decision-5; AC4 revised decision-6; AC5 DRAFT-29–DRAFT-35 filed/linked to their decisions, none promoted; decision-1 amendment applied. Reviews: architect pass #24 and #28; security pass #27; tech-lead round 1 #29 and pass #31 after fixes. Tests/lint/format/type/build not run: code-free ticket; DoD #2/#3 count as met per doc-2; DoD #4 exempt.
+Evidence: AC1 comments #10/#20 and later correction distinguish measured cookies from intended routing. AC2 #11/#18 record PO facts. AC3–4 accepted decisions 5 and 6; AC5 DRAFT-29 through DRAFT-37 remain unpromoted outlines. Backlog doctor, dependency checks, git whitespace checks and IDE diagnostics passed for the direct revision. No new reviewer verdicts, application checks or production retest: records only.
 
-How to try: read TASK-34 and comment #21, revised decision-1/decision-5/decision-6, DRAFT-29–DRAFT-35 and doc-5/doc-7 F3 on the board; supply controller name + dedicated email, decide physical-address publication, Vercel Hobby DPA support question/Pro ($20/month + tax)/alternative, Vercel AI-training opt-out, Neon region/manual snapshot, then answer decision-6's open questions and accept revised decisions or promote/order the linked drafts before public launch. No PR pushed: board-only records committed locally on `task-34-privacy-cookies-disclaimers` per docs/workflow.md push policy.
+Inspect TASK-34, decisions 1/5/6, DRAFT-35 comment #2 and doc-7 F3 on the board. Provider evidence, private contact details, counsel questions, implementation and deployment verification remain outstanding. F3 remains open. No PR or production changes.
 <!-- SECTION:FINAL_SUMMARY:END -->

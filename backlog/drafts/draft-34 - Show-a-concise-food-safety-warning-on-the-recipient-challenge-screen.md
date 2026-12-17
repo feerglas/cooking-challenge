@@ -4,11 +4,13 @@ title: Show a concise food-safety warning on the recipient challenge screen
 status: Draft
 assignee: []
 created_date: '2026-12-17T07:41:36Z'
-updated_date: '2026-12-17T07:41:41Z'
+updated_date: '2026-12-17T08:40:29Z'
 labels:
   - outline
   - frontend
-dependencies: []
+dependencies:
+  - DRAFT-10
+  - DRAFT-29
 documentation:
   - decision-6
   - doc-3
@@ -16,6 +18,7 @@ documentation:
   - doc-5
   - DRAFT-10
   - DRAFT-29
+  - DRAFT-30
 type: feature
 ---
 
@@ -34,7 +37,7 @@ Out of scope: implementing the warning in TASK-34, changing challenge creation/g
 - [ ] #1 The recipient and just-created challenge views display a concise, visible, localized warning in all four locales stating challenges are user-generated, ingredients are not safety-verified, allergies/dietary restrictions/food safety always take precedence, and unsafe ingredients must never be used merely to complete a challenge
 - [ ] #2 The warning includes a link to the full disclaimer section in the DRAFT-29 legal document and is not hidden only in the legal page
 - [ ] #3 The warning meets doc-4 viewports, accessibility and four-locale layout rules; any new component has a Storybook story at all five viewports in all four locales
-- [ ] #4 DRAFT-10/DRAFT-15 tests and doc-5 design reflect the warning; no generic blanket liability exclusion is introduced
+- [ ] #4 Update doc-5 and the DRAFT-15 test specification, and test both integrated DRAFT-10 views in Preview. No generic blanket liability exclusion. Later CI automation and production verification do not block this ticket.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -59,6 +62,15 @@ created: 2026-12-17T07:41:41Z
 ---
 
 doc-7 20261215-01/F3 — Tracked follow-up from TASK-34 revision (PO 17 Dec 2026): concise visible recipient challenge-screen food-safety warning alongside the full legal-page disclaimer; required before F3 clears/public launch.
+
+---
+
+author: @developer
+created: 2026-12-17T08:39:55Z
+
+---
+
+The implemented DRAFT-10 view is a prerequisite, not a simultaneous draft requirement. Verify the warning in Preview on both variants; DRAFT-30 supplies the deployed checklist. Hold public sharing until verified.
 
 ---
 <!-- COMMENTS:END -->
