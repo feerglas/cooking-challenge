@@ -1,0 +1,54 @@
+/*
+ * Creator loading skeleton (doc-8). Consumes the global doc-6 tokens,
+ * including the 768 px growth of --bar and --gutter. Owns the layout,
+ * sizes, corner radii, the 768 px grid, the visually hidden loading
+ * text and the breathing keyframes.
+ */
+.cc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.cc-skeleton {
+  background: var(--skeleton);
+  border-radius: var(--corner);
+}
+.cc-skeleton-heading {
+  height: var(--bar);
+  width: min(80%, 18rem);
+}
+.cc-skeleton-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  margin-top: var(--s6);
+}
+.cc-skeleton-card {
+  min-height: var(--block);
+  border-radius: var(--card);
+}
+@keyframes cc-skeleton-breathe {
+  from,
+  to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [aria-busy="true"] .cc-skeleton {
+    animation: cc-skeleton-breathe 2800ms ease-in-out infinite;
+  }
+}
+@media (min-width: 768px) {
+  .cc-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

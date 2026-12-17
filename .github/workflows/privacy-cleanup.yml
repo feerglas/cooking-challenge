@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   cleanup:
+    # TASK-47: same trusted-pull-request guard as ci.yml. This workflow
+    # has no pull_request trigger; the guard keeps a later edit from
+    # running the job for a fork without also stating the condition.
     if: >-
+      (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR'))) &&
       github.ref == 'refs/heads/main' &&
       (vars.PRIVACY_CLEANUP_TARGET == 'preview' || vars.PRIVACY_CLEANUP_TARGET == 'production')
     runs-on: ubuntu-latest

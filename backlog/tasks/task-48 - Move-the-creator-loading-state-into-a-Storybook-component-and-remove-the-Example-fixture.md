@@ -1,12 +1,12 @@
 ---
-id: DRAFT-25
+id: TASK-48
 title: >-
   Move the creator loading state into a Storybook component and remove the
   Example fixture
-status: Draft
+status: In Review
 assignee: []
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-16T11:16:19Z'
+updated_date: '2026-12-17T15:55:41Z'
 labels:
   - frontend
 dependencies:
@@ -34,24 +34,30 @@ Order: start only after PR #19 (TASK-25 + TASK-28) is merged to main, which per 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The creator loading state is a component under src/components with a Storybook story covering rendering and accessibility at the five doc-4 viewports in all four locales
-- [ ] #2 src/app/[locale]/loading.tsx composes that component and keeps the loading screen accessible structure, aria-busy scope and no horizontal overflow at the five doc-4 viewports in all four locales
-- [ ] #3 The Example component, its Storybook story and the Example keys in all four message catalogues are removed with no remaining references
-- [ ] #4 Storybook, the test suite, lint, format, type checks and build pass after the extraction and removal
+- [x] #1 The creator loading state is a component under src/components with a Storybook story covering rendering and accessibility at the five doc-4 viewports in all four locales
+- [x] #2 src/app/[locale]/loading.tsx composes that component and keeps the loading screen accessible structure, aria-busy scope and no horizontal overflow at the five doc-4 viewports in all four locales
+- [x] #3 The Example component, its Storybook story and the Example keys in all four message catalogues are removed with no remaining references
+- [x] #4 Storybook, the test suite, lint, format, type checks and build pass after the extraction and removal
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
 - [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+CreatorSkeleton is the busy region. SiteLayout keeps the header outside it, so the route does not paint a second header. Example and its four catalogues are gone.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -136,4 +142,22 @@ created: 2026-12-16T11:16:19Z
 doc-7 20261216-01/F1 — Before DRAFT-25 is declared ready or promoted: obtain and post a fresh tech-lead full-spec review of the current DRAFT-25/doc-8, and correct the order wording that treats F3 as cleared (the F3 clearance was release-specific to PR #19 only).
 
 ---
+
+created: 2026-12-17T15:55:41Z
+
+---
+
+PO asked on 17 Dec 2026 to implement TASK-48 with TASK-46, TASK-47 and TASK-49 on one branch and to waive specialist reviews.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: the creator loading skeleton is CreatorSkeleton, with CreatorSkeleton.css and a fullscreen Loading story. The creator loading route composes it. The Example component, its story and the Example keys in all four catalogues are gone. The header stays in SiteLayout, outside the busy region.
+
+Evidence: the Loading story passed in en, de, fr and it, including the hidden loading text, three cards, the header outside aria-busy, and no horizontal overflow at the five doc-4 viewports. The route test renders the loading skeleton without overflow in four locales. npm test 346/346, node --test scripts/ 79/79, lint, typecheck, format:check and build passed. No new dependency.
+
+Try it: npm run storybook, open CreatorSkeleton / Loading, and switch the four languages and the five viewports. The header stays usable. Reduced motion leaves the blocks still. Specialist reviews were waived.
+<!-- SECTION:FINAL_SUMMARY:END -->
