@@ -546,13 +546,22 @@ test("browser tests run in the e2e container and the runner does not install Pla
   const browser = workflowJob(workflow, "browser");
   assert.match(browser, /run: sh scripts\/test-browser\.sh/);
   const script = await readFile(join(ROOT, "scripts/test-browser.sh"), "utf8");
-  assert.match(script, /docker compose build dev/);
-  assert.match(script, /docker compose --profile e2e build e2e/);
+  assert.match(script, /docker compose build --provenance=false dev/);
+  assert.match(
+    script,
+    /docker compose --profile e2e build --provenance=false e2e/,
+  );
   assert.match(script, /docker compose --profile e2e run --rm e2e/);
+  assert.match(script, /--publish 127\.0\.0\.1:9323:9323/);
+  assert.match(script, /--publish 127\.0\.0\.1:9324:9324/);
+  const watch = await readFile(join(ROOT, "scripts/e2e-watch.sh"), "utf8");
+  assert.match(watch, /--ui --ui-host=0\.0\.0\.0 --ui-port=9323/);
   const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.scripts["test:browser"], "sh scripts/test-browser.sh");
+  assert.equal(pkg.scripts["test:cli"], "sh scripts/test-browser.sh");
+  assert.equal(pkg.scripts["test:watch"], "sh scripts/test-browser.sh watch");
   assert.equal(pkg.devDependencies["@playwright/test"], "1.66.0");
   const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  assert.match(compose, /PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"/);
   const lines = compose.split("\n");
   const start = lines.findIndex((line) => line === "  e2e-db:");
   assert.ok(start !== -1, "compose.yaml has no e2e-db service");
@@ -565,6 +574,24 @@ test("browser tests run in the e2e container and the runner does not install Pla
   assert.ok(
     block.every((line) => !line.includes("5432:5432")),
     "the throwaway database must not publish a host port",
+  );
+  const testDb = lines.findIndex((line) => line === "  test-db:");
+  assert.ok(testDb !== -1, "compose.yaml has no test-db service");
+  const testBlock = [];
+  for (const line of lines.slice(testDb + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) {
+      break;
+    }
+    testBlock.push(line);
+  }
+  assert.ok(
+    testBlock.some((line) => line.trim() === "image: postgres:17-alpine"),
+  );
+  assert.ok(
+    testBlock.every(
+      (line) => !line.includes("5432:5432") && !line.includes("db-data"),
+    ),
+    "the node-test database must not publish a port or use the development volume",
   );
   const dockerfile = await readFile(
     join(ROOT, "docker/dev/Dockerfile"),

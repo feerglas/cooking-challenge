@@ -26,9 +26,14 @@ const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "dev-server.sh");
 // test can see which branch ran and what it ran.
 const stubSandbox = async () => {
   const dir = await mkdtemp(join(tmpdir(), "dev-server-test-"));
-  for (const name of ["next", "storybook", "docker"]) {
+  for (const name of ["next", "storybook", "docker", "drizzle-kit", "tsx"]) {
     const stub = join(dir, name);
-    await writeFile(stub, '#!/bin/sh\nprintf \'%s\\n\' "$@" > "$0.argv"\n');
+    await writeFile(
+      stub,
+      "#!/bin/sh\n" +
+        'printf \'%s\\n\' "$(basename "$0")" >> "$(dirname "$0")/calls"\n' +
+        'printf \'%s\\n\' "$@" >> "$0.argv"\n',
+    );
     await chmod(stub, 0o755);
   }
   return dir;
@@ -39,16 +44,22 @@ const argvOf = async (dir, name) =>
     .split("\n")
     .filter((line) => line !== "");
 
+const callsOf = async (dir) =>
+  (await readFile(join(dir, "calls"), "utf8"))
+    .split("\n")
+    .filter((line) => line !== "");
+
 // Spawns the wrapper inside the stubbed sandbox. The marker is stated per
 // case because this test itself runs inside the dev container, where the
 // real marker is always set: only the child's environment decides.
-const spawn = (dir, { marker = false } = {}, ...args) => {
+const spawn = (dir, { marker = false, directUrl } = {}, ...args) => {
   const env = {
     ...process.env,
     PATH: `${dir}:${process.env.PATH ?? ""}`,
   };
   if (marker) env.DEV_CONTAINER = "1";
   else delete env.DEV_CONTAINER;
+  if (directUrl !== undefined) env.DIRECT_URL = directUrl;
   return execFileP("sh", [SCRIPT, ...args], { env });
 };
 
@@ -66,13 +77,52 @@ test("dev-server.sh rejects an unknown server with usage", async (t) => {
   }
 });
 
-test("inside the container, dev runs the bare next command with forwarded arguments", async (t) => {
+test("inside the container, dev migrates, seeds, then runs next", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await spawn(dir, { marker: true }, "dev", "--turbopack");
+  await spawn(
+    dir,
+    {
+      marker: true,
+      directUrl: "postgres://postgres:postgres@db:5432/cooking_challenge",
+    },
+    "dev",
+    "--turbopack",
+  );
+  assert.deepEqual(await callsOf(dir), ["drizzle-kit", "tsx", "next"]);
+  assert.deepEqual(await argvOf(dir, "drizzle-kit"), ["migrate"]);
+  assert.deepEqual(await argvOf(dir, "tsx"), ["scripts/seed.ts"]);
   assert.deepEqual(await argvOf(dir, "next"), ["dev", "--turbopack"]);
   // The marker branch must not nest a docker call.
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
+});
+
+test("inside the container, dev does not start when the catalogue seed fails", async (t) => {
+  const dir = await stubSandbox();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(
+    join(dir, "tsx"),
+    "#!/bin/sh\n" +
+      'printf \'%s\\n\' "$(basename "$0")" >> "$(dirname "$0")/calls"\n' +
+      "exit 1\n",
+  );
+  await chmod(join(dir, "tsx"), 0o755);
+  await assert.rejects(
+    spawn(
+      dir,
+      {
+        marker: true,
+        directUrl: "postgres://postgres:postgres@db:5432/cooking_challenge",
+      },
+      "dev",
+    ),
+    (err) => {
+      assert.equal(err.code, 1);
+      return true;
+    },
+  );
+  assert.deepEqual(await callsOf(dir), ["drizzle-kit", "tsx"]);
+  await assert.rejects(argvOf(dir, "next"), /ENOENT/);
 });
 
 test("inside the container, storybook runs the bare command with forwarded arguments", async (t) => {
@@ -85,6 +135,7 @@ test("inside the container, storybook runs the bare command with forwarded argum
     "6006",
     "--quiet",
   ]);
+  assert.deepEqual(await callsOf(dir), ["storybook"]);
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
@@ -92,7 +143,13 @@ test("outside the container, dev runs in a one-off container with port 3000 publ
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
   await spawn(dir, { marker: false }, "dev", "--turbopack");
+  assert.deepEqual(await callsOf(dir), ["docker", "docker"]);
   assert.deepEqual(await argvOf(dir, "docker"), [
+    "compose",
+    "up",
+    "-d",
+    "--wait",
+    "db",
     "compose",
     "run",
     "--rm",

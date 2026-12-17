@@ -12,7 +12,7 @@
 #   - inside that container the marker is set: `npm test` runs the node
 #     Vitest project directly, without nesting another container and
 #     without installing a browser. Storybook, route and Playwright
-#     tests run in the e2e image (`npm run test:browser`);
+#     tests run in the e2e image (`npm run test:cli`);
 #     `npm run build:dev` refuses, because the container has no Docker
 #     daemon and the image cannot build itself; `db:migrate` and
 #     `db:generate` run drizzle-kit directly, the first refusing early
@@ -70,7 +70,16 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
   case "$name" in
     test)
       # Node tests only. Browser projects need the e2e image
-      # (`npm run test:browser`), which is the container CI uses too.
+      # (`npm run test:cli`), which is the container CI uses too.
+      # Host `db` is the development database. Refuse it here so a test
+      # run cannot wipe the data `npm run dev` is using. The repository
+      # root wrapper points this at test-db; CI points it at the job's
+      # own Postgres, whose host is localhost.
+      db_host=$(printf '%s' "${DATABASE_URL:-}" | sed -n 's#^[a-zA-Z][a-zA-Z0-9+.-]*://[^@]*@\([^:/]*\).*#\1#p')
+      if [ "$db_host" = "db" ]; then
+        echo "npm test: refusing to use the development database (host db). From the repository root, npm test starts the throwaway test-db and passes its URL in. e2e uses e2e-db. Neither test suite connects to db." >&2
+        exit 1
+      fi
       exec vitest run --project node "$@"
       ;;
     build:dev)
@@ -159,7 +168,18 @@ fi
 # caller arguments reach the container through npm's `--`.
 case "$name" in
   test)
-    exec docker compose run --rm dev npm test -- "$@"
+    # A throwaway database, removed when this command exits. Not `db`
+    # and not `e2e-db`. `exec` is intentionally not used: the EXIT trap
+    # has to run after the suite.
+    cleanup_test_db() {
+      docker compose --profile test rm -sf test-db >/dev/null 2>&1 || true
+    }
+    trap cleanup_test_db EXIT
+    docker compose --profile test up -d --wait test-db
+    docker compose run --rm \
+      -e DATABASE_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge \
+      -e DIRECT_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge \
+      dev npm test -- "$@"
     ;;
   build:dev)
     exec docker compose build dev

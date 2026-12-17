@@ -112,7 +112,7 @@ jobs:
   # Storybook, route browser tests and the Playwright create-and-share
   # spec. The runner does not install Playwright: scripts/test-browser.sh
   # builds the e2e image and runs the suite inside it, the same command
-  # as `npm run test:browser` on a workstation.
+  # as `npm run test:cli` on a workstation.
   browser:
     name: Browser and end-to-end
     needs: scope

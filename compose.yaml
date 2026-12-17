@@ -49,8 +49,9 @@ services:
 
   # Browser tests (Storybook, route, Playwright). A one-off container,
   # not the long-running dev service: Chromium is baked into the image,
-  # and the database is the throwaway e2e-db below. `npm run test:browser`
-  # and CI run the same `scripts/test-browser.sh`. The profile keeps both
+  # and the database is the throwaway e2e-db below. `npm run test:cli`
+  # and CI run the same `scripts/test-browser.sh`. `npm run test:watch`
+  # starts Playwright UI in this image. The profile keeps both
   # services out of `docker compose up -d`.
   e2e:
     profiles: ["e2e"]
@@ -68,6 +69,7 @@ services:
       DEV_CONTAINER: "1"
       E2E_CONTAINER: "1"
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       DATABASE_URL: postgres://postgres:postgres@e2e-db:5432/cooking_challenge
       DIRECT_URL: postgres://postgres:postgres@e2e-db:5432/cooking_challenge
       SITE_URL: http://127.0.0.1:3000
@@ -79,9 +81,27 @@ services:
 
   # Throwaway Postgres for the e2e container only. No published port and
   # no named volume: scripts/test-browser.sh removes the container after
-  # the run, and the developer's db service is a different container.
+  # the run. It is not the development database and not the node-test
+  # database below.
   e2e-db:
     profiles: ["e2e"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cooking_challenge
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cooking_challenge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Throwaway Postgres for `npm test` only. No published port and no
+  # named volume: scripts/dev-tasks.sh removes the container after the
+  # run. The development db service and the e2e-db service are separate
+  # containers, so a node-test run cannot wipe either of them.
+  test-db:
+    profiles: ["test"]
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: postgres

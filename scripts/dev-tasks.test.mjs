@@ -69,7 +69,7 @@ const stubSandbox = async (failures = {}) => {
       [
         "#!/bin/sh",
         `printf '%s\\n' "\$(basename "\$0")" >> "\$(dirname "\$0")/calls"`,
-        `printf '%s\\n' "\$@" > "\$0.argv"`,
+        `printf '%s\\n' "\$@" >> "\$0.argv"`,
         `printf '%s\\n' "\${DIRECT_URL:-}" > "\$0.direct-url"`,
         `exit ${code}`,
       ].join("\n"),
@@ -109,7 +109,13 @@ const callsOf = async (dir) =>
 // ambient value this run happens to carry.
 const spawn = (
   dir,
-  { marker = false, vercelMarker = false, directUrl = null, cwd = null } = {},
+  {
+    marker = false,
+    vercelMarker = false,
+    directUrl = null,
+    databaseUrl = undefined,
+    cwd = null,
+  } = {},
   ...args
 ) => {
   const env = {
@@ -122,6 +128,10 @@ const spawn = (
   else delete env.VERCEL_CONTAINER;
   if (directUrl === null) delete env.DIRECT_URL;
   else env.DIRECT_URL = directUrl;
+  if (databaseUrl === undefined) {
+    // Leave DATABASE_URL as the ambient value.
+  } else if (databaseUrl === null) delete env.DATABASE_URL;
+  else env.DATABASE_URL = databaseUrl;
   return execFileP("sh", [SCRIPT, ...args], { env, cwd: cwd ?? undefined });
 };
 
@@ -149,17 +159,56 @@ test("dev-tasks.sh rejects an unknown task with usage", async (t) => {
 test("inside the container, test runs the node project and does not install a browser", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await spawn(dir, { marker: true }, "test");
+  // CI reaches its own Postgres on localhost. That host is not the
+  // development service, so the suite is allowed to run.
+  await spawn(
+    dir,
+    {
+      marker: true,
+      databaseUrl:
+        "postgres://postgres:postgres@localhost:5432/cooking_challenge",
+    },
+    "test",
+  );
   assert.deepEqual(await argvOf(dir, "vitest"), ["run", "--project", "node"]);
   assert.deepEqual(await callsOf(dir), ["vitest"]);
   await assert.rejects(argvOf(dir, "playwright"), /ENOENT/);
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
+test("inside the container, test refuses the development database", async (t) => {
+  const dir = await stubSandbox();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await assert.rejects(
+    spawn(
+      dir,
+      {
+        marker: true,
+        databaseUrl: "postgres://postgres:postgres@db:5432/cooking_challenge",
+      },
+      "test",
+    ),
+    (err) => {
+      assert.match(String(err.stderr), /development database/);
+      return true;
+    },
+  );
+  await assert.rejects(argvOf(dir, "vitest"), /ENOENT/);
+});
+
 test("inside the container, test forwards extra arguments to the suite", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await spawn(dir, { marker: true }, "test", "--changed");
+  await spawn(
+    dir,
+    {
+      marker: true,
+      databaseUrl:
+        "postgres://postgres:postgres@test-db:5432/cooking_challenge",
+    },
+    "test",
+    "--changed",
+  );
   assert.deepEqual(await argvOf(dir, "vitest"), [
     "run",
     "--project",
@@ -174,16 +223,34 @@ test("outside the container, test runs in a one-off dev container and nothing lo
   await spawn(dir, { marker: false }, "test");
   assert.deepEqual(await argvOf(dir, "docker"), [
     "compose",
+    "--profile",
+    "test",
+    "up",
+    "-d",
+    "--wait",
+    "test-db",
+    "compose",
     "run",
     "--rm",
+    "-e",
+    "DATABASE_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge",
+    "-e",
+    "DIRECT_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge",
     "dev",
     "npm",
     "test",
     "--",
+    "compose",
+    "--profile",
+    "test",
+    "rm",
+    "-sf",
+    "test-db",
   ]);
   // Outside the container nothing may run locally: no suite, no browser
-  // download on the host.
-  assert.deepEqual(await callsOf(dir), ["docker"]);
+  // download on the host. The three docker calls start test-db, run the
+  // suite, and remove test-db.
+  assert.deepEqual(await callsOf(dir), ["docker", "docker", "docker"]);
 });
 
 test("outside the container, extra arguments reach the container's npm test", async (t) => {
@@ -192,13 +259,30 @@ test("outside the container, extra arguments reach the container's npm test", as
   await spawn(dir, { marker: false }, "test", "--changed");
   assert.deepEqual(await argvOf(dir, "docker"), [
     "compose",
+    "--profile",
+    "test",
+    "up",
+    "-d",
+    "--wait",
+    "test-db",
+    "compose",
     "run",
     "--rm",
+    "-e",
+    "DATABASE_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge",
+    "-e",
+    "DIRECT_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge",
     "dev",
     "npm",
     "test",
     "--",
     "--changed",
+    "compose",
+    "--profile",
+    "test",
+    "rm",
+    "-sf",
+    "test-db",
   ]);
 });
 
@@ -225,21 +309,47 @@ test("inside the container, build:dev refuses and exits non-zero", async (t) => 
 test("inside the container, the wrapper exits with the suite's failure", async (t) => {
   const dir = await stubSandbox({ vitest: 7 });
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await assert.rejects(spawn(dir, { marker: true }, "test"), (err) => {
-    assert.equal(err.code, 7);
-    return true;
-  });
+  await assert.rejects(
+    spawn(
+      dir,
+      {
+        marker: true,
+        databaseUrl:
+          "postgres://postgres:postgres@localhost:5432/cooking_challenge",
+      },
+      "test",
+    ),
+    (err) => {
+      assert.equal(err.code, 7);
+      return true;
+    },
+  );
   assert.deepEqual(await callsOf(dir), ["vitest"]);
 });
 
 test("outside the container, the wrapper exits with the container's failure", async (t) => {
-  const dir = await stubSandbox({ docker: 5 });
+  const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
+  // Starting and removing test-db succeed. Only the suite container fails,
+  // and that status is the wrapper's status.
+  await writeFile(
+    join(dir, "docker"),
+    [
+      "#!/bin/sh",
+      `printf '%s\\n' "$(basename "$0")" >> "$(dirname "$0")/calls"`,
+      `printf '%s\\n' "$@" >> "$0.argv"`,
+      'case " $* " in',
+      '  *" run "*) exit 5 ;;',
+      "esac",
+      "exit 0",
+    ].join("\n"),
+  );
+  await chmod(join(dir, "docker"), 0o755);
   await assert.rejects(spawn(dir, { marker: false }, "test"), (err) => {
     assert.equal(err.code, 5);
     return true;
   });
-  assert.deepEqual(await callsOf(dir), ["docker"]);
+  assert.deepEqual(await callsOf(dir), ["docker", "docker", "docker"]);
 });
 
 test("inside the container, db:migrate refuses early when DIRECT_URL is unset", async (t) => {
