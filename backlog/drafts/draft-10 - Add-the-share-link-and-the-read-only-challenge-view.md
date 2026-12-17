@@ -4,11 +4,12 @@ title: Add the share link and the read-only challenge view
 status: Draft
 assignee: []
 created_date: '2026-12-13T07:46:00Z'
-updated_date: '2026-12-15T17:30:58Z'
+updated_date: '2026-12-17T07:42:19Z'
 labels:
   - security
   - frontend
-dependencies: []
+dependencies:
+  - DRAFT-31
 documentation:
   - doc-3
   - decision-1
@@ -16,6 +17,9 @@ documentation:
   - doc-5
   - doc-6
   - decision-3
+  - DRAFT-31
+  - DRAFT-32
+  - DRAFT-34
 type: feature
 ---
 
@@ -30,16 +34,20 @@ Each course shows its stored illustration character - picked by the creator, or 
 
 Share-link origin constraint, decided by the Product Owner on 15 December 2026 while re-adding the Vercel variables (TASK-22): the hosted environments carry SITE_URL in Production and Preview both, but the Preview value is a placeholder - every preview deployment has its own per-PR URL and its challenges live in the Neon preview branch, so a fixed origin would produce links that 404. This ticket must therefore resolve the share-link origin from VERCEL_URL in previews regardless of SITE_URL, and from SITE_URL in production; that reverses decision-1's literal fallback wording for Previews and needs a dated note on the record when implemented.
 
-Out of scope: analytics, link revocation or expiry, any recipient identity, and the abuse controls.
+URL-only language, Product Owner decision of 17 December 2026 (TASK-34; decision-1 amendment, implemented by DRAFT-31): the URL is the sole source of the interface language. The clean share link https://SITE_URL/c/<token> carries no locale and opening it defaults to English while preserving the challenge identifier (for example redirect to /en/c/<token>); explicitly localized links such as /de/c/<token> retain that language; switching language on the challenge view preserves the token and page; no NEXT_LOCALE cookie or other browser/server preference storage is used. DRAFT-31 lands the URL-only language behaviour first; this ticket builds and tests this route against it.
 
-Order: after the creator flow, the share panel component, the illustration chooser component (TASK-16), the abuse controls and the schema ticket.
+Retention/immutability: ordinary user-facing immutability and non-expiring links remain; exceptional operator-only removal for legitimate privacy, abuse and safety requests is tracked separately by DRAFT-32 and is not exposed on any creator, recipient or public route.
+
+Out of scope: analytics, link revocation or expiry, any recipient identity, exceptional operator removal (DRAFT-32), and the abuse controls.
+
+Order: after DRAFT-31 (URL-only language) and the existing creator flow/share-panel/illustration/abuse-control/schema work; DRAFT-32 covers the separate operator-only exceptional removal path.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The stored token is exposed at /c/<token>, and the share URL is built from VERCEL_URL in Preview regardless of SITE_URL, and from SITE_URL in Production; no challenge id appears in a URL
+- [ ] #1 The stored token is exposed at /c/<token>, and the share URL is built from VERCEL_URL in Preview regardless of SITE_URL, and from SITE_URL in Production; no challenge id appears in a URL; an unlocalized /c/<token> defaults to English while preserving the token, localized links retain their language, and no cookie/storage is used
 - [ ] #2 Opening the link shows courses and ingredients read-only; an unknown token returns 404
-- [ ] #3 No code path updates or deletes a challenge after the creation write commits, and a test asserts that absence
+- [ ] #3 No creator, recipient or public code path updates or deletes a challenge after the creation write commits, and a test asserts that absence; operator-only exceptional removal is tracked separately by DRAFT-32
 - [ ] #4 The view composes only components that have a story, has no horizontal scroll at the five doc-4 viewports in all four locales, and every action is reachable without hover
 - [ ] #5 Challenge responses send Referrer-Policy: no-referrer and X-Robots-Tag: noindex and load no third-party assets
 - [ ] #6 The approved design for the recipient view is linked from Documentation

@@ -4,7 +4,7 @@ title: Add the Playwright create-and-share test and run it in CI
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-17T07:42:55Z'
 labels:
   - testing
 dependencies:
@@ -88,6 +88,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
+
+---
+
+author: @developer
+created: 2026-12-17T07:42:55Z
+
+---
+
+TASK-34 revision (PO 17 Dec 2026): URL-only language change DRAFT-31 and decision-1 amendment affect this end-to-end flow. The Playwright spec must cover language switching preserving the page/token, refresh, legacy NEXT_LOCALE ignored, zero application cookies/storage, and unlocalized /c/<token> defaulting to English (DRAFT-10). Update the spec when implementing DRAFT-31/DRAFT-10; not implemented in TASK-34.
 
 ---
 <!-- COMMENTS:END -->

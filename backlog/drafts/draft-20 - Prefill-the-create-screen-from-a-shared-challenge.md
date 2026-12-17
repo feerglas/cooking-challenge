@@ -4,7 +4,7 @@ title: Prefill the create screen from a shared challenge
 status: Draft
 assignee: []
 created_date: '2026-12-14T13:04:43Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-17T07:42:55Z'
 labels:
   - outline
   - frontend
@@ -64,6 +64,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
+
+---
+
+author: @developer
+created: 2026-12-17T07:42:55Z
+
+---
+
+TASK-34 revision (PO 17 Dec 2026): URL-only language change DRAFT-31 means the shared link opens in English by default unless the URL carries a locale, and the prefill flow must preserve the active localized URL/context without cookies or browser storage. Recheck this outline when DRAFT-31/DRAFT-10 are built; not implemented in TASK-34.
 
 ---
 <!-- COMMENTS:END -->

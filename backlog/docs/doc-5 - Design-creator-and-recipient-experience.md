@@ -3,7 +3,7 @@ id: doc-5
 title: 'Design: creator and recipient experience'
 type: specification
 created_date: '2026-12-13T17:46:13Z'
-updated_date: '2026-12-16T11:51:30Z'
+updated_date: '2026-12-17T07:42:38Z'
 ---
 ## Purpose
 
@@ -23,13 +23,13 @@ One design covers both flows: phone first, the five viewports of doc-4, four lan
 | 3 | Challenge view, recipient | /[locale]/c/[token], reached from a shared link | Read the challenge; nothing on it can be changed | None. The screen is read-only; the language switcher is the only control |
 | 4 | Challenge not found | /[locale]/c/[token] with an unknown token (HTTP 404) | Say that the link matches no challenge | Create your own challenge |
 
-Screens 2 and 3 are one screen; only the share panel differs. The panel appears when the page opens directly after creation and never later, so a recipient is never told to send a link they did not create. The redirect may mark that with a query parameter such as ?created=1. The link shown and copied is always the clean https://SITE_URL/c/<token> and carries no locale: opening it resolves the language the way any bare visit does (decision-1: the remembered choice, else English).
+Screens 2 and 3 are one screen; only the share panel differs. The panel appears when the page opens directly after creation and never later, so a recipient is never told to send a link they did not create. The redirect may mark that with a query parameter such as ?created=1. The link shown and copied is always the clean https://SITE_URL/c/<token> and carries no locale: opening it defaults to English while preserving the challenge token (for example redirecting to /en/c/<token>); an explicitly localized link such as /de/c/<token> keeps that language. The URL is the sole source of the interface language (decision-1 amendment of 17 December 2026); no cookie or browser storage remembers a language.
 
 ## Flow
 
 Creator:
 
-1. Opens the site. The page is in the remembered language or English, the catalogue is already loaded, and one empty course card is on screen. There is no sign-in and no landing page: the home page is the create screen.
+1. Opens the site at a localized URL. The page is in the language in the URL, or defaults to English at /; no language cookie or browser storage is used. The catalogue is already loaded, and one empty course card is on screen. There is no sign-in and no landing page: the home page is the create screen.
 2. Types the course name and taps Add ingredients. The picker expands inside the course card. Only one card has its picker open at a time, so ten open pickers never stack on a phone.
 3. Taps catalogue toggle tiles to select and to deselect, or types an ingredient of their own and taps Add. Selected ingredients appear as removable chips in the card, with a running count.
 4. Repeats: Add course appends a card, up to ten; Remove course deletes one. The same ingredient may be picked in several courses; each card remembers only its own.
@@ -37,7 +37,7 @@ Creator:
 6. When valid, the server action writes the challenge with its token and redirects to the challenge view with the share panel open. A refused write (rate limit or other failure) shows a message above the button and keeps everything typed.
 7. On the challenge view the creator copies the link with the button, or by selecting the text, and sends it. The panel warns that the link is the only way back.
 
-Recipient: opens the link, reads the challenge in the resolved language, switches language if wanted, closes the tab. An unknown token gets the not-found screen, which offers the way back to creating one.
+Recipient: opens the link, reads the challenge in the language in the URL (or English for the clean unlocalized link), switches language by changing the URL if wanted, closes the tab. No cookie or browser storage remembers the language. An unknown token gets the not-found screen, which offers the way back to creating one.
 
 ## Layout
 
