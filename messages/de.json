@@ -4,12 +4,6 @@
     "welcome": "Hier gibt es noch nichts zu kochen — diese Platzhalterseite bestätigt, dass das Grundgerüst funktioniert. Der Challenge-Builder kommt bald.",
     "switchLocale": "Sprache wechseln"
   },
-  "Example": {
-    "heading": "Storybook ist eingerichtet",
-    "body": "Diese Vorrichtung beweist, dass Übersetzungen, die fünf Ansichtsfenster und die gemockte Next.js-Navigation funktionieren, bevor es echte Komponenten gibt.",
-    "pathnameLabel": "Pfad",
-    "localeLabel": "Sprache"
-  },
   "ui": {
     "brandLead": "Cooking",
     "brandTail": "challenge",

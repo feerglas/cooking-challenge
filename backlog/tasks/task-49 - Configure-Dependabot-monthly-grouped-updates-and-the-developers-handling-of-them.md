@@ -1,12 +1,12 @@
 ---
-id: DRAFT-23
+id: TASK-49
 title: >-
   Configure Dependabot monthly grouped updates and the developer's handling of
   them
-status: Draft
+status: In Review
 assignee: []
 created_date: '2026-12-15T15:33:44Z'
-updated_date: '2026-12-16T11:16:19Z'
+updated_date: '2026-12-17T15:55:41Z'
 labels:
   - tooling
   - dependencies
@@ -14,7 +14,7 @@ labels:
   - process
 dependencies:
   - TASK-27
-  - DRAFT-22
+  - TASK-47
 references:
   - >-
     https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
@@ -44,28 +44,34 @@ Out of scope: automatically invoking the developer agent on Dependabot events, c
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 .github/dependabot.yml is committed with version: 2 and configures version updates for npm at /, GitHub Actions at /, Docker for the Dockerfile directories /docker/dev and /docker/backlog, and Docker Compose for compose.yaml at /, all in one multi-ecosystem group scheduled monthly with patterns: ["*"]
-- [ ] #2 All four ecosystem entries reference the same multi-ecosystem-group, the monthly schedule sits on the group, each entry has patterns: ["*"], and no separate per-dependency or per-ecosystem groups exist, so a version-update run with available updates produces one consolidated pull request
-- [ ] #3 A no-network test in scripts/ asserts the committed .github/dependabot.yml keeps version 2, the monthly schedule on the group, the npm, github-actions, docker and docker-compose entries, the Docker directories /docker/dev and /docker/backlog, docker-compose at /, all four entries referencing the same multi-ecosystem-group, and patterns: ["*"], and passes with docker compose run --rm dev node --test scripts/
-- [ ] #4 An explicit github.event.pull_request.user.login == 'dependabot[bot]' allowlist beside the same-repository head guard in the DRAFT-22 CI condition lets the checks job run on Dependabot pull requests, while seed-catalogue remains skipped for Dependabot pull requests because GitHub withholds Actions secrets from Dependabot-triggered workflows; the workflow contract tests in scripts/toolchain.test.mjs evaluate that predicate and gain explicit Dependabot scenarios asserting checks runs and seed-catalogue is skipped for a same-repository Dependabot pull request, while forks and other untrusted authors still execute no job, and ordinary pull requests and pushes to main still seed the hosted catalogues as before
-- [ ] #5 decision-1 gains a new dated amendment recording both the explicit dependabot[bot] exception for the checks job and that Dependabot pull requests do not run the preview seed, with everything else in the record standing; the README hosted-seeding passage and the README deployment passage both state the trusted-pull-request restriction, the Dependabot checks exception and the preview-seed exclusion
-- [ ] #6 AGENTS.md and docs/workflow.md record that the developer is responsible for every Dependabot pull request: inspect the changes and versions, verify every proposed version is settled past the three-day window in .npmrc, read the upstream changelog and migration notes for each updated dependency, run the full checks, make required changes on that pull request before merging without needing a ticket, record the review with changelog links on the pull request, and merge only when it is safe and checks pass
-- [ ] #7 The Dependabot exception is stated consistently in AGENTS.md Workflow 1 and 5, docs/workflow.md:11, the README.md deployment passage and the docs/setup.md Git passage: the developer may make required changes on a Dependabot pull request without a ticket and may merge a safe Dependabot pull request without a ticket or Product Owner acceptance, and such a merge deploys to Production; an unsafe or unfinished one stays unmerged with the reason recorded, and the normal doc-7 delivery-gate check still applies immediately before merging
-- [ ] #8 README.md mentions the Dependabot configuration and that the developer reviews and decides its pull requests
+- [x] #1 .github/dependabot.yml is committed with version: 2 and configures version updates for npm at /, GitHub Actions at /, Docker for the Dockerfile directories /docker/dev and /docker/backlog, and Docker Compose for compose.yaml at /, all in one multi-ecosystem group scheduled monthly with patterns: ["*"]
+- [x] #2 All four ecosystem entries reference the same multi-ecosystem-group, the monthly schedule sits on the group, each entry has patterns: ["*"], and no separate per-dependency or per-ecosystem groups exist, so a version-update run with available updates produces one consolidated pull request
+- [x] #3 A no-network test in scripts/ asserts the committed .github/dependabot.yml keeps version 2, the monthly schedule on the group, the npm, github-actions, docker and docker-compose entries, the Docker directories /docker/dev and /docker/backlog, docker-compose at /, all four entries referencing the same multi-ecosystem-group, and patterns: ["*"], and passes with docker compose run --rm dev node --test scripts/
+- [x] #4 An explicit github.event.pull_request.user.login == 'dependabot[bot]' allowlist beside the same-repository head guard in the DRAFT-22 CI condition lets the checks job run on Dependabot pull requests, while seed-catalogue remains skipped for Dependabot pull requests because GitHub withholds Actions secrets from Dependabot-triggered workflows; the workflow contract tests in scripts/toolchain.test.mjs evaluate that predicate and gain explicit Dependabot scenarios asserting checks runs and seed-catalogue is skipped for a same-repository Dependabot pull request, while forks and other untrusted authors still execute no job, and ordinary pull requests and pushes to main still seed the hosted catalogues as before
+- [x] #5 decision-1 gains a new dated amendment recording both the explicit dependabot[bot] exception for the checks job and that Dependabot pull requests do not run the preview seed, with everything else in the record standing; the README hosted-seeding passage and the README deployment passage both state the trusted-pull-request restriction, the Dependabot checks exception and the preview-seed exclusion
+- [x] #6 AGENTS.md and docs/workflow.md record that the developer is responsible for every Dependabot pull request: inspect the changes and versions, verify every proposed version is settled past the three-day window in .npmrc, read the upstream changelog and migration notes for each updated dependency, run the full checks, make required changes on that pull request before merging without needing a ticket, record the review with changelog links on the pull request, and merge only when it is safe and checks pass
+- [x] #7 The Dependabot exception is stated consistently in AGENTS.md Workflow 1 and 5, docs/workflow.md:11, the README.md deployment passage and the docs/setup.md Git passage: the developer may make required changes on a Dependabot pull request without a ticket and may merge a safe Dependabot pull request without a ticket or Product Owner acceptance, and such a merge deploys to Production; an unsafe or unfinished one stays unmerged with the reason recorded, and the normal doc-7 delivery-gate check still applies immediately before merging
+- [x] #8 README.md mentions the Dependabot configuration and that the developer reviews and decides its pull requests
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
 - [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
 - [ ] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+One monthly multi-ecosystem group. checks allows dependabot[bot] beside the same-repository guard. seed-catalogue does not. The merge exception is in AGENTS.md, workflow, README and setup.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -215,4 +221,22 @@ created: 2026-12-16T11:16:19Z
 doc-7 20261216-01/F3 — Before DRAFT-23 readiness/promotion (after DRAFT-22 is Done and merged): refresh stale TASK-27 not-yet-Done wording and DRAFT-22 bot-exception wording, resolve the DRAFT-22 dependency edge, and obtain fresh tech-lead verification of the 15:53 suggestions.
 
 ---
+
+created: 2026-12-17T15:55:41Z
+
+---
+
+PO asked on 17 Dec 2026 to implement TASK-49 with TASK-46, TASK-47 and TASK-48 on one branch and to waive specialist reviews. The stored dependency now points at TASK-47.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: .github/dependabot.yml schedules npm, GitHub Actions, Docker (/docker/dev and /docker/backlog) and Docker Compose (compose.yaml) as one monthly group. checks runs for dependabot[bot] when the head repository is this one. seed-catalogue stays skipped. decision-1, the README, AGENTS.md, docs/workflow.md and docs/setup.md record the checks exception, the skipped preview seed, and that a safe Dependabot merge deploys to Production without a ticket.
+
+Evidence: scripts/dependabot.test.mjs passed with no network. The toolchain Dependabot scenario expects checks to run and seed-catalogue to skip, and forks still run nothing. npm test 346/346, node --test scripts/ 79/79, lint, typecheck, format:check and build passed. No dependency was added.
+
+Try it: after merge, open Insights, Dependency graph, Dependabot within a week and confirm the dependencies group has no configuration error. The first monthly version-update run should open one pull request. A configuration error or separate pull requests needs a follow-up draft. Specialist reviews were waived.
+<!-- SECTION:FINAL_SUMMARY:END -->

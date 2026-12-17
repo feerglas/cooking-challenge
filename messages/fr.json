@@ -4,12 +4,6 @@
     "welcome": "Rien à cuisiner pour l’instant — cette page confirme que la base fonctionne. Le créateur de défis arrive bientôt.",
     "switchLocale": "Changer de langue"
   },
-  "Example": {
-    "heading": "Storybook est configuré",
-    "body": "Ce gabarit prouve que les traductions, les cinq viewports et la navigation Next.js simulée fonctionnent avant tout vrai composant.",
-    "pathnameLabel": "Chemin",
-    "localeLabel": "Langue"
-  },
   "ui": {
     "brandLead": "Cooking",
     "brandTail": "challenge",

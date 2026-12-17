@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-17T10:03:21Z'
+updated_date: '2026-12-17T15:50:00Z'
 title: 'Technology stack: Next.js, Postgres, Storybook and Vercel'
 id: decision-1
 date: '2026-12-11T15:29:48Z'
@@ -46,6 +46,10 @@ On 15 December 2026 TASK-27 made hosted catalogue seeding automatic in GitHub Ac
 Amended 17 December 2026, TASK-34, on the Product Owner's authorization of the same date (TASK-34 comment #18): the URL is the sole source of the interface language. A bare visit redirects to `/en`; `/en`, `/de`, `/fr` and `/it` serve that language; any visit without an explicit locale prefix resolves to English, even within an existing browser session. The LocaleSwitcher stays on every screen, and switching changes the URL while preserving the current page and its context, challenge links included; refreshing a localized URL preserves its language, and internal navigation preserves the active language through localized URLs. There is no automatic detection (no `Accept-Language`, no geolocation) and no persistence of the choice: no `NEXT_LOCALE` cookie, no replacement cookie, no `localStorage`, `sessionStorage`, `IndexedDB` or server-side visitor preference. next-intl is configured with `localeDetection: false` and `localeCookie: false` (next-intl 4.17.2, https://next-intl.dev/docs/routing/configuration), so legacy `NEXT_LOCALE` cookies no longer influence routing, and the application sets no expiry or cleanup for them. This supersedes the cookie-remembering wording of the Internationalisation row below; the Product Owner's 13 December 2026 decision that a bare visit uses English stands unchanged. The implementation, with tests and production re-verification, is filed as a separate draft (DRAFT-31) by TASK-34; this amendment changes no code by itself. Everything else in this record stands.
 
 Amended 17 December 2026 by explicit Product Owner approval in chat (TASK-34, DRAFT-32): the ordinary no-deletion rule has one exception for authorized operator removal. This approves the design only, not implementation, deletion of existing data or a release.
+
+On 17 December 2026 TASK-47 restricted GitHub Actions so a pull request runs a job only when its head branch is in this repository and `github.event.pull_request.author_association` is `OWNER`, `MEMBER` or `COLLABORATOR`. Every other pull request, including a fork pull request that leaves `.github/workflows/` unchanged, runs no job. This supersedes the TASK-27 sentence above that fork pull requests receive no repository secrets, so their preview seed step is skipped while the checks still run: fork pull requests run no job. Pushes to `main` are unchanged. The Product Owner set the repository Actions setting "Approval for running fork pull request workflows from contributors" to "Require approval for all external contributors" (confirmed in chat on 15 December 2026). The Product Owner owns the residual risk that a maintainer must never approve a fork pull request that modifies `.github/workflows/`. Everything else in this section stands.
+
+On 17 December 2026 TASK-49 added one exception beside that guard: the `checks` job also runs when the head repository is this repository and `github.event.pull_request.user.login == 'dependabot[bot]'`. Dependabot pull requests do not run the preview seed, because GitHub does not expose Actions secrets to Dependabot-triggered workflows. `seed-catalogue` and every other job stay on the TASK-47 guard. Everything else in this section stands.
 <!-- SECTION:CONTEXT:END -->
 
 ## Decision
@@ -104,6 +108,10 @@ Amended 15 December 2026, TASK-23: the login state the pulls read lives on the `
 
 Amended 15 December 2026, TASK-27: for the automatic hosted seed the Product Owner adds two GitHub Actions repository secrets, `PREVIEW_DATABASE_URL` and `PROD_DATABASE_URL`, each holding the pooled `DATABASE_URL` (`:6543`) already present in `.env.preview` or `.env.prod` respectively, via the GitHub repository settings or an authenticated `gh secret set`. Only `DATABASE_URL` is passed to the seed in CI; `DIRECT_URL` stays out of CI with the manual migrations, and no secret or credential is committed. Everything else in this record stands.
 
+Amended 17 December 2026, TASK-47: GitHub Actions makes `PREVIEW_DATABASE_URL` available only to a trusted same-repository pull request, one whose `github.event.pull_request.author_association` is `OWNER`, `MEMBER` or `COLLABORATOR`. A fork pull request runs no job, so the secret is not provided. This supersedes any reading of the TASK-27 amendment in which fork pull requests still run checks. Pushes to `main` still pass `PROD_DATABASE_URL` to the production seed. Everything else in this section stands.
+
+Amended 17 December 2026, TASK-49: a Dependabot pull request whose head repository is this one and whose `github.event.pull_request.user.login` is `dependabot[bot]` may run `checks` and still does not run the preview seed, so `PREVIEW_DATABASE_URL` is not passed to Dependabot. Everything else in this section stands.
+
 ### Database and migrations
 
 - schema and config live in `drizzle.config.ts` and `src/db/`, migrations in `drizzle/` committed to the repository.
@@ -113,6 +121,10 @@ Amended 15 December 2026, TASK-27: for the automatic hosted seed the Product Own
 - Preview deployments share one Neon branch called `preview`; Production uses the `main` branch. Previews never touch production data, and a migration is applied to `preview` first.
 
 - Hosted catalogue seeding is automatic (amended 15 December 2026, TASK-27): the GitHub Actions workflow runs the unchanged `npm run db:seed` on pull requests against the `preview` branch using `DATABASE_URL` from the `PREVIEW_DATABASE_URL` repository secret, and on pushes to `main` against `main` using `PROD_DATABASE_URL`, added once as repository secrets by the Product Owner and each holding the pooled `DATABASE_URL` (`:6543`) from `.env.preview` or `.env.prod`; `DIRECT_URL` never enters CI. The job runs on the same events as the Vercel deployment, beside it rather than ordered before or after it: the seed reads the manually migrated schema and upserts idempotently by slug, so a repeat run neither duplicates nor deletes rows and the short window before the rows land heals within the same run. A missing secret (an empty connection string), absent tables or a refused connection exits non-zero and marks the run red. Seeding never runs inside a Vercel build, and schema migrations remain the deliberate preview-first manual step above, never during a build and never concurrently.
+
+Amended 17 December 2026, TASK-47: the pull-request seed runs only for a trusted same-repository pull request (`github.event.pull_request.head.repo.full_name == github.repository` and `github.event.pull_request.author_association` of `OWNER`, `MEMBER` or `COLLABORATOR`). Fork pull requests run no job. This supersedes the unqualified "on pull requests" wording in the bullet above. Pushes to `main` still seed production. Everything else in this section stands.
+
+Amended 17 December 2026, TASK-49: Dependabot pull requests are the one exception that runs `checks` without running the preview seed. Everything else in this section stands.
 
 ### Rate limiting and share link
 
