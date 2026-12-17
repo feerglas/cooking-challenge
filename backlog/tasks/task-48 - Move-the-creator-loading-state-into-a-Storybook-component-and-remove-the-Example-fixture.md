@@ -3,10 +3,10 @@ id: TASK-48
 title: >-
   Move the creator loading state into a Storybook component and remove the
   Example fixture
-status: In Review
+status: Done
 assignee: []
 created_date: '2026-12-16T07:15:28Z'
-updated_date: '2026-12-17T15:55:41Z'
+updated_date: '2026-12-17T15:57:58Z'
 labels:
   - frontend
 dependencies:
@@ -19,6 +19,7 @@ documentation:
   - doc-5
   - doc-6
 type: enhancement
+ordinal: 46000
 ---
 
 ## Description
@@ -46,11 +47,11 @@ Order: start only after PR #19 (TASK-25 + TASK-28) is merged to main, which per 
 - [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
 - [x] #3 Lint, format, type checks and build pass
 - [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
+- [x] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Notes

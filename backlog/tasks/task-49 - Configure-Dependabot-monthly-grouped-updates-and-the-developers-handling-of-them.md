@@ -3,10 +3,10 @@ id: TASK-49
 title: >-
   Configure Dependabot monthly grouped updates and the developer's handling of
   them
-status: In Review
+status: Done
 assignee: []
 created_date: '2026-12-15T15:33:44Z'
-updated_date: '2026-12-17T15:55:41Z'
+updated_date: '2026-12-17T15:57:50Z'
 labels:
   - tooling
   - dependencies
@@ -24,6 +24,7 @@ documentation:
   - decision-2
   - decision-1
 type: enhancement
+ordinal: 45000
 ---
 
 ## Description
@@ -59,12 +60,12 @@ Out of scope: automatically invoking the developer agent on Dependabot events, c
 - [x] #1 All acceptance criteria are met and checked off
 - [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
 - [x] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Notes

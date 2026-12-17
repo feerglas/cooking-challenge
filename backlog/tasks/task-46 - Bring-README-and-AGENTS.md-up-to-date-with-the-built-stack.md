@@ -1,10 +1,10 @@
 ---
 id: TASK-46
 title: Bring README and AGENTS.md up to date with the built stack
-status: In Review
+status: Done
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-17T15:55:26Z'
+updated_date: '2026-12-17T15:57:25Z'
 labels:
   - documentation
 dependencies: []
@@ -14,6 +14,7 @@ documentation:
   - decision-1
   - decision-2
 type: chore
+ordinal: 43000
 ---
 
 ## Description
@@ -41,15 +42,15 @@ decision-2 is accepted (13 December 2026, amended that day to npm's native min-r
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
+- [x] #1 All acceptance criteria are met and checked off
 - [x] #2 Automated tests cover the change and the full test suite passes
 - [x] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Reviewed by someone other than the author; findings resolved
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Reviewed by someone other than the author; findings resolved
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Notes

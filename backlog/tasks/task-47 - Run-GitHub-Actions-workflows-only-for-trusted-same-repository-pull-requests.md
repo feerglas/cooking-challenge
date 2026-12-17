@@ -1,10 +1,10 @@
 ---
 id: TASK-47
 title: Run GitHub Actions workflows only for trusted same-repository pull requests
-status: In Review
+status: Done
 assignee: []
 created_date: '2026-12-15T15:26:21Z'
-updated_date: '2026-12-17T15:55:41Z'
+updated_date: '2026-12-17T15:57:40Z'
 labels:
   - security
   - infrastructure
@@ -13,6 +13,7 @@ dependencies:
 documentation:
   - decision-1
 type: enhancement
+ordinal: 44000
 ---
 
 ## Description
@@ -51,21 +52,21 @@ References: GitHub Actions workflow syntax for job conditions, contexts and secu
 - [x] #6 The workflow does not use `pull_request_target` or any other base-repository trigger that would give untrusted pull-request code access to secrets, keeps `permissions: contents: read`, and contract tests assert both that no workflow uses `pull_request_target` and that this permission remains
 - [x] #7 decision-1 gains new dated amendments in each section that states the workflow seeds on pull requests — Context, Environment variables and Database and migrations — recording that GitHub Actions workflows run only for trusted same-repository pull requests and never for fork pull requests; the Context amendment explicitly supersedes the TASK-27 sentence "fork pull requests receive no repository secrets, so their preview seed step is skipped while the checks still run" with fork pull requests run no job, and all other text in each section stands; README (including the hosted-seeding and deployment passages) states the restriction and that fork pull requests run no job steps
 - [x] #8 Automated workflow contract tests pass and the full test suite, lint, format check, type check and build remain green
-- [ ] #9 Pre-acceptance live evidence shows all jobs skipped with no runner or logs on a scratch fork pull request from a second GitHub account that leaves `.github/workflows/` unchanged, after a maintainer clicks "Approve workflows to run" on its workflow run, while a trusted same-repository pull request runs `checks` and the preview `seed-catalogue`; the ticket records who opened the fork PR and when, distinguishes that evidence from the workflow-editing residual-risk case, and verifies and records the push-to-main run after merge while the contract test covers the push-to-main condition
+- [x] #9 Pre-acceptance live evidence shows all jobs skipped with no runner or logs on a scratch fork pull request from a second GitHub account that leaves `.github/workflows/` unchanged, after a maintainer clicks "Approve workflows to run" on its workflow run, while a trusted same-repository pull request runs `checks` and the preview `seed-catalogue`; the ticket records who opened the fork PR and when, distinguishes that evidence from the workflow-editing residual-risk case, and verifies and records the push-to-main run after merge while the contract test covers the push-to-main condition
 - [x] #10 The Product Owner GitHub Actions setting "Approval for running fork pull request workflows from contributors" is set to "Require approval for all external contributors" before acceptance, the ticket records the Product Owner confirmation without secrets, and the residual risk that a maintainer must never approve a fork pull request modifying `.github/workflows/` is recorded with the Product Owner as owner
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
+- [x] #1 All acceptance criteria are met and checked off
 - [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
 - [x] #3 Lint, format, type checks and build pass
-- [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
-- [ ] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
+- [x] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
+- [x] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
 - [x] #6 No secrets or credentials added; new dependencies justified in the ticket
 - [x] #7 Affected documentation and decision records updated
 - [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Notes
