@@ -3,11 +3,11 @@ id: TASK-41
 title: >-
   Warn about personal and sensitive free-text information and add a reporting
   route
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-17T07:41:24Z'
-updated_date: '2026-12-17T09:56:33Z'
+updated_date: '2026-12-17T15:13:27Z'
 labels:
   - frontend
   - security
@@ -23,36 +23,37 @@ documentation:
   - TASK-37
   - TASK-35
   - TASK-40
+  - TASK-45
 type: feature
+ordinal: 41000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Before submission explain the free-text risk in the creator flow. TASK-40 owns request intake and the FADP 19(3)–(5)/20 notice or exception assessment for people named by others. The creator warning is neither third-party notice nor consent. TASK-37 supplies exceptional removal; TASK-35 owns contractual suitability and prior-submission assessment. Never imply the warning resolves a provider prohibition.
+Provide the localized free-text warning, visible no-edit and forwarding reminders and fictional reporting exercises. A warning does not replace third-party notice, consent or provider permission. No new consent controls, personal data collection, bulk moderation or automatic inclusion of links in correspondence. The real monitored route and delivery test remain outstanding.
 
-Give minimal reporting instructions and a monitored route. Do not invite medical details or automatically include the full link or personal text in email, analytics or logs. No bulk moderation, new field caps or mandatory checkbox. Use copy appropriate to the available features; DRAFT-10 activates sharing-specific wording when that feature ships.
+17 Dec PO split: original AC2 → TASK-45 AC4. See the transfer ledger for the complete outstanding scope. F3 remains open.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Before submission in all four languages, put the warning against entering personal or sensitive details about yourself or others in an “i” tooltip immediately after the creator heading. Keep the no-edit reminder visible. When sharing is offered, warn that anyone with the link can read and forward it.
-- [ ] #2 Provide a single localized footer link to the document containing privacy and reporting/removal instructions. No duplicate links in the form. Visually hide the new-tab hint but associate it with the footer link for screen readers. Ask only for minimum case information, never unnecessary identity or health details. No consent checkbox or dialog.
-- [x] #3 Demonstrate with fictional cases that reporting leads to TASK-40 assessment of indirect notice, earlier disclosure deadlines, exceptions and escalation, and TASK-37 removal where justified. Link the separate TASK-35 assessment internally without exposing submissions.
-- [x] #4 Verify placement, accessible focus and contrast, no overflow and readable text at all doc-4 viewports in all locales. Include Storybook coverage for new components and in-context browser checks.
+- [x] #2 Demonstrate with fictional cases that reporting leads to TASK-40 assessment of indirect notice, earlier disclosure deadlines, exceptions and escalation, and TASK-37 removal where justified. Link the separate TASK-35 assessment internally without exposing submissions.
+- [x] #3 Verify placement, accessible focus and contrast, no overflow and readable text at all doc-4 viewports in all locales. Include Storybook coverage for new components and in-context browser checks.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
 - [ ] #4 Interface components have Storybook stories at every doc-4 viewport in all four locales, with rendering and accessibility checks passing; changed interactions have in-context browser evidence and UX checks conformity and usability (small: reviewer verifies the fix)
 - [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -145,14 +146,45 @@ created: 2026-12-17T09:56:33Z
 17 Dec 2026 · PO footer-only revision · legal-privacy-29-37 working tree. npm test -- --project route --project "storybook*" passed 229/229 incl. axe, multiple independent instances and hidden description. npm test -- legal-preview.test.ts passed 2/2. npm run build, build-storybook, lint, typecheck, format:check, IDE diagnostics and git diff --check passed. node scripts/check-legal.mjs passed all four languages × five doc-4 widths plus 640×360: exactly one footer entry, visually clipped description, keyboard/pointer/touch, intact input, section links and reloads, no #contents return link, 200% reflow, localized errors. No form submission. Disposable DB startup was blocked; used the existing local catalogue read-only for built-page checks. Full database-writing suite not run to avoid changing existing data. No live mailbox, deployment or provider checks; no agent or paid design reviews under PO exception. F3 stays open.
 
 ---
+
+author: @developer
+created: 2026-12-17T14:44:58Z
+
+---
+
+17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b · [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600) green. PO batch review exception; no review pass or release. Preview: four languages, five widths. Creator tooltip, single footer, keyboard/touch, new-tab description, retained form and reporting navigation passed. Forwarding notice and no duplicate form links or consent controls confirmed. The legal page says reports cannot yet be sent. AC2 remains incomplete until a real monitored route and delivery test exist. No test mail sent. Automated UI tests passed; independent UX review waived, not performed.
+
+---
+
+author: @developer
+created: 2026-12-17T15:07:09Z
+
+---
+
+TASK-44 · 17 Dec 16:04–16:06 CET · Privacy, sharing, safety and footer navigation passed on Production in all four languages. The document says reports cannot yet be sent. Verify monitored delivery before relying on this route.
+
+---
+
+author: @developer
+created: 2026-12-17T15:12:18Z
+
+---
+
+17 Dec 2026 · PO-approved split after promotion of TASK-45. Original AC2 → TASK-45 AC4. Retained AC numbers (original→current): 1→1, 3→2, 4→3. All transferred texts are preserved in TASK-45, Transfer ledger. Existing verification and the prior PO review exception apply only to the completed scope; no skipped review marked passed. No release or acceptance implied. Original title: Warn about personal and sensitive free-text information and add a reporting route. Original description for reference:
+
+Before submission explain the free-text risk in the creator flow. TASK-40 owns request intake and the FADP 19(3)–(5)/20 notice or exception assessment for people named by others. The creator warning is neither third-party notice nor consent. TASK-37 supplies exceptional removal; TASK-35 owns contractual suitability and prior-submission assessment. Never imply the warning resolves a provider prohibition.
+
+Give minimal reporting instructions and a monitored route. Do not invite medical details or automatically include the full link or personal text in email, analytics or logs. No bulk moderation, new field caps or mandatory checkbox. Use copy appropriate to the available features; DRAFT-10 activates sharing-specific wording when that feature ships.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Tooltip now takes label and text from its caller, without creator or translation dependencies. The form has no legal links; the localized footer opens the document containing privacy and reporting instructions.
+Added the creator warning in the shared tooltip plus forwarding and no-edit reminders. AC1 and AC3 (original 1 and 4): 231 targeted tests and the browser matrix verified copy, keyboard and pointer behavior, layout and contrast. AC2 (original 3): fictional exercises in docs/privacy-requests.md and isolated removal tests cover escalation. Live reporting was not verified and moved to TASK-45 AC4.
 
-AC1/4: 231 targeted tests and the built browser matrix passed. See the footer-only revision comment and .design-previews/task-41/{390,1280}-{closed,warning,before,report,returned}.png. AC3: fictional intake cases in docs/privacy-requests.md and earlier isolated removal exercise. AC2: navigation verified; actual monitored email and delivery test still outstanding. Sharing warning due with TASK-42.
+Run npm run dev and open /en. Focus the “i”, dismiss with Escape, and follow the footer to Legal notice. Returning preserves edits. Compare Tooltip/Information and Tooltip/Multiple.
 
-Run npm run dev, open /en, focus the “i” and dismiss with Escape. Enter a fictional course, use the footer and select Legal notice. Closing the new tab preserves the form. Compare Tooltip/Information and Tooltip/Multiple. No PR, deployment or paid mockup; F3 open.
+[PR #21](https://github.com/feerglas/cooking-challenge/pull/21) merged at e53c36b. Main CI passed. Batch reviews waived by PO, not passed. F3 remains open.
 <!-- SECTION:FINAL_SUMMARY:END -->

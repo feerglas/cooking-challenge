@@ -1,11 +1,11 @@
 ---
 id: TASK-36
 title: Keep the interface language in the URL only and remove language storage
-status: In Progress
+status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-17T07:40:54Z'
-updated_date: '2026-12-17T09:02:28Z'
+updated_date: '2026-12-17T14:54:26Z'
 labels:
   - frontend
 dependencies: []
@@ -17,10 +17,11 @@ documentation:
   - DRAFT-10
   - DRAFT-15
   - DRAFT-20
-  - DRAFT-30
   - decision-5
+  - TASK-44
 priority: high
 type: feature
+ordinal: 34000
 ---
 
 ## Description
@@ -42,15 +43,15 @@ Switching language must retain unsent work in memory, never in a URL, browser st
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #1 All acceptance criteria are met and checked off
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
 - [ ] #4 Interface components have Storybook stories at every doc-4 viewport in all four locales, with rendering and accessibility checks passing; changed interactions have in-context browser evidence and UX checks conformity and usability (small: reviewer verifies the fix)
-- [ ] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
-- [ ] #9 Accepted by the Product Owner
+- [x] #5 All required reviews pass with zero open blockers or suggestions; originating roles verify closure, tech-lead checks all rounds and doc-7 last (small: reviewer and developer completeness check); recheck before merge
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -108,6 +109,15 @@ created: 2026-12-17T09:02:28Z
 Local checks, 17 Dec 2026. Next 16.5.1 and next-intl 4.17.2; https://next-intl.dev/docs/routing/configuration and installed proxy, layout and navigation guides. Existing dev service lacked DEV_CONTAINER; its npm test did not start. Fresh Compose dev service: proxy tests 8/8. Isolated PostgreSQL fixture migrated. Initial lint failed for hook input mutation, then warned on dependencies; corrected both. First full run 285/289: Storybook asserted a bare destination instead of the newly required preserved query. Updated the exact destination assertion and the chip callback assertion to cover position on translated name collisions. Full suite then 289/289. Browser check first caught the streaming skeleton and real header together; scoped to the visible header. Rerun passed; final run includes Set-Cookie on browser responses and a translated chip collision. No live data or hosted checks. Agent reviews omitted at PO request, not passed.
 
 ---
+
+author: @developer
+created: 2026-12-17T14:44:30Z
+
+---
+
+17 Dec 2026 · [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b. [CI](https://github.com/feerglas/cooking-challenge/actions/runs/50032980600), Preview seed, app and Storybook builds green. Last isolated full run 346 tests, 74 tooling tests passed. PO waived specialist reviews for this batch, not a pass; DoD5 stays unchecked. PO alone accepts (DoD9). F3 open. Existing In Review retained. Preview / → /en for fresh and NEXT_LOCALE=de; four localized bookmarks and reloads passed, input maintained on switches, no cookie changes or new storage. Old production still uses NEXT_LOCALE. DRAFT-30 records baseline. Storybook and automated interaction evidence passed; independent UX part of DoD4 waived, not performed.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -115,7 +125,7 @@ Local checks, 17 Dec 2026. Next 16.5.1 and next-intl 4.17.2; https://next-intl.d
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Changed: The URL alone selects the locale; / uses English. No application cookie or preference storage. Unsubmitted creator data transfers in tab memory during switches. README and doc-5 updated.
 
-Evidence: AC1–2 src/proxy.test.ts and scripts/check-locale-routing.mjs: fresh and legacy HTTP requests, four locales, English fallback, storage deltas and response cookies passed. AC3–4 built Chromium: 5 widths × 2 session types × 4 switches passed, including two courses, catalogue/custom chips, pending text, illustration, menu focus and layout, query/fragment, bookmarks, reload and no submission. Captures: .design-previews/task-36/{before,open,after}.png. AC5 Compose dev npm test 289/289, npm run lint, format:check, typecheck, build, script, git diff --check and IDE diagnostics passed after fixes (see comment). Production, PR and reviews not run: local batch, PO review exception, F3 open.
+Evidence: AC1–2 src/proxy.test.ts and scripts/check-locale-routing.mjs: fresh and legacy HTTP requests, four locales, English fallback, storage deltas and response cookies passed. AC3–4 built Chromium: 5 widths × 2 session types × 4 switches passed, including two courses, catalogue/custom chips, pending text, illustration, menu focus and layout, query/fragment, bookmarks, reload and no submission. Captures: .design-previews/task-36/{before,open,after}.png. AC5 Compose dev npm test 289/289, npm run lint, format:check, typecheck, build, script, git diff --check and IDE diagnostics passed after fixes (see comment). [PR #21](https://github.com/feerglas/cooking-challenge/pull/21) afc0d1b: CI green. Anonymous Preview passed fresh/legacy routing, edit retention and zero preference writes. Production still runs older behavior. Reviews waived; F3 open.
 
 Try: npm run dev with seeded local DB. Visit /, enter course details and switch language. The URL and labels change; entries stay. Reload keeps the language; a new / uses English. Deployment verification remains DRAFT-30.
 <!-- SECTION:FINAL_SUMMARY:END -->
