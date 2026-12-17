@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { readCourses } from "@/challenges/read";
 import { shareOrigin } from "@/challenges/sharing";
 import { CourseCard } from "@/components/CourseCard/CourseCard";
+import "@/components/Button/Button.css";
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
 import { ShareLinkPanel } from "@/components/ShareLinkPanel/ShareLinkPanel";
 import { Tooltip } from "@/components/Tooltip/Tooltip";
@@ -53,6 +54,14 @@ export default async function ChallengePage({ params, searchParams }: Props) {
               />
             ))}
           </div>
+          {origin ? null : (
+            <a
+              className="cc-btn cc-btn--primary cc-btn--block-phones cc-start-from"
+              href={`/${locale}?from=${encodeURIComponent(token)}`}
+            >
+              {t("startFromChallenge")}
+            </a>
+          )}
         </>
       ) : (
         <div className="cc-create-load-error">

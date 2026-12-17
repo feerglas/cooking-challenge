@@ -45,6 +45,15 @@ type CourseState = {
   justAdded?: boolean;
 };
 
+export interface InitialCourse {
+  name: string;
+  illustration: IllustrationChoice;
+  ingredients: ReadonlyArray<
+    | { kind: "catalogue"; slug: string; name: string }
+    | { kind: "custom"; name: string }
+  >;
+}
+
 export interface CreateFormProps {
   locale: Locale;
   /** Localized groups ready for IngredientPicker. */
@@ -53,6 +62,12 @@ export interface CreateFormProps {
   slugByName: Record<string, string>;
   /** The shipped roster, handed to each card's chooser. */
   roster: readonly CharacterId[];
+  /**
+   * Courses loaded from `?from=<token>`. Absent or empty starts the
+   * ordinary blank card. A language switch keeps edits in memory; a
+   * reload mounts again from this value, so unsaved edits drop.
+   */
+  initialCourses?: readonly InitialCourse[];
 }
 
 const initialState: CreateChallengeState = { status: "idle" };
@@ -67,6 +82,27 @@ const freshCourse = (id: number, justAdded = false): CourseState => ({
   ...(justAdded ? { justAdded: true } : {}),
 });
 
+const coursesFromInitial = (initial: readonly InitialCourse[]): CourseState[] =>
+  initial.map((course, index) => ({
+    id: index + 1,
+    name: course.name,
+    illustration: course.illustration,
+    ingredients: course.ingredients.map((ingredient) =>
+      ingredient.kind === "catalogue"
+        ? {
+            key: `catalogue:${ingredient.slug}`,
+            kind: "catalogue" as const,
+            slug: ingredient.slug,
+            name: ingredient.name,
+          }
+        : {
+            key: `custom:${ingredient.name.toLowerCase()}`,
+            kind: "custom" as const,
+            name: ingredient.name,
+          },
+    ),
+  }));
+
 /**
  * The create route's client form (TASK-25): it owns the courses the
  * creator is building, composes the Storybook components, and submits
@@ -80,9 +116,15 @@ export function CreateForm({
   catalogue,
   slugByName,
   roster,
+  initialCourses,
 }: CreateFormProps) {
   const t = useTranslations("ui");
-  const [courses, setCourses] = useSwitchState(courseDraft, [freshCourse(1)]);
+  const [courses, setCourses] = useSwitchState(
+    courseDraft,
+    initialCourses && initialCourses.length > 0
+      ? coursesFromInitial(initialCourses)
+      : [freshCourse(1)],
+  );
   const [openPickerId, setOpenPickerId] = useSwitchState(pickerDraft, null);
   const names = new Map(
     Object.entries(slugByName).map(([name, slug]) => [slug, name]),

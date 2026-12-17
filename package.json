@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "sh scripts/dev-tasks.sh test",
+    "test:browser": "sh scripts/test-browser.sh",
     "db:migrate": "sh scripts/dev-tasks.sh db:migrate",
     "db:seed": "sh scripts/dev-tasks.sh db:seed",
     "db:migrate:preview": "sh scripts/dev-tasks.sh db:migrate:preview",
@@ -32,6 +33,7 @@
     "react-dom": "19.1.10"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@storybook/addon-a11y": "11.0.4",
     "@storybook/addon-docs": "11.0.4",
     "@storybook/addon-vitest": "11.0.4",

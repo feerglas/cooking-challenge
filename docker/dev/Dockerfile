@@ -93,11 +93,12 @@ RUN asdf install nodejs "$(cat .nvmrc)" \
 # Storybook's Vitest addon (TASK-5) runs the stories as tests in a real
 # browser: playwright launches its own chromium build, whose shared-library
 # dependencies bookworm-slim does not carry. This is the list playwright
-# documents for chromium on bookworm, plus a font so rendered text is not
-# tofu. The layer sits last so the pinned layers above stay cacheable.
+# documents for chromium on bookworm, plus Liberation so rendered text is
+# not tofu. fontconfig is explicit because the conf below calls fc-cache.
 # Refresh the list deliberately, alongside a playwright upgrade.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        fontconfig \
         fonts-liberation \
         libasound2 \
         libatk-bridge2.0-0 \
@@ -121,3 +122,14 @@ RUN apt-get update \
         libxkbcommon0 \
         libxrandr2 \
     && rm -rf /var/lib/apt/lists/*
+
+# Without this file every generic family — sans-serif, system-ui, even
+# serif — resolves to Liberation Mono, so offline renders and browser
+# tests show monospaced type. The conf is in the image, so a rebuild
+# reproduces it. The e2e image extends this one and inherits it.
+COPY docker/dev/99-cooking-challenge-fonts.conf /etc/fonts/conf.d/99-cooking-challenge-fonts.conf
+RUN fc-cache -f \
+    && test "$(fc-match -f '%{family}' sans-serif)" = "Liberation Sans" \
+    && test "$(fc-match -f '%{family}' system-ui)" = "Liberation Sans" \
+    && test "$(fc-match -f '%{family}' serif)" = "Liberation Serif" \
+    && test "$(fc-match -f '%{family}' monospace)" = "Liberation Mono"

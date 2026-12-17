@@ -146,14 +146,13 @@ test("dev-tasks.sh rejects an unknown task with usage", async (t) => {
   }
 });
 
-test("inside the container, test installs the browser then runs the suite", async (t) => {
+test("inside the container, test runs the node project and does not install a browser", async (t) => {
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
   await spawn(dir, { marker: true }, "test");
-  assert.deepEqual(await argvOf(dir, "playwright"), ["install", "chromium"]);
-  assert.deepEqual(await argvOf(dir, "vitest"), ["run"]);
-  // The install must happen before the suite, and no nested container.
-  assert.deepEqual(await callsOf(dir), ["playwright", "vitest"]);
+  assert.deepEqual(await argvOf(dir, "vitest"), ["run", "--project", "node"]);
+  assert.deepEqual(await callsOf(dir), ["vitest"]);
+  await assert.rejects(argvOf(dir, "playwright"), /ENOENT/);
   await assert.rejects(argvOf(dir, "docker"), /ENOENT/);
 });
 
@@ -161,7 +160,12 @@ test("inside the container, test forwards extra arguments to the suite", async (
   const dir = await stubSandbox();
   t.after(() => rm(dir, { recursive: true, force: true }));
   await spawn(dir, { marker: true }, "test", "--changed");
-  assert.deepEqual(await argvOf(dir, "vitest"), ["run", "--changed"]);
+  assert.deepEqual(await argvOf(dir, "vitest"), [
+    "run",
+    "--project",
+    "node",
+    "--changed",
+  ]);
 });
 
 test("outside the container, test runs in a one-off dev container and nothing local", async (t) => {
@@ -218,19 +222,6 @@ test("inside the container, build:dev refuses and exits non-zero", async (t) => 
   await assert.rejects(callsOf(dir), /ENOENT/);
 });
 
-test("inside the container, a failed browser install stops the suite from running", async (t) => {
-  const dir = await stubSandbox({ playwright: 3 });
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  await assert.rejects(spawn(dir, { marker: true }, "test"), (err) => {
-    assert.equal(err.code, 3);
-    return true;
-  });
-  // The suite must not start after a failed install: this is the guard
-  // the pretest hook used to provide.
-  assert.deepEqual(await callsOf(dir), ["playwright"]);
-  await assert.rejects(argvOf(dir, "vitest"), /ENOENT/);
-});
-
 test("inside the container, the wrapper exits with the suite's failure", async (t) => {
   const dir = await stubSandbox({ vitest: 7 });
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -238,7 +229,7 @@ test("inside the container, the wrapper exits with the suite's failure", async (
     assert.equal(err.code, 7);
     return true;
   });
-  assert.deepEqual(await callsOf(dir), ["playwright", "vitest"]);
+  assert.deepEqual(await callsOf(dir), ["vitest"]);
 });
 
 test("outside the container, the wrapper exits with the container's failure", async (t) => {

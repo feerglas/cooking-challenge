@@ -9,9 +9,10 @@
 # env:pull:prod` all route through this script. The dev Compose service
 # marks everything it runs with DEV_CONTAINER (see compose.yaml), so:
 #
-#   - inside that container the marker is set: `npm test` installs the
-#     Playwright browser once — into the named volume, the TASK-5 fix —
-#     and then runs Vitest directly, without nesting another container;
+#   - inside that container the marker is set: `npm test` runs the node
+#     Vitest project directly, without nesting another container and
+#     without installing a browser. Storybook, route and Playwright
+#     tests run in the e2e image (`npm run test:browser`);
 #     `npm run build:dev` refuses, because the container has no Docker
 #     daemon and the image cannot build itself; `db:migrate` and
 #     `db:generate` run drizzle-kit directly, the first refusing early
@@ -44,9 +45,8 @@
 # `vercel login` and `vercel link`; hand-copying from the Neon branch
 # pages remains the fallback.
 #
-# There is no pretest hook: the browser install happens only on the
-# in-container path below, so no environment outside the container ever
-# downloads a browser.
+# There is no pretest hook, and `npm test` does not download a browser.
+# Chromium for the browser suites is baked into the e2e image.
 #
 # Run inside the dev container through npm:
 #   docker compose run --rm dev npm test
@@ -69,11 +69,9 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
   # Already in the dev container.
   case "$name" in
     test)
-      # Populate the browser cache before the suite needs it; with the
-      # cache warm this is a fast no-op. `set -e` keeps a failed install
-      # from running the suite, exactly as the pretest hook did.
-      playwright install chromium
-      exec vitest run "$@"
+      # Node tests only. Browser projects need the e2e image
+      # (`npm run test:browser`), which is the container CI uses too.
+      exec vitest run --project node "$@"
       ;;
     build:dev)
       echo "npm run build:dev: the dev image cannot build itself — there is no Docker daemon inside the dev container. Run it from outside, on the host." >&2

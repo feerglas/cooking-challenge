@@ -30,6 +30,18 @@
   background: var(--hover);
   border-color: var(--hover);
 }
+a.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.cc-btn--primary:is(:hover, :active) {
+  background: var(--hover);
+  border-color: var(--hover);
+  color: var(--on-primary);
+}
 .cc-btn--danger {
   color: var(--error);
   border-color: transparent;

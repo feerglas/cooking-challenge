@@ -10,12 +10,20 @@ import { groupCatalogueForLocale } from "@/catalogue/display";
 import { getCatalogue, type StoredCatalogue } from "@/db";
 import { routing, type Locale } from "@/i18n/routing";
 
+import { readPrefill } from "@/challenges/read";
+
 import { CreateForm } from "../create-form";
 
 import "../create.css";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ from?: string | string[] }>;
+};
+
+const firstQuery = (value: string | string[] | undefined) => {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first && first.length > 0 ? first : undefined;
 };
 
 /**
@@ -25,7 +33,7 @@ type Props = {
  * the Storybook components. A catalogue read failure keeps the header
  * and shows the localized retry link instead of an empty form.
  */
-export default async function LocalePage({ params }: Props) {
+export default async function LocalePage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -53,6 +61,16 @@ export default async function LocalePage({ params }: Props) {
     ? groupCatalogueForLocale(catalogueRows, activeLocale)
     : null;
 
+  const from = firstQuery(searchParams ? (await searchParams).from : undefined);
+  let initialCourses = null;
+  if (from && display) {
+    try {
+      initialCourses = await readPrefill(from, activeLocale);
+    } catch {
+      initialCourses = null;
+    }
+  }
+
   return (
     <>
       <div className="cc-create-title">
@@ -72,6 +90,7 @@ export default async function LocalePage({ params }: Props) {
           catalogue={display.groups}
           slugByName={display.slugByName}
           roster={CHARACTER_IDS}
+          initialCourses={initialCourses ?? undefined}
         />
       ) : (
         <div className="cc-create-load-error">

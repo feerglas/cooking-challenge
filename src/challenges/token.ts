@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
 
+export { SHARE_TOKEN_LENGTH } from "./token-format";
+
 /**
  * The share-token alphabet (RFC 4648 base32): A-Z and 2-7. The schema
  * accepts either case, and the share view may render the token
@@ -13,7 +15,6 @@ const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
  * 25 full 5-bit groups plus one final 3-bit group padded to 5 bits.
  */
 export const SHARE_TOKEN_BYTES = 16;
-export const SHARE_TOKEN_LENGTH = 26;
 
 /**
  * Encodes bytes as unpadded RFC 4648 base32 (uppercase alphabet). Kept
