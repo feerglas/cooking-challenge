@@ -15,6 +15,7 @@ import type { IllustrationChoice } from "@/components/CourseIllustrationChooser/
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
 import type { IngredientCatalogueGroup } from "@/components/IngredientPicker/IngredientPicker";
 import type { CharacterId } from "@/illustrations/roster";
+import { useSwitchState, type SwitchSlot } from "@/i18n/locale-switch";
 import type { Locale } from "@/i18n/routing";
 
 import { createChallengeAction } from "@/challenges/actions";
@@ -37,7 +38,7 @@ type SelectedIngredient =
     };
 
 type CourseState = {
-  id: string;
+  id: number;
   name: string;
   ingredients: SelectedIngredient[];
   illustration: IllustrationChoice;
@@ -55,8 +56,10 @@ export interface CreateFormProps {
 }
 
 const initialState: CreateChallengeState = { status: "idle" };
+const courseDraft: SwitchSlot<CourseState[]> = Symbol("courses");
+const pickerDraft: SwitchSlot<number | null> = Symbol("picker");
 
-const freshCourse = (id: string, justAdded = false): CourseState => ({
+const freshCourse = (id: number, justAdded = false): CourseState => ({
   id,
   name: "",
   ingredients: [],
@@ -79,10 +82,15 @@ export function CreateForm({
   roster,
 }: CreateFormProps) {
   const t = useTranslations("ui");
-  const [courses, setCourses] = useState<CourseState[]>(() => [
-    freshCourse("course-1"),
-  ]);
-  const [openPickerId, setOpenPickerId] = useState<string | null>(null);
+  const [courses, setCourses] = useSwitchState(courseDraft, [freshCourse(1)]);
+  const [openPickerId, setOpenPickerId] = useSwitchState(pickerDraft, null);
+  const names = new Map(
+    Object.entries(slugByName).map(([name, slug]) => [slug, name]),
+  );
+  const label = (ingredient: SelectedIngredient) =>
+    ingredient.kind === "catalogue"
+      ? (names.get(ingredient.slug) ?? ingredient.name)
+      : ingredient.name;
   const [courseErrors, setCourseErrors] = useState<CourseErrorMessages[]>([]);
   const [actionState, setActionState] =
     useState<CreateChallengeState>(initialState);
@@ -93,7 +101,6 @@ export function CreateForm({
     nonce: number;
   } | null>(null);
   const focusNonceRef = useRef(0);
-  const nextIdRef = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Focus moves only after React commits the localized error messages
@@ -132,20 +139,12 @@ export function CreateForm({
             nonce: (focusNonceRef.current += 1),
           });
         }
-        return;
-      }
-      if (result.status === "success") {
-        setCourseErrors([]);
-        setOpenPickerId(null);
-        setCourses([freshCourse("course-1")]);
-        setFocusRequest(null);
-        nextIdRef.current = 2;
       }
     });
   };
 
   const updateCourse = (
-    id: string,
+    id: number,
     update: (course: CourseState) => CourseState,
   ) => {
     setCourses((current) =>
@@ -171,9 +170,10 @@ export function CreateForm({
     if (courses.length >= 10) {
       return;
     }
-    const id = `course-${nextIdRef.current}`;
-    nextIdRef.current += 1;
-    setCourses((current) => [...current, freshCourse(id, true)]);
+    setCourses((current) => [
+      ...current,
+      freshCourse((current.at(-1)?.id ?? 0) + 1, true),
+    ]);
     setCourseErrors((current) => {
       const next = Array.from(
         { length: courses.length + 1 },
@@ -199,14 +199,17 @@ export function CreateForm({
       return;
     }
     clearCourseError(index, "ingredientError");
-    const existing = course.ingredients.find(
-      (ingredient) => ingredient.name === name,
-    );
+    const existing =
+      course.ingredients.find(
+        (ingredient) =>
+          ingredient.kind === "catalogue" &&
+          ingredient.slug === slugByName[name],
+      ) ?? course.ingredients.find((ingredient) => label(ingredient) === name);
     if (existing) {
       updateCourse(course.id, (current) => ({
         ...current,
         ingredients: current.ingredients.filter(
-          (ingredient) => ingredient.name !== name,
+          (ingredient) => ingredient.key !== existing.key,
         ),
       }));
       return;
@@ -242,7 +245,8 @@ export function CreateForm({
       trimmed === "" ||
       course.ingredients.length >= 5 ||
       course.ingredients.some(
-        (ingredient) => ingredient.name.toLowerCase() === trimmed.toLowerCase(),
+        (ingredient) =>
+          label(ingredient).toLowerCase() === trimmed.toLowerCase(),
       )
     ) {
       return;
@@ -261,7 +265,7 @@ export function CreateForm({
     }));
   };
 
-  const removeIngredient = (index: number, name: string) => {
+  const removeIngredient = (index: number, key: string) => {
     const course = courses[index];
     if (!course) {
       return;
@@ -270,7 +274,7 @@ export function CreateForm({
     updateCourse(course.id, (current) => ({
       ...current,
       ingredients: current.ingredients.filter(
-        (ingredient) => ingredient.name !== name,
+        (ingredient) => ingredient.key !== key,
       ),
     }));
   };
@@ -306,9 +310,7 @@ export function CreateForm({
                 <CourseCard
                   index={index + 1}
                   name={course.name}
-                  ingredients={course.ingredients.map(
-                    (ingredient) => ingredient.name,
-                  )}
+                  ingredients={course.ingredients.map(label)}
                   catalogue={catalogue}
                   pickerOpen={openPickerId === course.id}
                   illustration={course.illustration}
@@ -336,7 +338,9 @@ export function CreateForm({
                   onAddCustomIngredient={(name) =>
                     addCustomIngredient(index, name)
                   }
-                  onRemoveIngredient={(name) => removeIngredient(index, name)}
+                  onRemoveIngredient={(_, position) =>
+                    removeIngredient(index, course.ingredients[position].key)
+                  }
                   nameError={Boolean(errors?.nameError)}
                   nameErrorMessage={errors?.nameError}
                   ingredientError={Boolean(errors?.ingredientError)}
@@ -361,13 +365,10 @@ export function CreateForm({
         <p className="cc-create-limit">{t("courseLimitNote")}</p>
       )}
 
-      <p className="cc-create-note">{t("freezeNote")}</p>
+      <p className="cc-create-note">
+        {t("freezeNote")} {t("sharingNotice")}
+      </p>
 
-      {!pending && actionState.status === "success" && (
-        <p role="status" className="cc-create-status">
-          {actionState.message}
-        </p>
-      )}
       {actionState.status === "error" && actionState.formError && (
         <ErrorMessage role="alert" className="cc-create-form-error">
           {actionState.formError}

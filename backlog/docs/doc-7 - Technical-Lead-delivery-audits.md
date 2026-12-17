@@ -3,7 +3,7 @@ id: doc-7
 title: Technical Lead delivery audits
 type: other
 created_date: '2026-12-15T11:57:57Z'
-updated_date: '2026-12-17T08:46:27Z'
+updated_date: '2026-12-17T10:29:37Z'
 ---
 ## 2026-12-15 — Initial Technical Lead audit (TASK-29)
 
@@ -82,6 +82,26 @@ Evidence limit: the lead could not read TASK-22 because its title mentions .env.
   - After authorized deployment: developer records dated phase A evidence on deployed creator routes via [DRAFT-30](../drafts/draft-30%20-%20Verify-deployed-privacy-behaviour-in-creator-and-sharing-phases.md); refresh affected checks for each revision. [DRAFT-10](../drafts/draft-10%20-%20Add-the-share-link-and-the-read-only-challenge-view.md) precedes [DRAFT-34](../drafts/draft-34%20-%20Show-a-concise-food-safety-warning-on-the-recipient-challenge-screen.md) in Preview. Keep sharing restricted until both are accepted and verified together using phase B, even if phase A is complete. Missing or failed evidence: retain restrictions, remediate or roll back under authorization. Only a separately recorded PO release decision with current gate verification and resolved applicable obligations permits public access; verify the final public configuration and stop on drift.
 
 - **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · [TASK-34](../tasks/task-34%20-%20Decide-on-cookie-consent-the-data-privacy-page-and-disclaimers.md) — Explicit PO chat acceptance of decisions 5 and 6 and the decision-1 amendment for [DRAFT-32](../drafts/draft-32%20-%20Allow-exceptional-operator-only-challenge-removal.md). The architectural approval is complete. PO instruction: “Keep the F3 release hold open.” No merge, deployment, deletion, public access change or release exception authorized. All other conditions and links in the preceding entry remain in force. Next: prepare DRAFT-35 and DRAFT-31; resolve supplier and legal questions, implement and verify applicable remedies, and obtain release-specific authorization and current lead verification before release.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · PO promoted DRAFT-35 → [TASK-35](../tasks/task-35%20-%20Resolve-Vercel-Hobby-and-Neon-Free-processor-agreements-and-privacy-settings.md) and DRAFT-31 → [TASK-36](../tasks/task-36%20-%20Keep-the-interface-language-in-the-URL-only-and-remove-language-storage.md). PO reported settings at 09:58 CET; see TASK-35 for evidence, limitations and outstanding Vercel response. URL-only routing verified locally only. PO includes DRAFT-10 in the local batch. The review exception does not clear F3. No production change or access restriction verified; all earlier release requirements remain in force.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · DRAFT-32 → [TASK-37](../tasks/task-37%20-%20Allow-exceptional-operator-only-challenge-removal.md); DRAFT-36 → [TASK-38](../tasks/task-38%20-%20Bound-retention-of-rate-limit-IP-hashes.md). Local synthetic removal and cleanup rehearsals passed. No hosted migration, login, deletion or schedule. Before operational use verify runtime/owner separation, runbooks, independent monitoring and notification, actual retention and recovery. DRAFT-30 owns deployed checks. Keep F3 open; TASK-35 supplier questions remain. No release exception.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · DRAFT-29 → [TASK-39](../tasks/task-39%20-%20Add-the-single-four-language-privacy-legal-notice-and-disclaimer-document.md); DRAFT-37 → [TASK-40](../tasks/task-40%20-%20Handle-privacy-requests-and-review-challenge-retention.md). Local-only legal preview, rights tabletop and disposable restore rehearsal. Normal build verified without the draft. No live review, access restriction, deployment or automatic restoration protection. TASK-35 provider evidence, actual controller/contact, retention and counsel determinations remain open. DRAFT-33 is next for local work, before DRAFT-10 and DRAFT-34. DRAFT-30 needs authorized deployment. Keep F3 open and retain all prior release conditions.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · DRAFT-33 → [TASK-41](../tasks/task-41%20-%20Warn-about-personal-and-sensitive-free-text-information-and-add-a-reporting-route.md). Four-language instructions verified locally. Actual reporting remains blocked on monitored mailbox and delivery evidence. Keep F3 open. No live changes; all prior provider, legal and release conditions remain.
+
+- **20261215-01/F4** · 2026-12-17 · tracked · developer · [DRAFT-10](../drafts/draft-10%20-%20Add-the-share-link-and-the-read-only-challenge-view.md) prerequisite IDs and order reconciled. See TASK-22 for the PO origin direction. Before local sharing, confirm sequencing with PO and record the dated decision-1 amendment. Actual Preview origin evidence still required; proposed verification after local implementation and separately authorized controlled deployment, before acceptance. No verification or deployment permission inferred.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer + PO · TASK-39 / TASK-41 — 10:45 CET: PO reports enabling Deployment Protection and authorizes protected deployment. No hosted check or deployment performed. Confirm the scope on each project before relying on it: [Vercel Standard Protection](https://vercel.com/docs/deployment-protection) excludes production domains. Supersedes opt-in instructions above: ordinary local builds include the provisional document. This does not settle supplier, contact, legal or release requirements. Keep F3 open.
+
+- **20261215-01/F4** · 2026-12-17 · tracked · developer · DRAFT-10 → [TASK-42](../tasks/task-42%20-%20Add-the-share-link-and-the-read-only-challenge-view.md) (matching title, creation 13 Dec 07:46 UTC, inherited comments and 81b668b). PO promoted and explicitly requested local start after the sequencing proposal; TASK-36 and TASK-41 remain in progress under the combined batch exception. Recorded the dated TASK-22 origin decision in decision-1. Verify on a controlled actual Preview before acceptance. No public activation; F3 remains open.
+
+- **20261215-01/F5a** · 2026-12-17 · tracked · developer · DRAFT-15 now depends on TASK-42 after confirmed promotion. Wait for sharing and DRAFT-34 before the E2E ticket.
+
+- **20261215-01/F3** · 2026-12-17 · tracked · developer · DRAFT-34 → [TASK-43](../tasks/task-43%20-%20Show-a-concise-food-safety-warning-on-the-recipient-challenge-screen.md), same creation date, title and inherited F3 comment. PO selected a safety tooltip on creator, just-created and recipient screens. DRAFT-15 and DRAFT-30 relinked. Protected Preview and phase B verification remain outstanding; no public clearance.
+
+- **20261215-01/F5b** · 2026-12-17 · tracked · developer · DRAFT-20 now depends on TASK-42 after confirmed promotion. Wait for the share view before prefill.
 
 #### PO inbox — 20261215-01 · 2026-12-15
 

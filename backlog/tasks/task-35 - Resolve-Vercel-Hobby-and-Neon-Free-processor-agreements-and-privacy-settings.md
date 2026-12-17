@@ -1,12 +1,12 @@
 ---
-id: DRAFT-35
+id: TASK-35
 title: Resolve Vercel Hobby and Neon Free processor agreements and privacy settings
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@developer'
 created_date: '2026-12-17T07:41:50Z'
-updated_date: '2026-12-17T08:39:25Z'
+updated_date: '2026-12-17T08:59:14Z'
 labels:
-  - outline
   - security
   - infrastructure
 dependencies: []
@@ -56,6 +56,14 @@ If a term cannot be confirmed, identify documented alternative controls or hosti
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Compare the current creator and rate-limit data paths against decision-6. Keep future sharing separate. For each flow record the evidence source, date, owner, outstanding question and trigger for reassessment. Do not retrieve live submissions.
+2. While Vercel is pending, gather redacted team/project preference evidence and Neon region, history, branches and snapshot expiry settings from the PO. Separate account settings from contract terms and actual deletion. Check provider primary sources against the actual plans.
+3. Match each support answer to comment #2 and AC1–5. Keep unsupported items open. Give DRAFT-37, DRAFT-29 and DRAFT-30 only verified facts; escalate changes, costs and remaining gaps to the PO. No provider changes or release.
+<!-- SECTION:PLAN:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -82,6 +90,52 @@ We run a small, non-commercial personal project on the Vercel Hobby plan from Sw
 2. How does Vercel treat Customer Data that may incidentally contain special-category/sensitive personal data (e.g. a user typing an allergy or health note into a free-text form) given DPA Schedule 1 §6 prohibits Customers from including sensitive data? Does upgrading to Pro change that clause, and what contractual or technical controls do you offer?
 3. For Hobby, clarify Vercel's role and retention for request/runtime logs (including request paths that contain a share token), Service-Generated Data/System Data, backups and any AI model-training use: is the one-hour runtime-log limit only console/observability retention, and what other retention periods apply? How do we confirm Team and Project Data Preferences are opted out of AI model training?
 4. Please confirm the current effective subprocessor list and processing locations applicable to Hobby."
+
+---
+
+author: @developer
+created: 2026-12-17T08:51:30Z
+
+---
+
+17 December 2026 — PO reports sending the Vercel request in comment #2. Reply pending. No need to resend. No contractual coverage, settings or retention periods confirmed. Keep correspondence private; record dated, redacted conclusions per question when available.
+
+---
+
+author: @developer
+created: 2026-12-17T08:51:30Z
+
+---
+
+17 December 2026 — PO requested a combined branch (legal-privacy-29-37) for DRAFT-29–37 and an exception to agent reviews for this batch. No review pass implied. PO promotion, testing and F3 release controls remain separate.
+
+---
+
+author: @developer
+created: 2026-12-17T08:55:10Z
+
+---
+
+17 Dec 2026: PO promoted DRAFT-35. Ready for the scoped evidence investigation under the batch review exception (no pass implied); a supplier answer is an output dependency, not a prerequisite to investigate. doc-7 20261215-01/F3 remains open; no changes to hosting or live data. Vercel reply and redacted account settings pending.
+
+---
+
+author: @developer
+created: 2026-12-17T08:59:14Z
+
+---
+
+Provider register · 17 Dec 2026 09:58 CET (08:58 UTC) · PO console check reported in chat; developer checked public sources, not the accounts. No settings changed. Recheck on supplier reply, change of plan/region/terms/subprocessor, restore, new branch, change of access or before release.
+
+1. Delivery and creation — Vercel Hobby, Vercel Inc. Request IP, path, time and browser data; on submission course/ingredient text and illustration choices pass through server actions (src/challenges/actions.ts, create.ts). App hashes the client IP for abuse controls; this does not mask provider traffic. Sharing routes are not deployed yet; reassess token-bearing paths before sharing. [Terms](https://vercel.com/legal/terms) vs [DPA](https://vercel.com/legal/dpa) §§1, 4.1–2 and Schedule 1 §6: no confirmed Hobby processor coverage or permission for incidental sensitive input. Logs, runtime and support locations, recipients, retention and applicable Swiss transfer basis await written evidence (comment #2). Without inspecting prior submissions, assume free text could have contained personal or sensitive data. Escalate unresolved exposure to the controller; a warning or plan upgrade alone cannot clear it.
+
+2. Vercel telemetry and training — PO reports already opted out at check time. Exact effective start and earlier sharing unknown. Confirm team-wide vs project scope/inheritance before closing AC2. [Vercel instructions](https://vercel.com/changelog/updates-to-terms-of-service-march-2026): prospective model training opt-out is separate from non-training product improvement and service-generated data. Do not infer no logging or no prior use.
+
+3. Database — PO reports Neon Free, AWS Frankfurt, Germany (aws-eu-central-1), production and preview branches, 6h history and no visible backups. DB stores challenge content, token, timestamp and separate salted IP hash/window/count (src/db). [Neon Schedule](https://neon.com/platform-terms) §§1,3 and Exhibit A → [Databricks, Inc. MCSA](https://www.databricks.com/legal/mcsa) → [DPA](https://www.databricks.com/legal/dpa) for processing on behalf; [provider explanation](https://neon.com/faqs/neon-dpa-gdpr-compliance). Public terms support incorporation for self-service, not proof of actual account terms or all flows. [Subprocessors](https://neon.com/faqs/neon-subprocessors-list) include Grafana Labs (US); confirm actual data, support destinations and Swiss safeguards per recipient. Region alone is insufficient. Confirm branch ancestry, preview isolation and reset/expiry practices without querying content.
+
+4. Recovery — [Free history](https://neon.com/docs/postgres/backup-restore/history-window) up to 6h/1 GB, [manual snapshots](https://neon.com/docs/guides/backup-restore) can persist without expiry, [provider recovery versions](https://neon.com/docs/security/security-overview) retained 30 days, [deleted project recovery](https://neon.com/docs/manage/projects) 7 days. Distinct mechanisms, not a single deletion guarantee. No user-visible backup reported; no inference about other copies.
+
+Handoff: developer tracks evidence gaps for DRAFT-37, DRAFT-29 and DRAFT-30. PO supplies supplier response and confirms settings; legal/transfer applicability remains open. doc-7 20261215-01/F3 stays open. No release, provider changes or access to submissions.
 
 ---
 <!-- COMMENTS:END -->

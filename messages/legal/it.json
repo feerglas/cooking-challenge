@@ -1,0 +1,48 @@
+{
+  "title": "Privacy e note legali",
+  "draft": "Bozza · Non pubblicare",
+  "intro": "Puoi partecipare senza un account. Non inserire nelle sfide nomi di persone, recapiti o informazioni sulla salute.",
+  "contents": "In questa pagina",
+  "privacy": {
+    "title": "Privacy",
+    "visit": "Quando visiti il sito",
+    "network": "Il tuo browser trasmette al nostro fornitore di hosting Vercel il tuo indirizzo IP, il percorso richiesto, l’ora e i dati del browser per consentire la visualizzazione e la protezione del sito. Succede anche se non scrivi nulla. Vercel tratta anche registri tecnici e dati operativi per garantire l’affidabilità dei servizi e migliorarli.",
+    "language": "La lingua dipende dall’URL. L’indirizzo iniziale senza indicazione della lingua apre la versione inglese. L’app non memorizza preferenze linguistiche e non usa strumenti di analisi del traffico. Se cambi lingua, i dati non inviati restano nella memoria di questa scheda. Se ricarichi la pagina, li perdi.",
+    "create": "Quando crei una sfida",
+    "input": "Dai un nome a ciascuna delle 1–10 portate e scegli da 1 a 5 ingredienti per portata. Puoi usare l’elenco invece di scrivere gli ingredienti e lasciare la scelta delle illustrazioni all’app. Senza i dati richiesti non puoi creare la sfida.",
+    "saved": "Quando invii il modulo, Vercel ne elabora i dati. Salviamo nomi delle portate, ingredienti, ordine, illustrazioni, ora di creazione e un identificativo casuale del link in Neon Postgres a Francoforte, in Germania. Non puoi modificare la sfida dopo l’invio. Non scade automaticamente.",
+    "sharing": "Chiunque abbia il link può leggere la sfida e inoltrarla. Condividi il link solo con persone di fiducia. Per aprirlo non devi inserire nulla, ma il browser invia a Vercel il tuo indirizzo IP e il percorso, compreso l’identificativo del link. Il percorso può comparire nei registri del servizio di hosting. L’app usa l’identificativo per recuperare la sfida da Neon.",
+    "abuse": "Per limitare gli invii ripetuti, l’app legge il tuo indirizzo IP e salva in Neon un’impronta calcolata con un valore aggiuntivo, l’ora e un contatore. Il contatore non conserva l’indirizzo originale. L’impronta può comunque essere riconducibile a te. I contatori meno recenti vengono eliminati in occasione degli invii consentiti.",
+    "retention": "Durata della conservazione",
+    "copies": "Eliminare una voce non cancella subito tutte le copie. La cronologia di ripristino di Neon copre fino a sei ore. Le copie di recupero separate del fornitore possono restare per 30 giorni e i rami del database anche più a lungo.",
+    "review": "[Da confermare: necessità e frequenza di riesame delle voci non recuperabili e termini per eliminare la corrispondenza e i registri di cancellazione.]",
+    "transfers": "[Da confermare: periodi di conservazione per servizio, sedi di assistenza, destinatari all’estero e garanzie per ogni trasferimento.]",
+    "rights": "I tuoi diritti",
+    "contact": "Puoi chiedere accesso, rettifica, limitazione o cancellazione o presentare un reclamo. Le note legali spiegano come fare una segnalazione. Usiamo il tuo indirizzo e-mail e la corrispondenza per verificare e gestire la richiesta. Conserviamo solo i dati necessari alla pratica.",
+    "access": "In Svizzera, di norma l’accesso è gratuito ed è concesso entro 30 giorni. Ti spiegheremo eventuali ritardi. Se un’altra persona ha inserito informazioni su di te, puoi chiedere da dove provengono e chi le ha ricevute. Valutiamo se dobbiamo informarti direttamente. La portabilità può applicarsi ai dati che ci hai fornito per un trattamento automatizzato basato sul consenso o su un contratto.",
+    "object": "Diritto di opposizione",
+    "objection": "Quando il trattamento si basa su interessi legittimi, puoi opporti per motivi legati alla tua situazione particolare. Contatta il titolare indicato qui sotto. Puoi anche rivolgerti all’autorità competente.",
+    "scope": "[Da confermare: diritti applicabili nell’UE e nel Regno Unito, basi giuridiche, rappresentanti e procedure di reclamo.]",
+    "authority": "Incaricato federale della protezione dei dati e della trasparenza (IFPDT)"
+  },
+  "notice": {
+    "title": "Note legali",
+    "operator": "Questo progetto privato e non commerciale è gestito dalla Svizzera. Chi gestisce il sito è titolare del trattamento dei dati personali.",
+    "name": "Titolare: [nome completo]",
+    "email": "Contatto privacy: non disponibile in questa bozza. Non puoi ancora inviare una segnalazione qui.",
+    "report": "Segnalazioni e rimozione",
+    "instructions": "Descrivi brevemente il problema e cosa vorresti che facessimo. Se lo sai, indica all’incirca quando è successo. Non inviare il link completo, il testo della sfida, documenti d’identità o dati sulla salute.",
+    "address": "[È in corso la verifica della necessità di un indirizzo postale.]"
+  },
+  "liability": {
+    "title": "Responsabilità del sito",
+    "limits": "Le sfide sono create dai partecipanti. Non verifichiamo l’esattezza o l’idoneità di ogni voce. Il servizio può interrompersi e le sfide salvate possono diventare indisponibili. Conserva un’altra copia delle informazioni importanti.",
+    "law": "Queste indicazioni non limitano le responsabilità che la legge vieta di escludere, in particolare quella per dolo o colpa grave del gestore ai sensi del diritto svizzero."
+  },
+  "safety": {
+    "title": "Sicurezza alimentare e allergie",
+    "priority": "La sicurezza viene prima del gioco. Non verifichiamo la sicurezza dei singoli ingredienti né delle loro combinazioni. Non usare mai ingredienti o combinazioni pericolosi o inadatti solo per completare una sfida. Evitali, scegli un’alternativa sicura o fermati.",
+    "allergy": "Chiedi in privato a chi mangerà se ha allergie o restrizioni alimentari. Controlla tutte le etichette, anche di salse e sostituti. Evita il trasferimento di allergeni usando mani e superfici pulite e utensili separati. In caso di dubbio, non servire il piatto.",
+    "hygiene": "Separa gli alimenti crudi da quelli pronti al consumo. Lava le mani e le superfici, cuoci bene i cibi e mettili subito in frigorifero. Rispetta le indicazioni di conservazione e le date di scadenza. Se sospetti una reazione allergica grave, chiama immediatamente i soccorsi locali."
+  }
+}

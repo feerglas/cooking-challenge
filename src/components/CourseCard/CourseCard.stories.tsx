@@ -168,7 +168,7 @@ export const PartlyFilled: Story = {
       name: labels.removeIngredient.replace("{name}", "Fennel"),
     });
     await userEvent.click(chip);
-    await expect(args.onRemoveIngredient).toHaveBeenCalledWith("Fennel");
+    await expect(args.onRemoveIngredient).toHaveBeenCalledWith("Fennel", 0);
     // The picker is expanded inside the card.
     const toggle = canvas.getByRole("button", { name: labels.addIngredients });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -257,6 +257,7 @@ export const ReadOnly: Story = {
     name: "Late summer supper under the fig tree",
     ingredients: ["Barley", longUnbrokenIngredient, "Butter"],
     readOnly: true,
+    illustration: "pear",
   },
   async play({ canvasElement }) {
     const canvas = within(canvasElement);
@@ -267,7 +268,17 @@ export const ReadOnly: Story = {
       }),
     ).toBeVisible();
     await expect(canvas.getByText(longUnbrokenIngredient)).toBeVisible();
+    await expect(canvasElement.querySelector(".cc-scene svg")).toBeVisible();
     await expect(canvas.queryByRole("button")).toBeNull();
+    await expectNoOverflowAtEveryViewport(canvasElement);
+  },
+};
+
+export const JustCreated: Story = {
+  args: { ...ReadOnly.args, compactIllustration: true },
+  async play({ canvasElement }) {
+    await expect(canvasElement.querySelector(".cc-art-panel")).toBeVisible();
+    await expect(within(canvasElement).queryByRole("button")).toBeNull();
     await expectNoOverflowAtEveryViewport(canvasElement);
   },
 };

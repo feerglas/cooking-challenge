@@ -3,17 +3,16 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
+import { Tooltip } from "@/components/Tooltip/Tooltip";
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
 import { CHARACTER_IDS } from "@/illustrations/roster";
 import { groupCatalogueForLocale } from "@/catalogue/display";
 import { getCatalogue, type StoredCatalogue } from "@/db";
-import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
-import { CreateForm } from "./create-form";
+import { CreateForm } from "../create-form";
 
-import "./create.css";
+import "../create.css";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -55,34 +54,33 @@ export default async function LocalePage({ params }: Props) {
     : null;
 
   return (
-    <main className="cc-create">
-      <div className="cc-create-frame">
-        <header className="cc-create-header">
-          <Link href="/" locale={activeLocale} className="cc-create-brand">
-            {t("brandLead")} <em>{t("brandTail")}</em>
-          </Link>
-          <LocaleSwitcher />
-        </header>
-
+    <>
+      <div className="cc-create-title">
         <h1 className="cc-create-heading">{t("createHeading")}</h1>
-        <p className="cc-create-intro">{t("createIntro")}</p>
-
-        {display ? (
-          <CreateForm
-            locale={activeLocale}
-            catalogue={display.groups}
-            slugByName={display.slugByName}
-            roster={CHARACTER_IDS}
+        {display && (
+          <Tooltip
+            label={t("creatorHelp")}
+            text={`${t("entryWarning")}\n\n${t("safetyWarning")}`}
           />
-        ) : (
-          <div className="cc-create-load-error">
-            <ErrorMessage role="alert">{t("catalogueLoadError")}</ErrorMessage>
-            <a className="cc-create-retry" href={`/${activeLocale}`}>
-              {t("retry")}
-            </a>
-          </div>
         )}
       </div>
-    </main>
+      <p className="cc-create-intro">{t("createIntro")}</p>
+
+      {display ? (
+        <CreateForm
+          locale={activeLocale}
+          catalogue={display.groups}
+          slugByName={display.slugByName}
+          roster={CHARACTER_IDS}
+        />
+      ) : (
+        <div className="cc-create-load-error">
+          <ErrorMessage role="alert">{t("catalogueLoadError")}</ErrorMessage>
+          <a className="cc-create-retry" href={`/${activeLocale}`}>
+            {t("retry")}
+          </a>
+        </div>
+      )}
+    </>
   );
 }

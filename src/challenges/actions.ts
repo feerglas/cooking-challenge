@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { createChallenge, type CreateChallengeState } from "./create";
 
@@ -14,5 +15,11 @@ export async function createChallengeAction(
   _previousState: CreateChallengeState,
   formData: FormData,
 ): Promise<CreateChallengeState> {
-  return createChallenge(_previousState, formData, await headers());
+  const result = await createChallenge(
+    _previousState,
+    formData,
+    await headers(),
+  );
+  if (result.status === "error") return result;
+  redirect(`/${result.locale}/c/${result.shareToken}?created=1`);
 }

@@ -2,12 +2,15 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useSwitchState, type SwitchSlot } from "../../i18n/locale-switch";
 
 import { Button } from "../Button/Button";
 import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { TextField } from "../TextField/TextField";
 
 import "./IngredientPicker.css";
+
+const pendingCustom: SwitchSlot<string> = Symbol("custom");
 
 /** One category of the shipped catalogue, already localized (DRAFT-18). */
 export interface IngredientCatalogueGroup {
@@ -50,10 +53,9 @@ export function IngredientPicker({
 }: IngredientPickerProps) {
   const t = useTranslations("ui");
 
-  // Two transient inputs the page never needs to see: what the creator
-  // is searching for, and the custom ingredient they are typing.
+  // A search refers to translated labels; unsent custom text is user input.
   const [search, setSearch] = useState("");
-  const [custom, setCustom] = useState("");
+  const [custom, setCustom] = useSwitchState(pendingCustom, "");
 
   const searchId = useId();
   const customId = useId();

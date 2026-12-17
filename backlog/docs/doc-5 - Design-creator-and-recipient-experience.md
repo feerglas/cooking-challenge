@@ -3,7 +3,7 @@ id: doc-5
 title: 'Design: creator and recipient experience'
 type: specification
 created_date: '2026-12-13T17:46:13Z'
-updated_date: '2026-12-17T07:42:38Z'
+updated_date: '2026-12-17T10:29:34Z'
 ---
 ## Purpose
 
@@ -23,13 +23,37 @@ One design covers both flows: phone first, the five viewports of doc-4, four lan
 | 3 | Challenge view, recipient | /[locale]/c/[token], reached from a shared link | Read the challenge; nothing on it can be changed | None. The screen is read-only; the language switcher is the only control |
 | 4 | Challenge not found | /[locale]/c/[token] with an unknown token (HTTP 404) | Say that the link matches no challenge | Create your own challenge |
 
-Screens 2 and 3 are one screen; only the share panel differs. The panel appears when the page opens directly after creation and never later, so a recipient is never told to send a link they did not create. The redirect may mark that with a query parameter such as ?created=1. The link shown and copied is always the clean https://SITE_URL/c/<token> and carries no locale: opening it defaults to English while preserving the challenge token (for example redirecting to /en/c/<token>); an explicitly localized link such as /de/c/<token> keeps that language. The URL is the sole source of the interface language (decision-1 amendment of 17 December 2026); no cookie or browser storage remembers a language.
+Screens 2 and 3 are one screen; only the share panel differs. The panel appears when the page opens directly after creation and never later, so a recipient is never told to send a link they did not create. TASK-42 uses ?created=1 for presentation only. On hydration, consume it with [replaceState](https://nextjs.org/docs/app/getting-started/linking-and-navigating#using-the-native-history-api) without changing the on-screen panel. A reload or later navigation opens the recipient view. The link shown and copied is always the clean <origin>/c/<token> (decision-1: local loopback; VERCEL_URL on a restricted Preview; SITE_URL for future Production) and carries no locale: opening it defaults to English while preserving the challenge token (for example redirecting to /en/c/<token>); an explicitly localized link such as /de/c/<token> keeps that language. The URL is the sole source of the interface language (decision-1 amendment of 17 December 2026); no cookie or browser storage remembers a language.
+
+## Legal document · TASK-39
+
+Developer design, 17 Dec 2026, under the PO batch exception. Per PO revision, every app and Storybook build includes the document without configuration, including Preview and Production. Access to hosted drafts relies on Vercel deployment protection. The four localized versions are one document at /[locale]/legal. On every successful creation the creator sees the saved challenge with its copy panel.
+
+### Interaction behaviour
+
+PO revision, 17 Dec 2026: one [shared layout](https://nextjs.org/docs/app/getting-started/layouts-and-pages) supplies the logo and language switcher before the main content and the same footer after it across creator, loading, shared, legal, error and both missing-page views. The single footer link uses muted, underlined regular text (0.875rem, normally 14 px) with a minimum 44 px target. Keep the footer at the bottom of short screens and in normal flow below longer content. Pointer, touch or Enter opens a new tab announced to screen readers without a referrer or opener, preserving unfinished entries. This follows the form exception in [GOV.UK links](https://design-system.service.gov.uk/styles/links/). The PO opted for a visually hidden description rather than the visible warning in [W3C G201](https://www.w3.org/WAI/WCAG22/Techniques/general/G201). The extra tab is a trade-off for preserving unsaved work without storage. Close it to return to the form; no modal, consent gate or auto-navigation.
+
+Use the existing header, brand link, language control and design tokens. Show the draft label, title, introduction and four plain section links above the text. Use one centered reading column at the existing 65ch measure on every screen, with wrapping links in normal flow and no sidebar, numbers or sticky panel ([reading width](https://design-system.service.gov.uk/styles/layout/)). The [heading hierarchy](https://www.w3.org/WAI/tutorials/page-structure/headings/) and native links take focus to #privacy, #notice, #liability and #safety. The document ends at the last section without a return link. Long labels wrap. The menu overlays without moving the heading; Escape restores focus, while selection retains the fragment and may reflow translations. Use the same site footer on the document itself.
+
+Check LegalDocument and LegalLink in local Storybook and run scripts/check-legal.mjs per README. At the five doc-4 sizes and a short landscape size in en/de/fr/it verify keyboard, touch or pointer, direct reload, section after language change, no sideways scrolling, surrounding geometry, errors and preserved fictional form data. Record evidence on TASK-39. The PO reports all environments protected and Production password-restricted to the PO. Keep draft placeholders behind deployment protection until public clearance.
+
+## Privacy and safety instructions · TASK-41 and TASK-43
+
+PO revision, 17 Dec 2026. Place a 44 px information button immediately after the localized “Create a challenge” heading, separate from its accessible name. Keep “Name courses. Pick ingredients.” below. On hover, keyboard focus, click or tap, show “Don’t enter personal or sensitive details about you or others.” first in the button’s described tooltip, followed by the safety guidance. Keep it hoverable and in view without moving the form. Escape dismisses without moving focus. Leaving the hover area, blurring, tapping elsewhere or toggling off dismisses it. Keep the control through validation and zero courses; omit it on catalogue failure.
+
+This on-demand guidance is less prominent than inline copy. Keep the document links and “You can’t edit the challenge after you create it.” visible; do not use the tooltip for consent or as the only source of required instructions. See the [W3C tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) and [Carbon tooltip guidance](https://carbondesignsystem.com/components/tooltip/usage/). Append the visible sentence “Anyone with the link can read your challenge and forward it to others.” to the freeze note. Keep the same footer after the challenge and missing/error states.
+
+PO revision 17 Dec (TASK-43): use a single “i” beside each heading, combining privacy and safety on the creator and giving safety alone on just-created and recipient screens. No separate inline notice or acknowledgement. Explain the risks of unchecked user choices and combinations, what to do and where to find full details. The visible button is less prominent than inline safety text. Follow the [W3C tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): keep focus on the trigger and refer to the existing footer in plain text, without an interactive link inside the tooltip. Preserve the full safety section at #safety. Omit the control on failed loads and missing challenges.
+
+Verify in en/de/fr/it at all five doc-4 sizes with fictional data: open on keyboard focus, hover or tap; Escape, blur or outside press closes. Keep text readable within the viewport (allow scrolling at high zoom), no horizontal overflow or movement of form, share panel or cards, and no lost edits, token or copy state. Check footer access to the safety section. Capture representative closed/open states and repeat on the protected Preview.
+
+Use the reusable Tooltip with caller-supplied accessible label and plain text. Instances have separate [description IDs](https://react.dev/reference/react/useId) and do not depend on the creator, its translations or the availability of the document. Keep the form free of legal links. The only entry point is the localized footer link after the form. “Privacy & legal information” opens one document; select Privacy or Legal notice there for privacy or reporting/removal. Keep the new-tab description visually hidden but associated with the link for screen readers. No case data is appended. The draft notice explains minimum reporting information and explicitly lacks an operational address. Check the interaction in scripts/check-legal.mjs and the Tooltip and LegalLink stories, including language switches, changed form state and all doc-4 widths.
 
 ## Flow
 
 Creator:
 
-1. Opens the site at a localized URL. The page is in the language in the URL, or defaults to English at /; no language cookie or browser storage is used. The catalogue is already loaded, and one empty course card is on screen. There is no sign-in and no landing page: the home page is the create screen.
+1. Opens the site at a localized URL. The page is in the language in the URL, or defaults to English at /; no language cookie or browser storage is used. Changing languages in the creator (TASK-36, decision-5) keeps the current page, query and fragment, course order, names, illustration choices, selected ingredients and unfinished custom input in memory without submitting. Translate catalogue labels, not typed text. A full reload retains the language in the URL, not the unsaved form. The catalogue is already loaded, and one empty course card is on screen. There is no sign-in and no landing page: the home page is the create screen.
 2. Types the course name and taps Add ingredients. The picker expands inside the course card. Only one card has its picker open at a time, so ten open pickers never stack on a phone.
 3. Taps catalogue toggle tiles to select and to deselect, or types an ingredient of their own and taps Add. Selected ingredients appear as removable chips in the card, with a running count.
 4. Repeats: Add course appends a card, up to ten; Remove course deletes one. The same ingredient may be picked in several courses; each card remembers only its own.
@@ -46,22 +70,24 @@ Every screen has the same header: the application name, Cooking challenge, on th
 Create screen, at 360 px, top to bottom:
 
 1. Header row: name (link), LocaleSwitcher (four 44 px options).
-2. H1 Create a challenge, one intro sentence.
+2. H1 Create a challenge, information button, one intro sentence.
 3. The course cards, stacked, 16 px apart. In each card, top to bottom: the row with the Course name label on the left and Remove course (danger style) on the right; the name input; the count and the selected ingredients as removable chips, wrapping; the Add ingredients button (secondary), which toggles the picker; and, while expanded, the picker (search input, one-line hint, Add your own ingredient label with input and its secondary Add button, then one group per catalogue category with selectable toggle tiles, plus the limit note and no-match message in place). Field errors sit under the name input and under the chips.
 4. Add course, secondary, full width. At ten courses it is disabled, with the limit note beneath.
-5. The freeze note, one sentence.
+5. The freeze note and the forwarding notice.
 6. Create challenge, primary, full width. Form-level errors appear just above it.
+7. Footer with one legal link.
 
 Challenge view, at 360 px, top to bottom:
 
 1. Header row.
-2. H1 Your cooking challenge, one subtitle sentence.
+2. H1 Your cooking challenge, safety information button and one subtitle sentence.
 3. The share panel, only in the just-created state: heading, one sentence, the link in a bordered block that wraps (overflow-wrap anywhere, so a long token never causes horizontal scroll), a full-width Copy link button that becomes Copied with a check mark, both in Success on the white surface, and the keep-the-link note.
-4. The read-only course cards, stacked: course name, then the ingredients as plain chips.
+4. The read-only course cards, stacked: stored illustration, course name, then the ingredients as plain chips. Keep the grid in place on copy success. The error text on a failed copy sits below the button and moves the cards down; keep the URL selectable.
+5. The same legal footer.
 
-Not found, at 360 px: header row, H1 Challenge not found, one paragraph, one button.
+Not found, at 360 px: shared header, H1 Challenge not found and one paragraph for a missing challenge or H1 Page not found for other unknown paths, a localized creator link, and the shared footer. Language changes keep the missing path. The logo goes to the localized home page.
 
-Loading, both data screens: the header, a heading placeholder and three card placeholders as plain light-grey blocks, no animation. It exists for the cold-start case recorded in decision-1.
+Loading, creator only (the shared route waits for a real HTTP status before streaming): the header, a heading placeholder and three card placeholders as plain light-grey blocks, no animation. It exists for the cold-start case recorded in decision-1.
 
 Viewport changes, and only these:
 
@@ -166,7 +192,7 @@ The application name in the header is Cooking challenge, decided on 14 December 
 ## Accessibility
 
 - Every control is labelled. Visible labels on inputs, buttons and the search field; the switcher options carry their language name as the accessible label and the code as visible text; chip removal is Remove {name}; each editable course card is a fieldset with the visually hidden legend Course {n}, so the repeated Course name labels stay unambiguous.
-- Keyboard order follows the layout: header, then the share panel when present, then each course card in turn (name, chips, picker), then Add course, then Create challenge. The read-only view tabs through header and switcher only.
+- Keyboard order follows the layout: header, then the creator information button or share panel when present, then each course card in turn (name, chips, picker), then Add course, Create challenge and the footer link. The read-only view tabs through the header and switcher, then the footer link.
 - Focus is always visible: a 2 px primary ring with a 2 px offset on every interactive element.
 - The Copied label and the Copy failed message are announced, not only shown: the ShareLinkPanel feedback line is an aria-live polite region, so a screen-reader user hears that the link was copied without hunting for a changed label.
 - Picker chips are buttons with aria-pressed; a chip blocked by the limit is aria-disabled; the switcher is a radio group; field errors are tied to their input with aria-describedby; the submit button is aria-busy in flight; skeletons are aria-busy with the hidden Loading... text.

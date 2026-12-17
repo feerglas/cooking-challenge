@@ -22,6 +22,7 @@ import {
   RATE_LIMIT_MAX_CREATIONS,
   windowStartFor,
 } from "./rate-limit";
+import { shareOrigin } from "./sharing";
 import { generateShareToken } from "./token";
 
 const catalogues = {
@@ -38,12 +39,16 @@ export type CourseErrorMessages = {
 
 export type CreateChallengeState =
   | { status: "idle" }
-  | { status: "success"; message: string }
   | {
       status: "error";
       formError?: string;
       courseErrors?: CourseErrorMessages[];
     };
+
+// A successful write redirects; the token never becomes client form state.
+type CreationResult =
+  | Extract<CreateChallengeState, { status: "error" }>
+  | { status: "success"; locale: Locale; shareToken: string };
 
 /**
  * The creation write (TASK-25, with the TASK-28 abuse controls). It
@@ -74,7 +79,7 @@ export async function createChallenge(
   formData: FormData,
   requestHeaders: Headers,
   now: Date = new Date(),
-): Promise<CreateChallengeState> {
+): Promise<CreationResult> {
   const rawLocale = formData.get("locale");
   const requestedLocale =
     typeof rawLocale === "string" ? rawLocale : routing.defaultLocale;
@@ -95,7 +100,8 @@ export async function createChallenge(
 
   const clientIp = clientIpForCreation(requestHeaders);
   const salt = process.env.RATE_LIMIT_SALT;
-  if (!clientIp || !salt) {
+  // Don't commit a challenge if the configured link cannot be constructed.
+  if (!clientIp || !salt || !shareOrigin()) {
     return { status: "error", formError: t("createFailed") };
   }
 
@@ -225,7 +231,7 @@ export async function createChallenge(
       return { status: "error", formError: t("rateLimitError") };
     }
 
-    await createChallengeWithCourses({
+    const { shareToken } = await createChallengeWithCourses({
       shareToken: generateShareToken(),
       courses: preparedCourses.map((course) => ({
         name: course.name,
@@ -233,9 +239,12 @@ export async function createChallenge(
         ingredients: course.ingredients,
       })),
     });
+    return {
+      status: "success",
+      locale,
+      shareToken,
+    };
   } catch {
     return { status: "error", formError: t("createFailed") };
   }
-
-  return { status: "success", message: t("challengeCreated") };
 }

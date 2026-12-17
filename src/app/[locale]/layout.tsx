@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { SiteLayout } from "@/components/SiteLayout/SiteLayout";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -23,7 +24,9 @@ export async function generateMetadata(
   }
 
   const t = await getTranslations({ locale, namespace: "HomePage" });
-  return { title: t("title") };
+  // A creation redirect can enter a shared view via a client transition.
+  // Set the document policy before its URL can contain a share token.
+  return { title: t("title"), referrer: "no-referrer" };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
@@ -38,7 +41,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <SiteLayout>{children}</SiteLayout>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

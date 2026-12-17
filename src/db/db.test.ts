@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql, TransactionRollbackError } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
@@ -46,9 +46,9 @@ import * as schema from "./schema";
  * only `docker compose up -d db` and `npm test`.
  *
  * Cleanup is test-only plumbing, kept here because the production
- * module deliberately exposes no delete path: a challenge is frozen
- * once sent (doc-3, decision-1), so nothing application code can
- * import may delete one. The suite's own connection resets the tables
+ * web module deliberately exposes no delete path. TASK-37's operator
+ * command has separate permissions and an isolated fixture. The suite
+ * connection resets the tables
  * around a run and leaves the local development database as it was.
  *
  * One file on purpose: the suite resets shared fixtures in beforeAll,
@@ -157,6 +157,42 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await deleteAllRows();
+});
+
+describe("scheduled privacy cleanup", () => {
+  it("uses the strict two-hour boundary and leaves active counters untouched without traffic", async () => {
+    // PostgreSQL now() is constant throughout this transaction. Roll back
+    // the entire exercise so the fixture never records a real heartbeat.
+    await expect(
+      cleanupDb.transaction(async (tx) => {
+        const windows = schema.rateLimitWindows;
+        await tx.insert(windows).values(
+          [7201, 7200, 7199, 0].map((age, i) => ({
+            ipHash: ipHashOf(`fixture-${i}`),
+            windowStart: sql`now() - ${age} * interval '1 second'`,
+            hits: i + 1,
+          })),
+        );
+        for (const count of [1, 0]) {
+          const [result] = await tx.execute(
+            sql`select public.run_privacy_cleanup() as removed`,
+          );
+          expect(Number(result.removed)).toBe(count);
+          const remaining = await tx
+            .select({ hits: windows.hits })
+            .from(windows)
+            .orderBy(windows.windowStart);
+          expect(remaining.map((row) => row.hits)).toEqual([2, 3, 4]);
+        }
+        const [status] = await tx.execute(
+          sql`select * from public.privacy_cleanup_status()`,
+        );
+        expect(status.last_run_seconds).toBe(0);
+        expect(status.oldest_window_seconds).toBe(7200);
+        tx.rollback();
+      }),
+    ).rejects.toBeInstanceOf(TransactionRollbackError);
+  });
 });
 
 describe("the share token constraint (AC #1)", () => {
@@ -760,11 +796,12 @@ describe("the creator flow (TASK-25)", () => {
       ]),
     );
 
+    const token = await newTokenSince(before);
     expect(result).toEqual({
       status: "success",
-      message: enMessages.ui.challengeCreated,
+      locale: "en",
+      shareToken: token,
     });
-    const token = await newTokenSince(before);
     expect(token).toHaveLength(26);
     expect(token).toMatch(/^[A-Z2-7]{26}$/);
 
@@ -1112,9 +1149,10 @@ describe("the creator flow (TASK-25)", () => {
     const previous = {
       VERCEL: env.VERCEL,
       VERCEL_ENV: env.VERCEL_ENV,
+      VERCEL_URL: env.VERCEL_URL,
       NODE_ENV: env.NODE_ENV,
     };
-    const restore = (key: "VERCEL" | "VERCEL_ENV" | "NODE_ENV") => {
+    const restore = (key: keyof typeof previous) => {
       if (previous[key] === undefined) {
         delete env[key];
       } else {
@@ -1132,6 +1170,13 @@ describe("the creator flow (TASK-25)", () => {
         "x-forwarded-proto": "https",
       });
       const before = await tokensNow();
+      delete env.VERCEL_URL;
+      const unconfigured = await runCreate(payloadOf([course()]), "en", {
+        headers,
+      });
+      expect(unconfigured.status).toBe("error");
+      expect(await tokensNow()).toEqual(before);
+      env.VERCEL_URL = "cooking-challenge-preview.vercel.app";
       const preview = await runCreate(payloadOf([course()]), "en", { headers });
       expect(preview.status).toBe("success");
       expect(await tokensNow()).toHaveLength(before.length + 1);
@@ -1140,6 +1185,7 @@ describe("the creator flow (TASK-25)", () => {
       // variables is no longer refused by the removed TASK-25 guard.
       delete env.VERCEL;
       delete env.VERCEL_ENV;
+      delete env.VERCEL_URL;
       const productionHeaders = headersFor("203.0.113.91", {
         origin: "https://cooking-challenge.example",
         host: "cooking-challenge.example",
@@ -1152,6 +1198,7 @@ describe("the creator flow (TASK-25)", () => {
     } finally {
       restore("VERCEL");
       restore("VERCEL_ENV");
+      restore("VERCEL_URL");
       restore("NODE_ENV");
     }
   });
@@ -1182,7 +1229,8 @@ describe("the creator flow (TASK-25)", () => {
       const result = await runCreate(payloadOf([course()]), "en", { headers });
       expect(result).toEqual({
         status: "success",
-        message: enMessages.ui.challengeCreated,
+        locale: "en",
+        shareToken: await newTokenSince(before),
       });
       expect(await tokensNow()).toHaveLength(before.length + 1);
       const rows = await cleanupDb.select().from(schema.rateLimitWindows);

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Check } from "../Check/Check";
 import { usePathname, useRouter } from "../../i18n/navigation";
+import { prepareLocaleSwitch } from "../../i18n/locale-switch";
 import { routing, type Locale } from "../../i18n/routing";
 
 import "./LocaleSwitcher.css";
@@ -76,7 +77,9 @@ export function LocaleSwitcher() {
 
   const switchTo = (target: Locale) => {
     close();
-    router.push(pathname, { locale: target });
+    if (target !== locale) prepareLocaleSwitch(target);
+    const { search, hash } = window.location;
+    router.push(`${pathname}${search}${hash}`, { locale: target });
   };
 
   const toggle = () => {

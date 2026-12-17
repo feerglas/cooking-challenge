@@ -15,6 +15,7 @@ import {
   uiLabelsFor,
 } from "@/components/storyAssertions";
 import type { Locale } from "@/i18n/routing";
+import { SiteLayout } from "@/components/SiteLayout/SiteLayout";
 
 const mocks = vi.hoisted(() => {
   return {
@@ -158,8 +159,8 @@ vi.mock("@/i18n/navigation", async () => {
   };
 });
 
-import LocalePage from "./page";
-import Loading from "./loading";
+import LocalePage from "./(creator)/page";
+import Loading from "./(creator)/loading";
 
 import "../globals.css";
 
@@ -187,7 +188,7 @@ async function mount(element: ReactElement, locale: Locale) {
         locale={locale}
         messages={messagesByLocale[locale]}
       >
-        {element}
+        <SiteLayout>{element}</SiteLayout>
       </NextIntlClientProvider>,
     );
   });
@@ -326,7 +327,7 @@ function installActionMock() {
     if (mocks.actionHarness.hold) {
       return await new Promise((resolve) => {
         mocks.actionHarness.release = () =>
-          resolve({ status: "success", message: ui.challengeCreated });
+          resolve({ status: "error", formError: ui.rateLimitError });
       });
     }
     if (mocks.actionHarness.failWithRateLimit) {
@@ -350,7 +351,9 @@ function installActionMock() {
     ) {
       return { status: "error", courseErrors };
     }
-    return { status: "success", message: ui.challengeCreated };
+    // The real action navigates away (actions.test.ts and check-sharing.mjs).
+    // Leave this form mounted to check the submitted data before navigation.
+    return { status: "idle" };
   };
 }
 
@@ -365,6 +368,70 @@ beforeEach(() => {
 
 afterEach(async () => {
   await unmountAll();
+});
+
+describe("creator privacy instructions (TASK-41)", () => {
+  it("keeps guidance beside the heading and a reminder by submit, including validation and empty states", async () => {
+    for (const locale of ["en", "de", "fr", "it"] as const) {
+      const labels = uiLabelsFor(locale);
+      const container = await mount(
+        await LocalePage({ params: Promise.resolve({ locale }) }),
+        locale,
+      );
+      const check = async () => {
+        const info = container.querySelector<HTMLButtonElement>(
+          "h1 + .cc-tooltip button",
+        )!;
+        expect(info.getAttribute("aria-label")).toBe(labels.creatorHelp);
+        const warning = container.querySelectorAll<HTMLElement>(
+          ".cc-tooltip [role=tooltip]",
+        );
+        expect(warning).toHaveLength(1);
+        expect(warning[0].textContent).toBe(
+          `${labels.entryWarning}\n\n${labels.safetyWarning}`,
+        );
+        expect(info.getAttribute("aria-describedby")).toBe(warning[0].id);
+        expect(warning[0].hidden).toBe(true);
+        await click(info);
+        expect(warning[0].hidden).toBe(false);
+        await pressKey("Escape");
+        expect(warning[0].hidden).toBe(true);
+        expect(container.querySelector('form a[href*="/legal"]')).toBeNull();
+        expect(
+          warning[0].compareDocumentPosition(container.querySelector("form")!) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        const note = container.querySelector(".cc-create-note")!;
+        expect(note.textContent).toBe(
+          `${labels.freezeNote} ${labels.sharingNotice}`,
+        );
+        expect(
+          note.compareDocumentPosition(buttonByText(container, labels.create)) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(
+          container.querySelector(
+            'input[type="checkbox"], dialog, [role="dialog"]',
+          ),
+        ).toBeNull();
+        await expectNoOverflowAtEveryViewport(container);
+      };
+      await check();
+      await click(buttonByText(container, labels.create));
+      await waitFor(() =>
+        expect(container.textContent).toContain(labels.courseNameError),
+      );
+      await check();
+      await click(buttonByText(container, labels.removeCourse));
+      expect(container.textContent).toContain(labels.noCourses);
+      await check();
+      await click(buttonByText(container, labels.addCourse));
+      await click(buttonByText(container, labels.addCourse));
+      expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(2);
+      await check();
+      await unmountAll();
+    }
+  });
 });
 
 describe("the create route at the five doc-4 viewports in four locales (TASK-25 AC #7)", () => {
@@ -1030,7 +1097,9 @@ describe("the create form in-flight state (docs-5 Create route states)", () => {
         mocks.actionHarness.release?.();
       });
       await waitFor(() => {
-        expect(container.textContent).toContain(labels.challengeCreated);
+        expect(container.textContent).toContain(labels.rateLimitError);
+        expect(nameInput.value).toBe("Garden starter");
+        expect(buttonByText(container, labels.create).disabled).toBe(false);
       });
       await unmountAll();
     }
@@ -1147,11 +1216,10 @@ describe("the create form state wiring (TASK-25 AC #1, #3, #4, #9, #12)", () => 
       ).not.toBeNull();
     });
 
-    // Submit succeeds, resets the form and sends both courses in the
-    // localized payload shape.
+    // Both courses remain intact until the server redirects.
     await click(buttonByText(container, labels.create));
     await waitFor(() => {
-      expect(container.textContent).toContain(labels.challengeCreated);
+      expect(mocks.actionHarness.captured).toHaveLength(2);
     });
     const last = mocks.actionHarness.captured.at(-1);
     expect(last?.locale).toBe("en");
@@ -1172,6 +1240,17 @@ describe("the create form state wiring (TASK-25 AC #1, #3, #4, #9, #12)", () => 
         },
       ],
     });
+    expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(2);
+    expect(nameInput.value).toBe("Garden starter");
+    expect(secondNameInput.value).toBe("Second course");
+    await unmountAll();
+  });
+
+  it("starts fresh on returning to the creator and enforces both course limits", async () => {
+    const locale = "en";
+    const labels = uiLabelsFor(locale);
+    const element = await LocalePage({ params: Promise.resolve({ locale }) });
+    const container = await mount(element, locale);
     expect(container.querySelectorAll("fieldset.cc-card")).toHaveLength(1);
     expect(
       container.querySelector<HTMLInputElement>('input[type="text"]')?.value,

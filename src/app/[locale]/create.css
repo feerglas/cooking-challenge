@@ -4,44 +4,16 @@
  * styles live beside the route per decision-4; tokens come from
  * src/app/globals.css.
  */
-.cc-create {
-  min-height: 100dvh;
-  padding: var(--s4) var(--gutter) var(--s12);
-}
-.cc-create-frame {
-  max-width: var(--cap);
-  margin: auto;
-}
-.cc-create-header {
+.cc-create-title {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-  padding-bottom: var(--s4);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--s8);
-}
-.cc-create-brand {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  max-width: 100%;
-  min-width: 0;
-  min-height: var(--target);
-  padding-block: var(--s2);
-  font: var(--brand);
-  letter-spacing: var(--tight);
-  color: var(--ink);
-  text-decoration: none;
-}
-.cc-create-brand em {
-  color: var(--primary);
+  gap: var(--s1);
 }
 .cc-create-heading {
   font: var(--heading);
   letter-spacing: var(--tight);
   max-width: var(--measure);
+  overflow-wrap: anywhere;
 }
 .cc-create-intro {
   margin-top: var(--s2);
@@ -71,11 +43,6 @@
 .cc-create-note {
   margin: var(--s6) 0 var(--s4);
   color: var(--muted);
-  max-width: var(--measure);
-}
-.cc-create-status {
-  margin-bottom: var(--s2);
-  color: var(--success);
   max-width: var(--measure);
 }
 .cc-create-form-error {

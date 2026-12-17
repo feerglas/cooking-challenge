@@ -189,3 +189,38 @@ export const rateLimitWindows = pgTable(
     ),
   ],
 );
+
+// Private case receipts intentionally have no reference back to the deleted
+// challenge. The operator's case register owns any restore reconciliation.
+export const removalReceipts = pgTable(
+  "removal_receipts",
+  {
+    caseId: uuid("case_id").primaryKey(),
+    reason: text("reason").notNull(),
+    removedAt: timestamp("removed_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    check(
+      "removal_reason",
+      sql`${t.reason} in ('privacy','abuse','safety','retention')`,
+    ),
+    check(
+      "removal_expiry",
+      sql`isfinite(${t.expiresAt}) and ${t.expiresAt} > ${t.removedAt}`,
+    ),
+  ],
+);
+
+// A single success timestamp lets an independent observer detect a stopped
+// scheduler even if there is no traffic. Never store hashes in this record.
+export const cleanupHeartbeat = pgTable(
+  "cleanup_heartbeat",
+  {
+    singleton: integer("singleton").primaryKey().default(1),
+    succeededAt: timestamp("succeeded_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [check("one_heartbeat", sql`${t.singleton} = 1`)],
+);

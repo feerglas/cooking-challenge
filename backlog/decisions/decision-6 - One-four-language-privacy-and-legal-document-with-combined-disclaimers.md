@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-17T08:46:06Z'
+updated_date: '2026-12-17T10:29:33Z'
 title: One four-language privacy and legal document with combined disclaimers
 id: decision-6
 date: '2026-12-16T17:39:30Z'
@@ -43,7 +43,7 @@ DRAFT-35 must verify each service, controller/processor role, actual recipients 
 
 [Swiss UWG Art. 3(1)(s)](https://www.seco.admin.ch/de/onlinehandel) concerns electronic commerce. Confirm applicability to this free service and postal address needs with counsel. German-language availability alone does not establish a German imprint duty (MStV §§1(7), 18; DDG §§2–3). No residential publication without explicit PO approval; if required, resolve a compliant address before publication. No separate pages unless required.
 
-[Swiss CO](https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en) Art. 100 bars advance exclusion for own unlawful intent or gross negligence. Art. 101 separately addresses auxiliary persons and allows contractual limits subject to its conditions. Preserve mandatory liability; no blanket waiver. Describe availability and accuracy limits precisely. Explain safe food handling and allergy precautions. DRAFT-34 also places a visible warning on recipient and just-created screens: user-generated, ingredients not safety-verified, food safety and dietary restrictions override the game; never use unsafe ingredients.
+[Swiss CO](https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en) Art. 100 bars advance exclusion for own unlawful intent or gross negligence. Art. 101 separately addresses auxiliary persons and allows contractual limits subject to its conditions. Preserve mandatory liability; no blanket waiver. Describe availability and accuracy limits precisely. Explain safe food handling and allergy precautions. PO placement amendment, 17 Dec 2026 (TASK-43, formerly DRAFT-34): put the safety warning inside the existing “i” tooltip pattern on the creator, just-created and recipient screens. Keep the privacy reminder first on the creator. Point to the full safety section through the legal footer. Users create the challenges; ingredients and combinations are not checked. Safety, allergies and dietary restrictions override the game. Omit or safely replace unsafe or unsuitable ingredients or combinations, or stop.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences

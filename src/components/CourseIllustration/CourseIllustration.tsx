@@ -56,6 +56,7 @@ export function CourseIllustration({
 
   return (
     <div
+      data-character={id}
       className={["cc-scene", `cc-wash-${sceneWash}`, className]
         .filter(Boolean)
         .join(" ")}

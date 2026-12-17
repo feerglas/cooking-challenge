@@ -1,0 +1,48 @@
+{
+  "title": "Datenschutz & Rechtliches",
+  "draft": "Entwurf · Nicht zur Veröffentlichung",
+  "intro": "Du brauchst kein Konto. Gib in der Challenge keine Namen von Personen, Kontaktdaten oder Gesundheitsangaben ein.",
+  "contents": "Auf dieser Seite",
+  "privacy": {
+    "title": "Datenschutz",
+    "visit": "Wenn du die Seite besuchst",
+    "network": "Dein Browser übermittelt deinem Besuch zugeordnete Daten an unseren Hostinganbieter Vercel: IP-Adresse, aufgerufener Pfad, Zeitpunkt und Browserangaben. So kann Vercel die Seite bereitstellen und schützen, auch wenn du nichts eingibst. Vercel verarbeitet zudem technische Protokolle und Betriebsdaten für die Zuverlässigkeit und Verbesserung seiner Dienste.",
+    "language": "Die URL bestimmt die Sprache. Die Startadresse ohne Sprachangabe führt zur englischen Version. Die App speichert keine Sprachpräferenz und nutzt keine Webanalyse. Beim Sprachwechsel bleiben deine Eingaben im Arbeitsspeicher dieses Tabs. Beim Neuladen gehen sie verloren.",
+    "create": "Wenn du eine Challenge erstellst",
+    "input": "Gib jedem der 1–10 Gänge einen Namen und wähle je 1–5 Zutaten. Statt eigene Zutaten einzugeben, kannst du die Liste nutzen. Die Bilder können automatisch gewählt werden. Ohne die Pflichtangaben kannst du keine Challenge erstellen.",
+    "saved": "Beim Absenden verarbeitet Vercel das Formular. Wir speichern Gangnamen, Zutaten, Reihenfolge, Bilder, Erstellungszeit und eine zufällige Link-Kennung in Neon Postgres in Frankfurt, Deutschland. Nach dem Absenden kannst du die Challenge nicht mehr bearbeiten. Sie läuft nicht automatisch ab.",
+    "sharing": "Wer den Link hat, kann die Challenge lesen und weiterleiten. Teile den Link nur mit Personen, denen du vertraust. Beim Öffnen musst du nichts eingeben. Dein Browser sendet aber deine IP-Adresse und den Pfad samt Link-Kennung an Vercel. Der Pfad kann in den Serverprotokollen erscheinen. Mit der Kennung ruft die App die Challenge bei Neon ab.",
+    "abuse": "Um wiederholte Einsendungen zu begrenzen, liest die App deine IP-Adresse und speichert in Neon einen mit einem Zusatzwert berechneten Hash, die Stunde und einen Zähler. Der Zähler enthält nicht die ursprüngliche Adresse. Der Hash kann trotzdem einen Bezug zu dir haben. Bei zugelassenen Einsendungen werden ältere Zähler gelöscht.",
+    "retention": "Wie lange Daten bleiben",
+    "copies": "Beim Löschen eines Eintrags verschwinden nicht sofort alle Kopien. Der Wiederherstellungszeitraum bei Neon beträgt bis zu sechs Stunden. Separate Sicherungsversionen des Anbieters können 30 Tage erhalten bleiben, Datenbankzweige auch länger.",
+    "review": "[Noch zu klären: Zweck und Prüffrist für nicht abrufbare Einträge sowie Löschfristen für Korrespondenz und Löschprotokolle.]",
+    "transfers": "[Noch zu klären: Speicherfristen je Dienst, Supportstandorte, Empfänger im Ausland und Garantien für jede Übermittlung.]",
+    "rights": "Deine Rechte",
+    "contact": "Du kannst Auskunft, Berichtigung, Einschränkung oder Löschung verlangen oder dich beschweren. Wie du ein Anliegen meldest, steht im Impressum. Wir nutzen deine E-Mail-Adresse und die Korrespondenz, um die Anfrage zu prüfen und zu beantworten, und bewahren nur die notwendigen Fallangaben auf.",
+    "access": "In der Schweiz erhältst du in der Regel kostenlos und innert 30 Tagen Auskunft. Verzögerungen erklären wir dir. Hat jemand anderes Angaben über dich gemacht, kannst du nach der Herkunft und den Empfängern fragen. Wir prüfen, ob wir dich direkt informieren müssen. Für Daten, die du zur automatisierten Bearbeitung auf Grundlage einer Einwilligung oder eines Vertrags bereitgestellt hast, kann ein Recht auf Datenübertragung bestehen.",
+    "object": "Widerspruchsrecht",
+    "objection": "Beruht die Bearbeitung auf berechtigten Interessen, kannst du aus Gründen deiner besonderen Situation widersprechen. Wende dich an die unten genannte verantwortliche Person. Du kannst dich auch an die zuständige Aufsichtsbehörde wenden.",
+    "scope": "[Noch zu klären: anwendbare Rechte in der EU und im Vereinigten Königreich, Rechtsgrundlagen, Vertretungen und Beschwerdeverfahren.]",
+    "authority": "Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB)"
+  },
+  "notice": {
+    "title": "Impressum",
+    "operator": "Dies ist ein privates, nicht kommerzielles Projekt aus der Schweiz. Die Person, die die Website betreibt, ist für die Bearbeitung der Personendaten verantwortlich.",
+    "name": "Verantwortlich: [vollständiger Name]",
+    "email": "Datenschutzkontakt: in diesem Entwurf nicht verfügbar. Du kannst hier noch keine Meldung senden.",
+    "report": "Meldung und Löschung",
+    "instructions": "Beschreibe kurz dein Anliegen und was wir tun sollen. Gib den ungefähren Zeitpunkt an, falls du ihn kennst. Schicke keinen vollständigen Link, keine Challenge-Texte, Ausweiskopien oder Gesundheitsangaben.",
+    "address": "[Ob eine Postadresse erforderlich ist, wird geprüft.]"
+  },
+  "liability": {
+    "title": "Haftung für die Website",
+    "limits": "Die Challenges stammen von den Teilnehmenden. Wir prüfen nicht jeden Eintrag auf Richtigkeit oder Eignung. Der Dienst kann ausfallen und gespeicherte Challenges können nicht mehr verfügbar sein. Bewahre wichtige Informationen auch an einem anderen Ort auf.",
+    "law": "Die gesetzlich zwingende Haftung bleibt unberührt. Dazu gehört nach Schweizer Recht die Haftung für eigenes vorsätzliches oder grobfahrlässiges Verhalten."
+  },
+  "safety": {
+    "title": "Lebensmittelsicherheit & Allergien",
+    "priority": "Sicherheit geht vor. Wir prüfen weder einzelne Zutaten noch ihre Kombinationen auf Sicherheit. Verwende nie gefährliche oder ungeeignete Zutaten oder Kombinationen, nur um die Challenge zu erfüllen. Lass die betreffenden Zutaten weg, ersetze sie durch sichere Alternativen oder brich ab.",
+    "allergy": "Frage alle Mitessenden privat nach Allergien und Ernährungseinschränkungen. Lies jedes Etikett, auch bei Saucen und Ersatzprodukten. Vermeide die Übertragung von Allergenen durch saubere Hände und Arbeitsflächen sowie getrennte Utensilien. Serviere das Gericht im Zweifel nicht.",
+    "hygiene": "Trenne rohe von verzehrfertigen Lebensmitteln. Wasche Hände und Arbeitsflächen, gare Speisen gründlich und kühle sie rasch. Beachte die Lagerungshinweise und das Verbrauchsdatum. Rufe bei Verdacht auf eine schwere allergische Reaktion sofort den örtlichen Notruf."
+  }
+}

@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-17T08:46:05Z'
+updated_date: '2026-12-17T10:03:21Z'
 title: 'Technology stack: Next.js, Postgres, Storybook and Vercel'
 id: decision-1
 date: '2026-12-11T15:29:48Z'
@@ -91,7 +91,7 @@ Exact versions are pinned in `package-lock.json` when the app is scaffolded; the
 | --- | --- |
 | `DATABASE_URL` | Pooled connection (`...-pooler...:6543`) used by the app at runtime. |
 | `DIRECT_URL` | Unpooled connection (`:5432`) used only by drizzle-kit for migrations. |
-| `SITE_URL` | Public origin used to build share links. Falls back to `VERCEL_PROJECT_PRODUCTION_URL` in Production and `VERCEL_URL` in Previews. |
+| `SITE_URL` | Origin for Production share links. Preview ignores this value and uses `https://` plus `VERCEL_URL`. |
 | `RATE_LIMIT_SALT` | Salt for hashing client IPs before they reach the rate-limit table. |
 
 Local values live in `.env.local` (git-ignored), with a committed `.env.example`: `DATABASE_URL=postgres://postgres:postgres@db:5432/cooking_challenge` and the same value for `DIRECT_URL`.
@@ -115,6 +115,8 @@ Amended 15 December 2026, TASK-27: for the automatic hosted seed the Product Own
 - Hosted catalogue seeding is automatic (amended 15 December 2026, TASK-27): the GitHub Actions workflow runs the unchanged `npm run db:seed` on pull requests against the `preview` branch using `DATABASE_URL` from the `PREVIEW_DATABASE_URL` repository secret, and on pushes to `main` against `main` using `PROD_DATABASE_URL`, added once as repository secrets by the Product Owner and each holding the pooled `DATABASE_URL` (`:6543`) from `.env.preview` or `.env.prod`; `DIRECT_URL` never enters CI. The job runs on the same events as the Vercel deployment, beside it rather than ordered before or after it: the seed reads the manually migrated schema and upserts idempotently by slug, so a repeat run neither duplicates nor deletes rows and the short window before the rows land heals within the same run. A missing secret (an empty connection string), absent tables or a refused connection exits non-zero and marks the run red. Seeding never runs inside a Vercel build, and schema migrations remain the deliberate preview-first manual step above, never during a build and never concurrently.
 
 ### Rate limiting and share link
+
+Amended 17 December 2026, TASK-42, recording the PO decision of 15 December on TASK-22: Preview must use the current deployment’s [VERCEL_URL](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_url) regardless of the SITE_URL placeholder. Production must use SITE_URL. No cross-environment fallback; a Preview token belongs to the Preview database. This supersedes the prior fallback wording.
 
 - Client IP comes from the first entry of `x-forwarded-for`, which Vercel sets and overwrites; `x-real-ip` is the fallback in local development.
 - The stored key is `sha256(RATE_LIMIT_SALT || ip)`, so the table holds no readable addresses and cannot be reversed by enumerating the IPv4 space.
