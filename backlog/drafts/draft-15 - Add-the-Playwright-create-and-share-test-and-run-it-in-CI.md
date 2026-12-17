@@ -4,15 +4,19 @@ title: Add the Playwright create-and-share test and run it in CI
 status: Draft
 assignee: []
 created_date: '2026-12-13T09:53:36Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-17T10:29:35Z'
 labels:
   - testing
 dependencies:
-  - TASK-26
   - TASK-25
+  - TASK-42
+  - TASK-26
+  - TASK-43
 documentation:
   - doc-3
   - doc-4
+  - TASK-42
+  - TASK-43
 type: chore
 ---
 
@@ -25,7 +29,7 @@ This ticket adds Playwright, one end-to-end spec that creates a challenge and op
 
 Out of scope: tests for screens outside the create-and-share flow, visual regression, and changing the workflow checks beyond adding this job.
 
-Order: after the creator flow, the share view and the CI workflow, which it extends.
+Order: after the creator flow, the share view, TASK-43 and the CI workflow, which it extends.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -35,6 +39,7 @@ Order: after the creator flow, the share view and the CI workflow, which it exte
 - [ ] #3 It runs against a production build in the Postgres-backed CI workflow, not the dev server
 - [ ] #4 CI runs it on pull requests and main, and a deliberately broken flow fails the job
 - [ ] #5 The spec switches the interface language and sees the translated copy, proving the locale switcher in the real app
+- [ ] #6 Cover the clean English-default link, localized switching with the same token, refresh, ignored legacy language cookies, no application cookie or preference writes, and opening and dismissing the safety tooltip on creator, just-created and recipient views. Check the creator also retains the privacy reminder and the footer leads to the full safety section.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -88,6 +93,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
+
+---
+
+author: @developer
+created: 2026-12-17T07:42:55Z
+
+---
+
+TASK-34 revision (PO 17 Dec 2026): URL-only language change DRAFT-31 and decision-1 amendment affect this end-to-end flow. The Playwright spec must cover language switching preserving the page/token, refresh, legacy NEXT_LOCALE ignored, zero application cookies/storage, and unlocalized /c/<token> defaulting to English (DRAFT-10). Update the spec when implementing DRAFT-31/DRAFT-10; not implemented in TASK-34.
 
 ---
 <!-- COMMENTS:END -->

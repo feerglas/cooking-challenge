@@ -1,0 +1,48 @@
+{
+  "title": "Confidentialité et mentions légales",
+  "draft": "Brouillon · Ne pas publier",
+  "intro": "Tu peux participer sans compte. N’indique aucun nom de personne, aucune coordonnée ni donnée de santé dans tes défis.",
+  "contents": "Sur cette page",
+  "privacy": {
+    "title": "Confidentialité",
+    "visit": "Quand tu visites le site",
+    "network": "Ton navigateur transmet à notre hébergeur Vercel ton adresse IP, le chemin demandé, l’heure et des informations sur le navigateur pour afficher et protéger le site. Cela se produit même sans saisie. Vercel traite aussi des journaux techniques et des données de fonctionnement pour assurer la fiabilité de ses services et les améliorer.",
+    "language": "L’URL détermine la langue. L’adresse de départ sans indication de langue mène à la version anglaise. L’application ne mémorise pas de préférence linguistique et n’utilise pas d’outil d’analyse d’audience. Quand tu changes de langue, tes saisies restent en mémoire dans cet onglet. Recharger la page les efface.",
+    "create": "Quand tu crées un défi",
+    "input": "Donne un nom à chacun des 1 à 10 plats et choisis 1 à 5 ingrédients par plat. Tu peux utiliser la liste au lieu de saisir les ingrédients et laisser l’application choisir les illustrations. Sans les informations obligatoires, tu ne peux pas créer le défi.",
+    "saved": "À l’envoi, Vercel traite le formulaire. Nous enregistrons les noms des plats, les ingrédients, leur ordre, les illustrations, l’heure de création et un identifiant de lien aléatoire dans Neon Postgres à Francfort, en Allemagne. Tu ne peux plus modifier le défi après l’envoi. Il n’expire pas automatiquement.",
+    "sharing": "Toute personne qui a le lien peut lire le défi et le transmettre. Ne partage le lien qu’avec des personnes de confiance. Tu n’as rien à saisir pour l’ouvrir, mais ton navigateur envoie à Vercel ton adresse IP et le chemin, identifiant du lien compris. Ce chemin peut figurer dans les journaux de l’hébergeur. L’application utilise l’identifiant pour retrouver le défi dans Neon.",
+    "abuse": "Pour limiter les envois répétés, l’application lit ton adresse IP et enregistre dans Neon une empreinte calculée avec un sel, l’heure et un compteur. Le compteur ne conserve pas l’adresse d’origine. L’empreinte peut cependant rester liée à toi. Les anciens compteurs sont effacés lors des envois autorisés.",
+    "retention": "Durée de conservation",
+    "copies": "Effacer une entrée n’élimine pas immédiatement toutes les copies. L’historique de restauration de Neon couvre jusqu’à six heures. Des versions de secours distinctes peuvent subsister 30 jours chez le fournisseur, et les branches de la base de données plus longtemps.",
+    "review": "[À confirmer : justification et fréquence de réexamen des entrées inaccessibles, délais d’effacement des échanges et des traces de suppression.]",
+    "transfers": "[À confirmer : durées de conservation par service, lieux d’assistance, destinataires à l’étranger et garanties pour chaque transfert.]",
+    "rights": "Tes droits",
+    "contact": "Tu peux demander l’accès, la rectification, la limitation ou l’effacement, ou déposer une réclamation. Les mentions légales expliquent comment faire un signalement. Nous utilisons ton adresse e-mail et les échanges pour vérifier et traiter ta demande. Nous ne gardons que les éléments nécessaires au dossier.",
+    "access": "En Suisse, l’accès est en principe gratuit et accordé sous 30 jours. Nous t’expliquerons tout retard. Si quelqu’un a saisi des informations te concernant, tu peux demander leur provenance et leurs destinataires. Nous examinons si nous devons t’informer directement. La portabilité peut s’appliquer aux données que tu as fournies pour un traitement automatisé fondé sur ton consentement ou un contrat.",
+    "object": "Droit d’opposition",
+    "objection": "Quand un traitement repose sur des intérêts légitimes, tu peux t’y opposer pour des raisons liées à ta situation particulière. Contacte la personne responsable ci-dessous. Tu peux aussi saisir l’autorité compétente.",
+    "scope": "[À confirmer : droits applicables dans l’UE et au Royaume-Uni, bases juridiques, représentants et procédures de réclamation.]",
+    "authority": "Préposé fédéral à la protection des données et à la transparence (PFPDT)"
+  },
+  "notice": {
+    "title": "Mentions légales",
+    "operator": "Ce projet privé et non commercial est exploité depuis la Suisse. La personne qui gère le site est responsable du traitement des données personnelles.",
+    "name": "Responsable : [nom complet]",
+    "email": "Contact pour la protection des données : indisponible dans ce brouillon. Tu ne peux pas encore envoyer de signalement ici.",
+    "report": "Signalement et suppression",
+    "instructions": "Décris brièvement le problème et ce que tu souhaites que nous fassions. Si tu sais à peu près quand il s’est produit, précise-le. N’envoie ni lien complet, ni texte du défi, ni pièce d’identité, ni donnée de santé.",
+    "address": "[La nécessité d’une adresse postale reste à vérifier.]"
+  },
+  "liability": {
+    "title": "Responsabilité du site",
+    "limits": "Les défis sont créés par les participants. Nous ne vérifions pas l’exactitude ni la pertinence de chaque saisie. Le service peut être interrompu et des défis peuvent devenir indisponibles. Garde une autre copie des informations importantes.",
+    "law": "Ces indications ne limitent aucune responsabilité que la loi interdit d’exclure, notamment celle liée au dol ou à la faute grave de la personne qui exploite le site en droit suisse."
+  },
+  "safety": {
+    "title": "Sécurité alimentaire et allergies",
+    "priority": "La sécurité passe avant le jeu. Nous ne vérifions pas si les ingrédients sont sûrs, seuls ou en combinaison. N’utilise jamais un ingrédient ou un mélange dangereux ou inadapté pour réussir un défi. Laisse-le de côté, choisis une alternative sûre ou arrête le défi.",
+    "allergy": "Demande en privé à chaque convive quels sont ses allergies et ses impératifs alimentaires. Vérifie toutes les étiquettes, y compris celles des sauces et des substituts. Évite les transferts d’allergènes avec des mains et des surfaces propres et des ustensiles séparés. En cas de doute, ne sers pas le plat.",
+    "hygiene": "Sépare les aliments crus des aliments prêts à consommer. Lave tes mains et les surfaces, cuis les aliments à cœur et réfrigère-les rapidement. Respecte les consignes de conservation et les dates limites de consommation. Si tu soupçonnes une réaction allergique grave, appelle immédiatement les urgences locales."
+  }
+}

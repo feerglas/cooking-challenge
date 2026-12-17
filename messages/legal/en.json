@@ -1,0 +1,48 @@
+{
+  "title": "Privacy & legal information",
+  "draft": "Draft · Not for publication",
+  "intro": "You can take part without an account. Keep names, contact details and health information out of your challenges.",
+  "contents": "On this page",
+  "privacy": {
+    "title": "Privacy",
+    "visit": "When you visit",
+    "network": "Your browser sends your IP address, the requested path, time and browser details to our host, Vercel, to deliver and protect the site. This happens even if you type nothing. Vercel also processes technical logs and service data for reliability and service improvement.",
+    "language": "The language comes from the URL. A visit to the home address starts in English. The app does not save a language preference or use analytics. Changing languages keeps unfinished entries in this tab’s memory; reloading clears them.",
+    "create": "When you create a challenge",
+    "input": "Give each of 1–10 courses a name and choose 1–5 ingredients per course. You can use the list instead of typing ingredients and leave illustrations on automatic. Without the required entries the challenge cannot be created.",
+    "saved": "When you submit, Vercel processes the form. We save the course names, ingredients, order, illustrations, creation time and a random link token in Neon Postgres in Frankfurt, Germany. You cannot edit a saved challenge. There is no automatic expiry.",
+    "sharing": "Anyone with the link can read the challenge and forward it. Only share it with people you trust. Opening it requires no manual input, but your browser sends your IP address and the path, including the token, to Vercel. The path can appear in host logs. The app uses the token to retrieve the challenge from Neon.",
+    "abuse": "To limit repeated submissions, the app reads your IP address and stores a salted hash, the hour and a count in Neon. The counter does not store the original address. The hash can still relate to you. Older counters are cleared on permitted submissions.",
+    "retention": "How long data stays",
+    "copies": "Removing a live entry does not immediately erase all copies. Neon’s restore history can cover up to six hours. Separate provider recovery versions can remain for 30 days. Database branches can outlast these periods.",
+    "review": "[To confirm: why unretrievable entries are still needed, when we review them, and when correspondence and removal records are deleted.]",
+    "transfers": "[To confirm: retention criteria for each service, support locations, recipients abroad and the safeguards for each transfer.]",
+    "rights": "Your choices and rights",
+    "contact": "You can request access, correction, restriction or removal, or make a complaint. See the reporting instructions in the legal notice. We use your email address and correspondence to verify and answer the request and keep only the necessary case record.",
+    "access": "In Switzerland access is generally free and provided within 30 days. We will explain any delay. If someone else entered information about you, you can ask about its source and recipients. We assess whether we must notify you directly. Portability may apply to data you supplied for automated processing based on consent or a contract.",
+    "object": "Right to object",
+    "objection": "Where processing relies on legitimate interests, you can object on grounds relating to your situation. Contact the controller below. You can also raise a concern with the relevant authority.",
+    "scope": "[To confirm: applicable EU and UK rights, legal bases, representatives and complaint procedures.]",
+    "authority": "Swiss data protection commissioner (FDPIC)"
+  },
+  "notice": {
+    "title": "Legal notice",
+    "operator": "This is a private, non-commercial project operated from Switzerland. The operator is responsible for processing personal data.",
+    "name": "Controller: [full name]",
+    "email": "Privacy contact: unavailable in this draft. You can’t send a report here yet.",
+    "report": "Reporting and removal",
+    "instructions": "Briefly describe the concern and what you want us to do. If you know roughly when it happened, include that time. Don’t send the full link, challenge text, identity documents or health details.",
+    "address": "[Postal address requirement under review.]"
+  },
+  "liability": {
+    "title": "Site liability",
+    "limits": "People create their own challenges. We do not check each entry for accuracy or suitability. The service can be interrupted and stored challenges can become unavailable. Do not rely on the site as your only copy of important information.",
+    "law": "Nothing here limits liability that cannot legally be excluded, including the operator’s own intentional misconduct or gross negligence under Swiss law."
+  },
+  "safety": {
+    "title": "Food safety & allergies",
+    "priority": "Safety comes first. We don’t check ingredients or their combinations for safety. Never use an unsafe or unsuitable ingredient or combination just to complete a challenge. Leave it out, use a safe substitute or stop.",
+    "allergy": "Ask everyone who will eat about allergies and dietary restrictions in private. Check every label, including sauces and substitutes. Prevent allergen cross-contact with clean hands, surfaces and separate utensils. If in doubt, do not serve the dish.",
+    "hygiene": "Keep raw foods separate from ready-to-eat foods. Wash hands and surfaces, cook thoroughly and refrigerate promptly. Follow storage and use-by instructions. If a severe allergic reaction is suspected, call local emergency services immediately."
+  }
+}

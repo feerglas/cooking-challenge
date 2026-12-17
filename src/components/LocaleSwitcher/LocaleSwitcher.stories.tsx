@@ -225,7 +225,9 @@ export const Switches: Story = {
       await userEvent.click(
         canvas.getByRole("radio", { name: labels.languageNames[option] }),
       );
-      await expect(getRouter().push).toHaveBeenCalledWith(`/${option}`);
+      await expect(getRouter().push).toHaveBeenLastCalledWith(
+        `/${option}${window.location.search}${window.location.hash}`,
+      );
       // The menu closes again over the header until it is wanted, and
       // the reader who switched stays on the disclosure, not the body.
       const disclosure = canvas.getByRole("button", {

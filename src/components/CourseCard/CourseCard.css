@@ -53,6 +53,9 @@
 .cc-card-readonly .cc-card-chips {
   margin-top: var(--s4);
 }
+.cc-card-readonly .cc-scene {
+  margin-bottom: var(--s4);
+}
 
 /*
  * course-enter (doc-6): a card appended after the first render fades in

@@ -4,13 +4,13 @@ title: Prefill the create screen from a shared challenge
 status: Draft
 assignee: []
 created_date: '2026-12-14T13:04:43Z'
-updated_date: '2026-12-15T14:32:52Z'
+updated_date: '2026-12-17T10:03:19Z'
 labels:
   - outline
   - frontend
 dependencies:
   - TASK-25
-  - DRAFT-10
+  - TASK-42
 documentation:
   - doc-3
   - doc-5
@@ -24,7 +24,7 @@ Whoever opens a shared link today lands on the frozen, read-only challenge view 
 
 Decided by the Product Owner on 14 December 2026: the shared link keeps opening the read-only view exactly as doc-3 decides, and the prefill happens through a button on that view, not through a new or changed link. The frozen challenge itself never changes, and whatever the recipient then creates follows the existing creation flow: it freezes as a new challenge with its own link.
 
-Order: after the creator flow (TASK-25) and the share link and read-only challenge view (DRAFT-10), which must exist first.
+Order: after the creator flow (TASK-25) and the share link and read-only challenge view (TASK-42), which must exist first.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -64,6 +64,15 @@ created: 2026-12-15T14:32:52Z
 ---
 
 doc-7 20261215-01/F5e — Later work, not a prerequisite for starting the creator. The draft remains open.
+
+---
+
+author: @developer
+created: 2026-12-17T07:42:55Z
+
+---
+
+TASK-34 revision (PO 17 Dec 2026): URL-only language change DRAFT-31 means the shared link opens in English by default unless the URL carries a locale, and the prefill flow must preserve the active localized URL/context without cookies or browser storage. Recheck this outline when DRAFT-31/DRAFT-10 are built; not implemented in TASK-34.
 
 ---
 <!-- COMMENTS:END -->

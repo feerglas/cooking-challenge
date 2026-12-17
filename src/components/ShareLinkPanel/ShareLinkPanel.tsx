@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "../Button/Button";
@@ -14,7 +14,7 @@ export type ShareCopyState = "ready" | "copied" | "failed";
 
 export interface ShareLinkPanelProps {
   /**
-   * The finished link, exactly as the creation write returned it; the
+   * The finished link supplied by the challenge page; the
    * panel never builds it. The URL is the challenge's only secret, so
    * the block selects all on touch for the manual way out of a failed
    * copy (doc-5).
@@ -32,6 +32,15 @@ export interface ShareLinkPanelProps {
 export function ShareLinkPanel({ link }: ShareLinkPanelProps) {
   const t = useTranslations("ui");
   const [copyState, setCopyState] = useState<ShareCopyState>("ready");
+
+  // Consume the redirect hint without navigating away from this panel.
+  // A reload or a URL copied from the address bar opens the recipient view.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("created") !== "1") return;
+    url.searchParams.delete("created");
+    window.history.replaceState(null, "", url);
+  }, []);
 
   const copy = async () => {
     try {

@@ -2,6 +2,7 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "../Button/Button";
+import { CourseIllustration } from "../CourseIllustration/CourseIllustration";
 import { IngredientChip } from "../IngredientChip/IngredientChip";
 import {
   IngredientPicker,
@@ -39,14 +40,16 @@ export interface CourseCardProps {
   onRemoveCourse?: () => void;
   /** Editable: expand or collapse the ingredient picker. */
   onTogglePicker?: () => void;
-  /** Editable: remove one selected ingredient from this course. */
-  onRemoveIngredient?: (name: string) => void;
+  /** A translated catalogue label may now coincide with a custom name. */
+  onRemoveIngredient?: (name: string, position: number) => void;
   /** Editable: toggle a catalogue ingredient in this course. */
   onToggleIngredient?: (name: string) => void;
   /** Editable: add an ingredient of the creator's own. */
   onAddCustomIngredient?: (name: string) => void;
-  /** Editable: the course illustration choice; auto is the default. */
+  /** Editable choice or the concrete character stored for a read-only course. */
   illustration?: IllustrationChoice;
+  /** The just-created view makes room for the share panel. */
+  compactIllustration?: boolean;
   /** Editable: the roster the chooser offers, from the single source. */
   illustrationRoster?: readonly CharacterId[];
   /** Editable: the creator picked an illustration or returned to Auto. */
@@ -84,6 +87,7 @@ export function CourseCard({
   onToggleIngredient,
   onAddCustomIngredient,
   illustration = "auto",
+  compactIllustration = false,
   illustrationRoster = CHARACTER_IDS,
   onPickIllustration,
   nameError = false,
@@ -102,20 +106,21 @@ export function CourseCard({
   const ingredientErrorText =
     ingredientErrorMessage ?? t("courseIngredientError");
 
-  // The read-only card (challenge view): the course's name as the card
-  // title, its ingredients as plain chips. The decorative illustration
-  // the accepted design adds here is TASK-16's, composed later.
+  // Always display the stored character, never resolve Auto on a read.
   if (readOnly) {
     return (
       <article className="cc-card cc-card-readonly">
+        {illustration !== "auto" && (
+          <CourseIllustration
+            id={illustration}
+            wash={(["a", "b", "c"] as const)[(index - 1) % 3]}
+            size={compactIllustration ? "panel" : "full"}
+          />
+        )}
         <h2 className="cc-card-title">{name}</h2>
         <div className="cc-card-chips flex flex-wrap gap-2">
-          {ingredients.map((ingredient) => (
-            <IngredientChip
-              key={ingredient}
-              name={ingredient}
-              mode="readonly"
-            />
+          {ingredients.map((ingredient, position) => (
+            <IngredientChip key={position} name={ingredient} mode="readonly" />
           ))}
         </div>
       </article>
@@ -153,12 +158,12 @@ export function CourseCard({
       <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
       {ingredients.length > 0 && (
         <div className="cc-card-chips flex flex-wrap gap-2">
-          {ingredients.map((ingredient) => (
+          {ingredients.map((ingredient, position) => (
             <IngredientChip
-              key={ingredient}
+              key={`${position}:${ingredient}`}
               name={ingredient}
               mode="removable"
-              onRemove={() => onRemoveIngredient?.(ingredient)}
+              onRemove={() => onRemoveIngredient?.(ingredient, position)}
             />
           ))}
         </div>
