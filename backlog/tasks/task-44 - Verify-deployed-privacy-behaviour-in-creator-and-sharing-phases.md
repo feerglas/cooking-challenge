@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@developer'
 created_date: '2026-12-16T17:57:33Z'
-updated_date: '2026-12-17T15:13:23Z'
+updated_date: '2026-12-17T15:17:21Z'
 labels:
   - security
 dependencies:
@@ -234,6 +234,28 @@ Verify what the deployed application actually does before relying on the URL-onl
 Phase A: after TASK-36 is Done and the exact candidate is deployed to Production under separate authorization, test the creator and all available notices, compare with Preview, document results and supply corrections to the responsible tickets. Do not require sharing to finish Phase A. Recheck changes to revision, domain, provider, scripts or protection. Use read-only Production requests. Never open existing submissions. Only fictional creation in an authorized isolated Preview. Keep raw links, tokens, secrets, cookie values, case details, IPs and unredacted traces out of evidence.
 
 Phase B: supply the reusable sharing checklist below. The developer applies it on the integrated TASK-42/43 revision before public sharing even if this ticket has closed, recording results under doc-7 F3. Verify first under restriction. Any Production fixture, removal or change to access requires separate approval and a controlled test plan. Never treat local results or a login redirect as a deployment pass. If a required observation is unavailable, name its owner, ticket, next check and affected gate. Escalate exposure or unexpected processing immediately; keep public access on hold pending verified resolution.
+
+---
+
+author: @developer
+created: 2026-12-17T15:16:21Z
+
+---
+
+17 Dec 2026 · [PR #22](https://github.com/feerglas/cooking-challenge/pull/22) `cfc3680388e5bc54dec9283ab076826e5c18cd35` into `main` `e53c36b0e405da1f91978906cf5e0d5628e5f0a8`. PO moved TASK-39/40/41/44 to Done and requested the records-only merge. Explicit PO confirmation in chat after the developer named F3 privacy, consent and disclaimer risk and the possible Vercel redeployment at this head: “Yes, I accept the F3 risk for this protected PR #22 merge only.” Git and GitHub confirm only Backlog Markdown changes. Anonymous GET /en redirected to Vercel SSO at 16:15 CET on Production and both prior Preview hosts. No access changes, data operations or public release. Keep protection enabled, recheck exact head/base, CI and access, and stop on drift. Rollback reference e53c36b; obtain separate approval for rollback. TASK-45 retains all 14 outstanding requirements and F3 stays open. Focused lead verification pending.
+
+---
+
+author: @tech-lead
+created: 2026-12-17T15:17:21Z
+
+---
+
+Verdict: pass — focused pre-merge release check, round 1, [PR #22](https://github.com/feerglas/cooking-challenge/pull/22), `cfc3680` into `e53c36b`.
+
+Verified TASK-44 and doc-7 record explicit PO acceptance of `20261215-01/F3` privacy, consent and disclaimer risk for this protected records-only merge alone. Developer evidence confirms 16 Backlog Markdown files, successful Delivery scope and both Preview deployments; Checks and Seed hosted catalogue [skipped as designed](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions). All seven sampled anonymous requests redirected to [Vercel SSO](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication).
+
+Keep protection enabled; stop on revision, scope or access drift. F3 remains open for public access and later releases. TASK-45 retains all 14 outstanding requirements. No application, operational or legal clearance implied.
 
 ---
 <!-- COMMENTS:END -->
