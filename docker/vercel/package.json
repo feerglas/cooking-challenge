@@ -2,7 +2,7 @@
   "name": "cooking-challenge-hosting-tools",
   "private": true,
   "optionalDependencies": {
-    "@vercel/vc-native-linux-arm64": "69.1.0",
-    "@vercel/vc-native-linux-x64": "69.1.0"
+    "@vercel/vc-native-linux-arm64": "69.2.0",
+    "@vercel/vc-native-linux-x64": "69.2.0"
   }
 }
