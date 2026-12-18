@@ -1,6 +1,19 @@
 .cc-legal-footer {
   text-align: center;
   padding: var(--s1) var(--gutter) var(--s4);
+  font: var(--body);
+  font-size: 0.875rem;
+
+  & p {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    & p span {
+      display: block;
+    }
+  }
 
   & a {
     display: inline-flex;
@@ -8,8 +21,6 @@
     align-items: center;
     overflow-wrap: anywhere;
     color: var(--ink);
-    font: var(--body);
-    font-size: 0.875rem;
     text-underline-offset: 0.18em;
     text-decoration: underline;
 

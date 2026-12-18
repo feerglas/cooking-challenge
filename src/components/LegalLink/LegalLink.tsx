@@ -22,6 +22,9 @@ export function LegalLink() {
       <span id={description} className="sr-only">
         {ui("newTabHint")}
       </span>
+      <p>
+        <span>© 2026 Yves Tscherry.</span> {ui("footerTagline")}
+      </p>
     </footer>
   );
 }
