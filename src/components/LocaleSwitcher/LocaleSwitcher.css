@@ -1,82 +1,76 @@
-/*
- * The language disclosure of doc-6 (TASK-15): a compact ui-edged button
- * with a CSS chevron (down closed, up expanded), opening a menu of
- * 44 px radio options on the surface - the active one in the selected
- * fill with a primary edge and the ink check. No motion: doc-6 gives
- * the menu none, and nothing opens on hover. Colocated with the
- * component per decision-4; tokens come from src/app/globals.css, the
- * check glyph from src/components/Check/.
- */
 .cc-switch {
-  position: relative;
   display: grid;
+  width: min(var(--menu), 100%);
   justify-items: end;
-  width: min(100%, var(--menu));
+  position: relative;
 }
-.cc-switch-button {
-  font: var(--label);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--ui);
-  border-radius: var(--pill);
-  padding: var(--s2) var(--s3);
-  min-height: var(--action);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.cc-switch-chevron {
-  display: inline-block;
-  width: var(--s2);
-  height: var(--s2);
-  margin-left: var(--s3);
-  vertical-align: 0.18em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.cc-switch-button[aria-expanded="true"] .cc-switch-chevron {
-  transform: rotate(225deg);
-  vertical-align: 0;
-}
-/* The open menu is anchored to its trigger (TASK-33): 8 px below and
- * aligned to the inline-end, it overlays later content without adding
- * height to the header or page. */
-.cc-switch-menu {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + var(--s2));
-  z-index: 2;
-  display: grid;
-  gap: var(--s2);
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--ui);
-  border-radius: var(--card);
-  box-shadow: var(--lift);
-  padding: var(--s2);
-}
+
+.cc-switch-button,
 .cc-switch-option {
-  font: var(--body);
-  color: var(--ink);
+  max-width: 100%;
+  padding: var(--s2) var(--s3);
+  cursor: pointer;
+  overflow-wrap: anywhere;
   background: var(--surface);
   border: 1px solid transparent;
   border-radius: var(--pill);
-  padding: var(--s2) var(--s3);
-  min-height: var(--target);
-  text-align: left;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.cc-switch-option[aria-checked="true"] {
-  background: var(--selected);
-  border-color: var(--primary);
   color: var(--ink);
+}
+
+.cc-switch-button {
+  min-height: var(--action);
+  border-color: var(--ui);
   font: var(--label);
 }
-.cc-switch-option[aria-checked="true"] .cc-check {
-  float: right;
-  margin-top: var(--s1);
-  margin-right: var(--s1);
+
+.cc-switch-chevron {
+  display: inline-block;
+  margin-left: var(--s3);
+  height: var(--s2);
+  width: var(--s2);
+  border: 0 solid currentColor;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  transform: rotate(45deg);
+  vertical-align: 0.18em;
+}
+
+.cc-switch-button[aria-expanded="true"] .cc-switch-chevron {
+  vertical-align: 0;
+  transform: rotate(225deg);
+}
+
+/* Keep the list out of the header's layout, even when the header wraps. */
+.cc-switch-menu {
+  display: grid;
+  gap: var(--s2);
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--s2));
+  inset-inline-end: 0;
+  width: 100%;
+  padding: var(--s2);
+  border-radius: var(--card);
+  border: 1px solid var(--ui);
+  box-shadow: var(--lift);
+  background: var(--surface);
+}
+
+.cc-switch-option {
+  min-height: var(--target);
+  text-align: left;
+  font: var(--body);
+
+  &[aria-checked="true"] {
+    font: var(--label);
+    border-color: var(--primary);
+    background: var(--selected);
+    color: var(--ink);
+
+    & .cc-check {
+      float: right;
+      margin-right: var(--s1);
+      margin-top: var(--s1);
+    }
+  }
 }

@@ -1,112 +1,100 @@
-/*
- * The illustration chooser of the accepted design (TASK-16): a
- * ui-edged disclosure in the course fieldset whose expanded options
- * fill the card's available width in normal flow - the roster grid, not
- * the language menu's 12 rem. Every option is a 44 px radio; the checked
- * one takes the selected fill with the primary edge and the ink check;
- * nothing opens on hover. Colocated with the component per decision-4;
- * tokens come from src/app/globals.css, the artwork skin from
- * src/illustrations/illustration.css, the check glyph from
- * src/components/Check/.
- */
 .cc-chooser {
   position: relative;
-  margin-top: var(--s4);
-  border-top: 1px solid var(--line);
-  padding-top: var(--s4);
+  border-block-start: 1px solid var(--line);
+  padding-block-start: var(--s4);
+  margin-block-start: var(--s4);
 }
-/* The closed chooser sits on the accepted space-between row: the
- * Illustration label on the left, the compact trigger pill on the
- * right. */
-.cc-chooser-field {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  align-items: center;
-  justify-content: space-between;
-  font: var(--label);
-}
-.cc-chooser-label {
-  display: block;
-  font: var(--label);
-}
-.cc-chooser-trigger {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  align-items: center;
-  text-align: left;
-  font: var(--label);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--ui);
-  border-radius: var(--pill);
-  padding: 0 var(--s3);
-  min-height: var(--action);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.cc-chooser-chevron {
-  flex: none;
-  display: inline-block;
-  width: var(--s2);
-  height: var(--s2);
-  margin: 0 var(--s1) var(--s1);
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.cc-chooser-trigger[aria-expanded="true"] .cc-chooser-chevron {
-  transform: rotate(225deg);
-  margin: var(--s1) var(--s1) 0;
-}
-/* The open list overlays later content (TASK-33): 8 px below the
- * trigger, spanning the chooser width, with its height capped to the
- * available viewport space and scrolling inside itself. When the space
- * below the trigger is too small it opens upward instead. */
-.cc-chooser-options {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% + var(--s2));
-  z-index: 1;
-  display: grid;
-  gap: var(--s2);
-  background: var(--surface);
-  border: 1px solid var(--ui);
-  border-radius: var(--card);
-  box-shadow: var(--lift);
-  padding: var(--s2);
-  max-height: min(60dvh, 24rem);
-  overflow-y: auto;
-}
-.cc-chooser-options--above {
-  top: auto;
-  bottom: calc(100% + var(--s2));
-}
+
+.cc-chooser-field,
+.cc-chooser-trigger,
 .cc-chooser-option {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--s2);
-  align-items: center;
-  text-align: left;
-  font: var(--body);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid transparent;
-  border-radius: var(--pill);
-  padding: 0 var(--s3) 0 var(--s2);
-  min-height: var(--target);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: pointer;
 }
-.cc-chooser-option[aria-checked="true"] {
-  background: var(--selected);
-  border-color: var(--primary);
-  color: var(--ink);
+
+.cc-chooser-field {
+  justify-content: space-between;
+}
+
+.cc-chooser-label {
+  display: block;
+}
+
+.cc-chooser-trigger,
+.cc-chooser-label,
+.cc-chooser-field {
   font: var(--label);
 }
+
+.cc-chooser-trigger,
+.cc-chooser-option {
+  max-inline-size: 100%;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--pill);
+  border: 1px solid var(--ui);
+  padding: 0 var(--s3);
+}
+
+.cc-chooser-trigger {
+  min-block-size: var(--action);
+}
+
+.cc-chooser-chevron {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--s2);
+  block-size: var(--s2);
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  margin: 0 var(--s1) var(--s1);
+  transform: rotate(45deg);
+}
+
+.cc-chooser-trigger[aria-expanded="true"] .cc-chooser-chevron {
+  margin: var(--s1) var(--s1) 0;
+  transform: rotate(225deg);
+}
+
+/* The menu overlays sibling cards; only its contents should scroll. */
+.cc-chooser-options {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--s2));
+  max-height: min(24rem, 60dvh);
+  overflow-y: auto;
+  padding: var(--s2);
+  display: grid;
+  gap: var(--s2);
+  border-radius: var(--card);
+  border: 1px solid var(--ui);
+  box-shadow: var(--lift);
+  background: var(--surface);
+}
+
+.cc-chooser-options--above {
+  inset-block: auto calc(100% + var(--s2));
+}
+
+.cc-chooser-option {
+  min-block-size: var(--target);
+  padding-left: var(--s2);
+  border-color: transparent;
+  font: var(--body);
+}
+
+.cc-chooser-option[aria-checked="true"] {
+  border-color: var(--primary);
+  font: var(--label);
+  background: var(--selected);
+}
+
 .cc-chooser-check {
   margin-left: auto;
 }

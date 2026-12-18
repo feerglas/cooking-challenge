@@ -1,81 +1,68 @@
-/*
- * The course card of doc-6 (TASK-14): a surface panel with 20 px
- * corners on the small solid offset shadow, as every mockup shows it -
- * a fieldset while the creator edits it, an article on the challenge
- * view. The vertical rhythm is the mockups' own: 8 px from the label
- * row to the name input, 16 px down to the count, 8 px to the chips,
- * 16 px to the Add ingredients toggle. Colocated with the component per
- * decision-4; tokens come from src/app/globals.css.
- */
 .cc-card {
-  padding: var(--s4);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  max-inline-size: 100%;
   border-radius: var(--card);
+  border: 1px solid var(--line);
   box-shadow: var(--lift);
-  max-width: 100%;
-}
-.cc-card-legend {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.cc-card-row {
-  margin-bottom: var(--s2);
-}
-.cc-card-label {
-  display: block;
-  font: var(--label);
-}
-.cc-card-title {
-  font: var(--title);
-  max-width: var(--measure);
-  overflow-wrap: anywhere;
-}
-.cc-card-count {
-  margin-top: var(--s4);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.cc-card-chips {
-  margin-top: var(--s2);
-}
-/* The error atom carries its own skin (src/components/ErrorMessage/);
-   only its place in the card's flow is laid out here. */
-.cc-card .cc-error {
-  margin-top: var(--s2);
-}
-.cc-card-toggle {
-  margin-top: var(--s4);
-}
-.cc-card-readonly .cc-card-chips {
-  margin-top: var(--s4);
-}
-.cc-card-readonly .cc-scene {
-  margin-bottom: var(--s4);
+  background: var(--surface);
+  padding: var(--s4);
 }
 
-/*
- * course-enter (doc-6): a card appended after the first render fades in
- * and rises 4 px. The page sets justAdded for exactly those cards, so
- * nothing animates on initial page load. It plays only with no
- * reduced-motion preference, and never delays the card itself.
- */
-@keyframes cc-course-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.cc-card-title {
+  overflow-wrap: anywhere;
+  max-inline-size: var(--measure);
+  font: var(--title);
+}
+
+.cc-card-legend {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
+.cc-card-label {
+  font: var(--label);
+  display: block;
+}
+
+.cc-card-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cc-card-row {
+  margin-block-end: var(--s2);
+}
+
+.cc-card .cc-error,
+.cc-card-chips {
+  margin-block-start: var(--s2);
+}
+
+.cc-card-toggle,
+.cc-card-count,
+.cc-card-readonly .cc-card-chips {
+  margin-block-start: var(--s4);
+}
+
+.cc-card-readonly .cc-scene {
+  margin-block-end: var(--s4);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes cc-course-enter {
+    0% {
+      transform: translateY(4px);
+      opacity: 0;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
   .cc-anim-course-enter {
-    animation: cc-course-enter 180ms cubic-bezier(0.2, 0, 0, 1);
+    animation: 180ms cubic-bezier(0.2, 0, 0, 1) cc-course-enter;
   }
 }

@@ -1,40 +1,45 @@
 .cc-site {
-  display: flex;
-  flex-direction: column;
   min-height: 100dvh;
-}
-.cc-site-content {
-  flex: 1;
-  padding: var(--s4) var(--gutter) var(--s12);
-}
-.cc-create-frame,
-.cc-create-header {
-  max-width: var(--cap);
-  margin-inline: auto;
-}
-.cc-create-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
+  flex-flow: column;
+}
+
+.cc-site-content {
+  padding: var(--s4) var(--gutter) var(--s12);
+  flex: 1;
+}
+
+.cc-create-header,
+.cc-create-frame {
+  margin-inline: auto;
+  max-width: var(--cap);
+}
+
+.cc-create-header {
+  margin-bottom: var(--s8);
   padding-bottom: var(--s4);
   border-bottom: 1px solid var(--line);
-  margin-bottom: var(--s8);
-}
-.cc-create-brand {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  max-width: 100%;
-  min-width: 0;
+  gap: var(--s2);
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cc-create-brand {
   min-height: var(--target);
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
   padding-block: var(--s2);
+  text-decoration: none;
+  color: var(--ink);
   font: var(--brand);
   letter-spacing: var(--tight);
-  color: var(--ink);
-  text-decoration: none;
-}
-.cc-create-brand em {
-  color: var(--primary);
+
+  & em {
+    color: var(--primary);
+  }
 }

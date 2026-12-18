@@ -1,68 +1,82 @@
 .cc-legal {
-  max-width: var(--measure);
   margin-inline: auto;
+  max-width: var(--measure);
   overflow-wrap: anywhere;
+
+  & h1 {
+    letter-spacing: var(--tight);
+    font: var(--heading);
+  }
+
+  & h2 {
+    font: var(--title);
+    scroll-margin-block-start: var(--s6);
+  }
+
+  & h3 {
+    color: var(--primary);
+    font: var(--label);
+    margin-block-start: var(--s6);
+  }
+
+  & :is(h1, h2, h3, p) + p {
+    margin-block-start: var(--s3);
+  }
+
+  & section + section {
+    border-top: 1px solid var(--line);
+    margin-top: var(--s6);
+    padding-top: var(--s6);
+  }
+
+  & nav {
+    margin-block: var(--s3) var(--s6);
+    column-gap: var(--s4);
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-block: var(--s2);
+    font: var(--label);
+    color: var(--primary);
+
+    &:hover {
+      color: var(--hover);
+    }
+  }
+
+  & a,
+  & :target {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  & :target {
+    text-decoration-color: var(--primary);
+  }
 }
+
 .cc-legal-draft {
   display: inline-block;
-  border-radius: var(--corner);
-  background: var(--selected);
-  padding: var(--s1) var(--s3);
   margin-bottom: var(--s4);
+  padding: var(--s1) var(--s3);
   font: var(--label);
+  background: var(--selected);
+  border-radius: var(--corner);
 }
-.cc-legal h1 {
-  font: var(--heading);
-  letter-spacing: var(--tight);
-}
-.cc-legal h2 {
-  scroll-margin-block-start: var(--s6);
-  font: var(--title);
-}
-.cc-legal h3 {
-  margin-block-start: var(--s6);
-  font: var(--label);
-  color: var(--primary);
-}
-.cc-legal :is(h1, h2, h3, p) + p {
-  margin-block-start: var(--s3);
-}
-.cc-legal nav {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--s4);
-  margin-block: var(--s3) var(--s6);
-}
-.cc-legal a {
-  min-height: var(--target);
-  padding-block: var(--s2);
-  display: flex;
-  align-items: center;
-  color: var(--primary);
-  font: var(--label);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.cc-legal a:hover {
-  color: var(--hover);
-}
-.cc-legal section + section {
-  margin-top: var(--s6);
-  padding-top: var(--s6);
-  border-top: 1px solid var(--line);
-}
-.cc-legal section a,
-.cc-legal-pending {
+
+.cc-legal-pending,
+.cc-legal section a {
   margin-top: var(--s4);
 }
+
 .cc-legal-pending {
-  border-inline-start: var(--s1) solid var(--ui);
   padding-inline-start: var(--s3);
-  color: var(--muted);
   font-style: normal;
-}
-.cc-legal :target {
-  text-decoration: underline;
-  text-decoration-color: var(--primary);
-  text-underline-offset: 0.18em;
+  color: var(--muted);
+  border-inline-start: var(--s1) solid var(--ui);
 }

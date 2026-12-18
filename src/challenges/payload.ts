@@ -1,8 +1,3 @@
-/**
- * The untrusted payload the create form posts in its hidden field. The
- * client sends a compact description of the courses it built; the
- * server action parses this strictly and never trusts the shapes.
- */
 export type IngredientInput =
   { kind: "catalogue"; slug: string } | { kind: "custom"; name: string };
 
@@ -14,91 +9,61 @@ export type CourseInput = {
   ingredients: IngredientInput[];
 };
 
-export type ChallengeInput = {
-  courses: CourseInput[];
-};
-
+export type ChallengeInput = { courses: CourseInput[] };
 export type ParsedChallengePayload =
   { ok: true; value: ChallengeInput } | { ok: false };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+function record(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
-function parseIngredient(value: unknown): IngredientInput | null {
-  if (!isRecord(value)) {
-    return null;
+// Reject the entire list on the first malformed item. Dropping individual
+// entries would change the indexes the form uses to display field errors.
+function list<T>(
+  value: unknown,
+  decode: (item: unknown) => T | null,
+): T[] | null {
+  if (!Array.isArray(value)) return null;
+  const items: T[] = [];
+  for (const raw of value) {
+    const item = decode(raw);
+    if (item === null) return null;
+    items.push(item);
   }
-  if (value.kind === "catalogue") {
-    if (typeof value.slug !== "string" || value.slug.trim() === "") {
-      return null;
-    }
-    return { kind: "catalogue", slug: value.slug };
-  }
-  if (value.kind === "custom") {
-    if (typeof value.name !== "string") {
-      return null;
-    }
-    return { kind: "custom", name: value.name };
+  return items;
+}
+
+function ingredient(value: unknown): IngredientInput | null {
+  if (!record(value)) return null;
+  const { kind, slug, name } = value;
+  if (kind === "custom" && typeof name === "string") return { kind, name };
+  if (kind === "catalogue" && typeof slug === "string" && slug.trim()) {
+    return { kind, slug };
   }
   return null;
 }
 
-function parseCourse(value: unknown): CourseInput | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  if (
-    typeof value.name !== "string" ||
-    typeof value.illustration !== "string"
-  ) {
-    return null;
-  }
-  if (!Array.isArray(value.ingredients)) {
-    return null;
-  }
-  const ingredients: IngredientInput[] = [];
-  for (const rawIngredient of value.ingredients) {
-    const ingredient = parseIngredient(rawIngredient);
-    if (!ingredient) {
-      return null;
-    }
-    ingredients.push(ingredient);
-  }
-  return {
-    name: value.name,
-    illustration: value.illustration,
-    ingredients,
-  };
+function course(value: unknown): CourseInput | null {
+  if (!record(value)) return null;
+  const { name, illustration } = value;
+  if (typeof name !== "string" || typeof illustration !== "string") return null;
+  const ingredients = list(value.ingredients, ingredient);
+  return ingredients && { name, illustration, ingredients };
 }
 
-/**
- * Parses the hidden `payload` field. A malformed document yields
- * `{ok: false}`; the action turns that into the localized generic
- * refusal and writes nothing. Shape checks here are structural only -
- * the action owns the product rules and their messages.
- */
+/** Decode only the form fields. The creation step checks their meaning. */
 export function parseChallengePayload(
   raw: FormDataEntryValue | null,
 ): ParsedChallengePayload {
-  if (typeof raw !== "string") {
-    return { ok: false };
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { ok: false };
-  }
-  if (!isRecord(parsed) || !Array.isArray(parsed.courses)) {
-    return { ok: false };
-  }
-  const courses: CourseInput[] = [];
-  for (const rawCourse of parsed.courses) {
-    const course = parseCourse(rawCourse);
-    if (!course) {
+  if (typeof raw === "string") {
+    let data: unknown;
+    try {
+      data = JSON.parse(raw);
+    } catch {
       return { ok: false };
     }
-    courses.push(course);
+    const courses = record(data) && list(data.courses, course);
+    if (courses) return { ok: true, value: { courses } };
   }
-  return { ok: true, value: { courses } };
+  return { ok: false };
 }

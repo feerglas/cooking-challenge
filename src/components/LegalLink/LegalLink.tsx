@@ -1,25 +1,26 @@
 "use client";
 
-import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useId } from "react";
 import "./LegalLink.css";
 
 export function LegalLink() {
-  const locale = useLocale();
-  const t = useTranslations("ui");
-  const hint = useId();
+  const description = useId();
+  const href = `/${useLocale()}/legal`;
+  const ui = useTranslations("ui");
+
   return (
     <footer className="cc-legal-footer">
       <a
-        href={`/${locale}/legal`}
-        target="_blank"
+        aria-describedby={description}
+        href={href}
         rel="noopener noreferrer"
-        aria-describedby={hint}
+        target="_blank"
       >
-        {t("legalLink")}
+        {ui("legalLink")}
       </a>
-      <span className="sr-only" id={hint}>
-        {t("newTabHint")}
+      <span id={description} className="sr-only">
+        {ui("newTabHint")}
       </span>
     </footer>
   );

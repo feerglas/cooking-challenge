@@ -1,15 +1,10 @@
-/*
- * The check glyph of doc-6 (TASK-13): a border-drawn mark in
- * currentColor, so state icons take the colour of the text they sit
- * beside. Its geometry lives here with the glyph component; the
- * animations that play on it belong to the consuming component.
- */
 .cc-check {
   display: inline-block;
+  vertical-align: baseline;
   width: 0.4375em;
   height: 0.8125em;
-  border: solid currentColor;
-  border-width: 0 0.125em 0.125em 0;
+  border: 0 solid currentColor;
+  border-right-width: 0.125em;
+  border-bottom-width: 0.125em;
   transform: rotate(45deg);
-  vertical-align: baseline;
 }

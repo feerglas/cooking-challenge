@@ -1,96 +1,82 @@
-import { getCatalogue, getChallengeByShareToken } from "../db";
-import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
+import { getChallengeByShareToken } from "../db";
 import type { Locale } from "../i18n/routing";
+import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
+import { ingredientLabels } from "./labels";
 import { isShareToken } from "./token-format";
 
 export type PrefillIngredient =
   | { kind: "catalogue"; slug: string; name: string }
   | { kind: "custom"; name: string };
 
-/** One stored course, ready for the create form. */
 export type PrefillCourse = {
   name: string;
   illustration: CharacterId;
   ingredients: PrefillIngredient[];
 };
 
-const isCharacter = (value: string): value is CharacterId =>
-  (CHARACTER_IDS as readonly string[]).includes(value);
-
-/** Return display data only. Removed and unknown records use the same path. */
-export async function readCourses(token: string, locale: Locale) {
-  if (!isShareToken(token)) {
-    return null;
-  }
+// A broken reference is an error on a shared page. For a copy, discard
+// the entire prefill so the creator can still start with an empty form.
+async function load(
+  token: string,
+  locale: Locale,
+  purpose: "display" | "prefill",
+) {
+  if (!isShareToken(token)) return null;
   const challenge = await getChallengeByShareToken(token);
-  if (!challenge || !challenge.courses.length) return null;
+  if (!challenge?.courses.length) return null;
 
-  const catalogue = await getCatalogue();
-  const names = new Map(
-    catalogue.ingredients.map(({ slug, names }) => [slug, names[locale]]),
-  );
-  return challenge.courses.map((course) => {
-    if (!isCharacter(course.illustrationId)) {
+  const labels = await ingredientLabels(locale);
+  const result: { index: number; course: PrefillCourse }[] = [];
+  for (const {
+    position,
+    name,
+    illustrationId,
+    ingredients,
+  } of challenge.courses) {
+    const illustration = CHARACTER_IDS.find((id) => id === illustrationId);
+    if (!illustration) {
+      if (purpose === "prefill") return null;
       throw new Error("Unavailable illustration");
     }
-    const ingredients = course.ingredients.map(({ catalogueSlug, name }) => {
-      const label = catalogueSlug === null ? name : names.get(catalogueSlug);
-      if (!label) throw new Error("Unavailable ingredient");
-      return label;
+    if (purpose === "prefill" && !ingredients.length) return null;
+
+    const resolved: PrefillIngredient[] = [];
+    for (const { catalogueSlug: slug, name: custom } of ingredients) {
+      const label = slug === null ? custom : labels.get(slug);
+      if (!label) {
+        if (purpose === "prefill") return null;
+        throw new Error("Unavailable ingredient");
+      }
+      resolved.push(
+        slug === null
+          ? { kind: "custom", name: label }
+          : { kind: "catalogue", slug, name: label },
+      );
+    }
+    result.push({
+      index: position,
+      course: { name, illustration, ingredients: resolved },
     });
-    return {
-      index: course.position,
-      name: course.name,
-      illustration: course.illustrationId,
-      ingredients,
-    };
-  });
+  }
+  return result;
 }
 
-/**
- * The create-screen prefill for `?from=<token>`. A token that does not
- * resolve, or a course the current catalogue cannot label, returns null
- * so the page shows the ordinary empty form. Nothing is written.
- */
+export async function readCourses(token: string, locale: Locale) {
+  const rows = await load(token, locale, "display");
+  return (
+    rows?.map(({ index, course }) => ({
+      index,
+      name: course.name,
+      illustration: course.illustration,
+      ingredients: course.ingredients.map(({ name }) => name),
+    })) ?? null
+  );
+}
+
 export async function readPrefill(
   token: string,
   locale: Locale,
 ): Promise<PrefillCourse[] | null> {
-  if (!isShareToken(token)) return null;
-  const challenge = await getChallengeByShareToken(token);
-  if (!challenge || !challenge.courses.length) return null;
-
-  const catalogue = await getCatalogue();
-  const names = new Map(
-    catalogue.ingredients.map(({ slug, names: localized }) => [
-      slug,
-      localized[locale],
-    ]),
-  );
-  const courses: PrefillCourse[] = [];
-  for (const course of challenge.courses) {
-    if (!isCharacter(course.illustrationId)) return null;
-    const ingredients: PrefillIngredient[] = [];
-    for (const ingredient of course.ingredients) {
-      if (ingredient.catalogueSlug === null) {
-        if (!ingredient.name) return null;
-        ingredients.push({ kind: "custom", name: ingredient.name });
-        continue;
-      }
-      const name = names.get(ingredient.catalogueSlug);
-      if (!name) return null;
-      ingredients.push({
-        kind: "catalogue",
-        slug: ingredient.catalogueSlug,
-        name,
-      });
-    }
-    if (!ingredients.length) return null;
-    courses.push({
-      name: course.name,
-      illustration: course.illustrationId,
-      ingredients,
-    });
-  }
-  return courses;
+  const rows = await load(token, locale, "prefill");
+  return rows?.map(({ course }) => course) ?? null;
 }

@@ -1,12 +1,13 @@
 import { defineRouting } from "next-intl/routing";
 
-export const routing = defineRouting({
-  // English is the locale a bare visit redirects to (decision-1).
-  locales: ["en", "de", "fr", "it"],
-  defaultLocale: "en",
-  localePrefix: "always",
-  localeDetection: false,
-  localeCookie: false,
-});
+const locales = ["en", "de", "fr", "it"] as const;
+export type Locale = (typeof locales)[number];
 
-export type Locale = (typeof routing.locales)[number];
+// The first language is also the destination of every unprefixed visit.
+export const routing = defineRouting({
+  locales,
+  defaultLocale: locales[0],
+  localePrefix: "always",
+  localeCookie: false,
+  localeDetection: false,
+});

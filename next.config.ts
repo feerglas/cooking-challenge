@@ -1,8 +1,6 @@
-import createNextIntlPlugin from "next-intl/plugin";
-import type { NextConfig } from "next";
+import intl from "next-intl/plugin";
 
-const nextConfig: NextConfig = {};
-
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
-
-export default withNextIntl(nextConfig);
+export default intl("./src/i18n/request.ts")({
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+});

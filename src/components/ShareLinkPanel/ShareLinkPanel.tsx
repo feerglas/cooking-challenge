@@ -1,80 +1,68 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-
-import { Button } from "../Button/Button";
-import { Check } from "../Check/Check";
-import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
-
+import { useEffect, useState } from "react";
+import { Button } from "@/components/Button/Button";
+import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
+import { Check } from "@/components/Check/Check";
 import "./ShareLinkPanel.css";
 
-/** The panel's announced state after the creator taps Copy link. */
-export type ShareCopyState = "ready" | "copied" | "failed";
-
 export interface ShareLinkPanelProps {
-  /**
-   * The finished link supplied by the challenge page; the
-   * panel never builds it. The URL is the challenge's only secret, so
-   * the block selects all on touch for the manual way out of a failed
-   * copy (doc-5).
-   */
   link: string;
 }
 
-/**
- * The share panel of the challenge view, just created (TASK-15):
- * presentational, the link arrives as a prop. Copying uses the
- * browser's clipboard and announces the outcome - Copied with its
- * check, or the failed message - through an aria-live polite region,
- * so a screen-reader user hears it without hunting for the change.
- */
-export function ShareLinkPanel({ link }: ShareLinkPanelProps) {
-  const t = useTranslations("ui");
-  const [copyState, setCopyState] = useState<ShareCopyState>("ready");
+export type ShareCopyState = "ready" | "failed" | "copied";
 
-  // Consume the redirect hint without navigating away from this panel.
-  // A reload or a URL copied from the address bar opens the recipient view.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("created") !== "1") return;
-    url.searchParams.delete("created");
-    window.history.replaceState(null, "", url);
-  }, []);
+// Keep this panel mounted, but make a reload show the recipient's view.
+function consumeCreationFlag() {
+  const address = new URL(window.location.href);
+  const query = address.searchParams;
+  if (query.get("created") === "1") {
+    query.delete("created");
+    window.history.replaceState(null, "", address);
+  }
+}
 
-  const copy = async () => {
+function CopyControl({ link }: ShareLinkPanelProps) {
+  const ui = useTranslations("ui");
+  const [result, setResult] = useState<ShareCopyState>("ready");
+
+  async function copyLink() {
     try {
       await navigator.clipboard.writeText(link);
-      setCopyState("copied");
+      setResult("copied");
     } catch {
-      setCopyState("failed");
+      setResult("failed");
     }
-  };
+  }
 
   return (
-    <aside className="cc-panel">
-      <h2 className="cc-panel-heading">{t("shareHeading")}</h2>
-      <p className="cc-panel-text">{t("shareBody")}</p>
-      <div className="cc-panel-url">{link}</div>
-      {/* The feedback line is announced, not only shown (doc-5). */}
-      <div aria-live="polite">
-        <Button variant="share" fullWidth onClick={copy}>
-          {copyState === "copied" ? (
-            <>
-              <span className="cc-anim-copy-confirm">
-                <Check />
-              </span>{" "}
-              {t("copied")}
-            </>
-          ) : (
-            t("copyLink")
-          )}
-        </Button>
-        {copyState === "failed" && (
-          <ErrorMessage>{t("copyFailed")}</ErrorMessage>
+    <div aria-live="polite">
+      <Button fullWidth variant="share" onClick={copyLink}>
+        {result === "copied" && (
+          <>
+            <span className="cc-anim-copy-confirm">
+              <Check />
+            </span>{" "}
+          </>
         )}
-      </div>
-      <p className="cc-panel-text">{t("shareKeep")}</p>
+        {result === "copied" ? ui("copied") : ui("copyLink")}
+      </Button>
+      {result === "failed" && <ErrorMessage>{ui("copyFailed")}</ErrorMessage>}
+    </div>
+  );
+}
+
+export function ShareLinkPanel({ link }: ShareLinkPanelProps) {
+  useEffect(consumeCreationFlag, []);
+  const ui = useTranslations("ui");
+  return (
+    <aside className="cc-panel">
+      <h2 className="cc-panel-heading">{ui("shareHeading")}</h2>
+      <p className="cc-panel-text">{ui("shareBody")}</p>
+      <div className="cc-panel-url">{link}</div>
+      <CopyControl link={link} />
+      <p className="cc-panel-text">{ui("shareKeep")}</p>
     </aside>
   );
 }

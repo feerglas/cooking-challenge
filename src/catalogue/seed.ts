@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
-
-import { upsertCatalogue } from "../db/index";
-
+import { upsertCatalogue } from "@/db";
 import {
   validateCatalogue,
-  type CatalogueIngredient,
   type IngredientCatalogue,
+  type CatalogueIngredient,
 } from "./ingredients";
 
 export const DEFAULT_CATALOGUE_URL = new URL(
@@ -18,61 +16,42 @@ export type GroupedCatalogueIngredients = {
   ingredients: CatalogueIngredient[];
 };
 
-/**
- * Groups ingredients under their category slug, in the category order
- * the file declares (TASK-20 AC #1). The validator has already proved
- * every category slug resolves; this preserves an explicit failure for
- * any caller that skipped validation.
- */
-export function groupIngredientsByCategory(
-  catalogue: IngredientCatalogue,
-): GroupedCatalogueIngredients[] {
-  const grouped = new Map<string, CatalogueIngredient[]>();
-  for (const category of catalogue.categories) {
-    grouped.set(category.slug, []);
-  }
-  for (const ingredient of catalogue.ingredients) {
-    const list = grouped.get(ingredient.categorySlug);
-    if (!list) {
+export function groupIngredientsByCategory({
+  categories,
+  ingredients,
+}: IngredientCatalogue): GroupedCatalogueIngredients[] {
+  const slugs = new Set(categories.map(({ slug }) => slug));
+  const groups = Map.groupBy(ingredients, ({ slug, categorySlug }) => {
+    if (!slugs.has(categorySlug)) {
       throw new Error(
-        `Ingredient "${ingredient.slug}" references unknown category "${ingredient.categorySlug}"`,
+        `Ingredient "${slug}" references unknown category "${categorySlug}"`,
       );
     }
-    list.push(ingredient);
-  }
-  return [...grouped.entries()].map(([categorySlug, ingredients]) => ({
+    return categorySlug;
+  });
+  return Array.from(slugs, (categorySlug) => ({
     categorySlug,
-    ingredients,
+    ingredients: groups.get(categorySlug) ?? [],
   }));
 }
 
-/**
- * Validates catalogue content and upserts it by slug (TASK-20). The
- * existing content validator owns the four-language contract: a
- * missing or blank locale fails before any write and names the slug and
- * locale, so the seed never falls back to another language.
- */
-export async function seedCatalogue(input: unknown): Promise<{
-  categories: number;
-  ingredients: number;
-}> {
-  const catalogue = validateCatalogue(input);
-  const ingredientsByCategory = groupIngredientsByCategory(catalogue);
+type SeedCounts = { categories: number; ingredients: number };
+
+export async function seedCatalogue(input: unknown): Promise<SeedCounts> {
+  const data = validateCatalogue(input);
   await upsertCatalogue({
-    categories: catalogue.categories,
-    ingredientsByCategory,
+    categories: data.categories,
+    ingredientsByCategory: groupIngredientsByCategory(data),
   });
   return {
-    categories: catalogue.categories.length,
-    ingredients: catalogue.ingredients.length,
+    categories: data.categories.length,
+    ingredients: data.ingredients.length,
   };
 }
 
-/** Reads a catalogue JSON file and seeds it. Defaults to the committed
- * `data/ingredients.json`; an explicit path lets tests use fixtures. */
 export async function seedCatalogueFromFile(
   file: string | URL = DEFAULT_CATALOGUE_URL,
-): Promise<{ categories: number; ingredients: number }> {
-  const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
-  return seedCatalogue(raw);
+): Promise<SeedCounts> {
+  const content = readFileSync(file, "utf8");
+  return seedCatalogue(JSON.parse(content));
 }

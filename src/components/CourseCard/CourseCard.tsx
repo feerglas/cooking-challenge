@@ -1,201 +1,173 @@
-import { useId } from "react";
 import { useTranslations } from "next-intl";
-
-import { Button } from "../Button/Button";
-import { CourseIllustration } from "../CourseIllustration/CourseIllustration";
-import { IngredientChip } from "../IngredientChip/IngredientChip";
-import {
-  IngredientPicker,
-  type IngredientCatalogueGroup,
-} from "../IngredientPicker/IngredientPicker";
+import { useId } from "react";
+import { Button } from "@/components/Button/Button";
+import { CourseIllustration } from "@/components/CourseIllustration/CourseIllustration";
 import {
   CourseIllustrationChooser,
   type IllustrationChoice,
-} from "../CourseIllustrationChooser/CourseIllustrationChooser";
-import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
-import { TextField } from "../TextField/TextField";
-import { CHARACTER_IDS, type CharacterId } from "../../illustrations/roster";
-
+} from "@/components/CourseIllustrationChooser/CourseIllustrationChooser";
+import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
+import { IngredientChip } from "@/components/IngredientChip/IngredientChip";
+import {
+  type IngredientCatalogueGroup,
+  IngredientPicker,
+} from "@/components/IngredientPicker/IngredientPicker";
+import { TextField } from "@/components/TextField/TextField";
+import { CHARACTER_IDS, type CharacterId } from "@/illustrations/roster";
 import "./CourseCard.css";
 
 export interface CourseCardProps {
-  /** The 1-based position of the course in the challenge. */
+  /** Courses are numbered starting at one. */
   index: number;
-  /** The course's name, exactly as the creator typed it. */
   name: string;
-  /** The course's ingredients, in the order they were chosen. */
   ingredients: readonly string[];
-
-  // The editable card's controls; the read-only card takes none of them.
-
-  /** True on the challenge view: the course as the recipient reads it. */
-  readOnly?: boolean;
-  /** Editable: the picker's catalogue, grouped by category, via props. */
-  catalogue?: readonly IngredientCatalogueGroup[];
-  /** Editable: whether the picker is expanded; a prop, not card state. */
-  pickerOpen?: boolean;
-  /** Editable: the creator changed the course's name. */
-  onNameChange?: (name: string) => void;
-  /** Editable: remove this course from the challenge. */
-  onRemoveCourse?: () => void;
-  /** Editable: expand or collapse the ingredient picker. */
-  onTogglePicker?: () => void;
-  /** A translated catalogue label may now coincide with a custom name. */
-  onRemoveIngredient?: (name: string, position: number) => void;
-  /** Editable: toggle a catalogue ingredient in this course. */
-  onToggleIngredient?: (name: string) => void;
-  /** Editable: add an ingredient of the creator's own. */
-  onAddCustomIngredient?: (name: string) => void;
-  /** Editable choice or the concrete character stored for a read-only course. */
   illustration?: IllustrationChoice;
-  /** The just-created view makes room for the share panel. */
+  readOnly?: boolean;
   compactIllustration?: boolean;
-  /** Editable: the roster the chooser offers, from the single source. */
-  illustrationRoster?: readonly CharacterId[];
-  /** Editable: the creator picked an illustration or returned to Auto. */
-  onPickIllustration?: (choice: IllustrationChoice) => void;
-  /** Editable: submit refused the course name (doc-5 field errors). */
-  nameError?: boolean;
-  /** Editable: the localized refusal message for the name, when supplied. */
-  nameErrorMessage?: string;
-  /** Editable: submit refused the course's ingredients (doc-5 field errors). */
-  ingredientError?: boolean;
-  /** Editable: the localized refusal message for the ingredients. */
-  ingredientErrorMessage?: string;
-  /** Editable: the card was appended after the first render (doc-6). */
   justAdded?: boolean;
+
+  nameError?: boolean;
+  nameErrorMessage?: string;
+  ingredientError?: boolean;
+  ingredientErrorMessage?: string;
+  catalogue?: readonly IngredientCatalogueGroup[];
+  pickerOpen?: boolean;
+  illustrationRoster?: readonly CharacterId[];
+
+  onRemoveCourse?: () => void;
+  onNameChange?: (name: string) => void;
+  onPickIllustration?: (choice: IllustrationChoice) => void;
+  onTogglePicker?: () => void;
+  onToggleIngredient?: (name: string) => void;
+  onAddCustomIngredient?: (name: string) => void;
+  /** The position disambiguates identical display names after translation. */
+  onRemoveIngredient?: (name: string, position: number) => void;
 }
 
-/**
- * One course of the challenge (TASK-14): presentational, everything
- * arrives through props. The editable card is a fieldset with the
- * visually hidden Course {n} legend, so the repeated labels stay
- * unambiguous; the read-only card is what the recipient reads on the
- * challenge view.
- */
-export function CourseCard({
-  index,
-  name,
-  ingredients,
-  readOnly = false,
-  catalogue,
-  pickerOpen = false,
-  onNameChange,
-  onRemoveCourse,
-  onTogglePicker,
-  onRemoveIngredient,
-  onToggleIngredient,
-  onAddCustomIngredient,
-  illustration = "auto",
-  compactIllustration = false,
-  illustrationRoster = CHARACTER_IDS,
-  onPickIllustration,
-  nameError = false,
-  nameErrorMessage,
-  ingredientError = false,
-  ingredientErrorMessage,
-  justAdded = false,
-}: CourseCardProps) {
-  const t = useTranslations("ui");
+const backgrounds = ["a", "b", "c"] as const;
 
-  const nameId = useId();
-  const nameErrorId = useId();
-  const ingredientErrorId = useId();
-  const limitReached = ingredients.length >= 5;
-  const nameErrorText = nameErrorMessage ?? t("courseNameError");
-  const ingredientErrorText =
-    ingredientErrorMessage ?? t("courseIngredientError");
+export function CourseCard(props: CourseCardProps) {
+  const { ingredients, readOnly, illustration = "auto" } = props;
+  const chips = (
+    <div className="cc-card-chips flex flex-wrap gap-2">
+      {ingredients.map((name, position) => (
+        <IngredientChip
+          name={name}
+          key={readOnly ? position : `${position}:${name}`}
+          mode={readOnly ? "readonly" : "removable"}
+          onRemove={
+            readOnly
+              ? undefined
+              : () => props.onRemoveIngredient?.(name, position)
+          }
+        />
+      ))}
+    </div>
+  );
 
-  // Always display the stored character, never resolve Auto on a read.
-  if (readOnly) {
+  if (!readOnly) {
     return (
-      <article className="cc-card cc-card-readonly">
-        {illustration !== "auto" && (
-          <CourseIllustration
-            id={illustration}
-            wash={(["a", "b", "c"] as const)[(index - 1) % 3]}
-            size={compactIllustration ? "panel" : "full"}
-          />
-        )}
-        <h2 className="cc-card-title">{name}</h2>
-        <div className="cc-card-chips flex flex-wrap gap-2">
-          {ingredients.map((ingredient, position) => (
-            <IngredientChip key={position} name={ingredient} mode="readonly" />
-          ))}
-        </div>
-      </article>
+      <CourseEditor {...props}>{ingredients.length > 0 && chips}</CourseEditor>
     );
   }
 
   return (
+    <article className="cc-card cc-card-readonly">
+      {illustration !== "auto" && (
+        <CourseIllustration
+          id={illustration}
+          size={props.compactIllustration ? "panel" : "full"}
+          wash={backgrounds[(props.index - 1) % backgrounds.length]}
+        />
+      )}
+      <h2 className="cc-card-title">{props.name}</h2>
+      {chips}
+    </article>
+  );
+}
+
+function CourseEditor({
+  children,
+  index,
+  name,
+  nameError,
+  nameErrorMessage,
+  ingredients,
+  ingredientError,
+  ingredientErrorMessage,
+  pickerOpen = false,
+  catalogue,
+  illustration = "auto",
+  illustrationRoster = CHARACTER_IDS,
+  justAdded,
+  ...events
+}: React.PropsWithChildren<CourseCardProps>) {
+  const ui = useTranslations("ui");
+  const input = useId();
+  const nameProblem = nameError ? `${input}-error` : undefined;
+  const selectionProblem = ingredientError ? `${input}-ingredients` : undefined;
+  const count = ingredients.length;
+
+  return (
     <fieldset
-      className={["cc-card", justAdded && "cc-anim-course-enter"]
-        .filter(Boolean)
-        .join(" ")}
+      className={justAdded ? "cc-card cc-anim-course-enter" : "cc-card"}
     >
       <legend className="cc-card-legend">
-        {t("courseLegend", { n: index })}
+        {ui("courseLegend", { n: index })}
       </legend>
       <div className="cc-card-row flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={nameId} className="cc-card-label">
-          {t("courseName")}
+        <label className="cc-card-label" htmlFor={input}>
+          {ui("courseName")}
         </label>
-        <Button variant="danger" onClick={onRemoveCourse}>
-          {t("removeCourse")}
+        <Button onClick={events.onRemoveCourse} variant="danger">
+          {ui("removeCourse")}
         </Button>
       </div>
       <TextField
-        id={nameId}
+        id={input}
+        placeholder={ui("courseNamePlaceholder")}
         value={name}
-        placeholder={t("courseNamePlaceholder")}
+        onChange={({ currentTarget }) =>
+          events.onNameChange?.(currentTarget.value)
+        }
+        aria-describedby={nameProblem}
         aria-invalid={nameError || undefined}
-        aria-describedby={nameError ? nameErrorId : undefined}
-        onChange={(event) => onNameChange?.(event.target.value)}
       />
-      {nameError && (
-        <ErrorMessage id={nameErrorId}>{nameErrorText}</ErrorMessage>
+      {nameProblem && (
+        <ErrorMessage id={nameProblem}>
+          {nameErrorMessage ?? ui("courseNameError")}
+        </ErrorMessage>
       )}
-      <p className="cc-card-count">{t("count", { n: ingredients.length })}</p>
-      {ingredients.length > 0 && (
-        <div className="cc-card-chips flex flex-wrap gap-2">
-          {ingredients.map((ingredient, position) => (
-            <IngredientChip
-              key={`${position}:${ingredient}`}
-              name={ingredient}
-              mode="removable"
-              onRemove={() => onRemoveIngredient?.(ingredient, position)}
-            />
-          ))}
-        </div>
-      )}
-      {ingredientError && (
-        <ErrorMessage id={ingredientErrorId}>
-          {ingredientErrorText}
+      <p className="cc-card-count">{ui("count", { n: count })}</p>
+      {children}
+      {selectionProblem && (
+        <ErrorMessage id={selectionProblem}>
+          {ingredientErrorMessage ?? ui("courseIngredientError")}
         </ErrorMessage>
       )}
       <Button
-        variant="secondary"
         className="cc-card-toggle"
+        variant="secondary"
+        onClick={events.onTogglePicker}
+        aria-describedby={selectionProblem}
         aria-expanded={pickerOpen}
-        aria-describedby={ingredientError ? ingredientErrorId : undefined}
-        onClick={onTogglePicker}
       >
-        {t("addIngredients")}{" "}
+        {ui("addIngredients")}{" "}
         <span aria-hidden="true">{pickerOpen ? "−" : "+"}</span>
       </Button>
-      {pickerOpen && catalogue && (
+      {catalogue && pickerOpen && (
         <IngredientPicker
-          catalogue={catalogue}
           selected={ingredients}
-          limitReached={limitReached}
-          onToggle={(name) => onToggleIngredient?.(name)}
-          onAddCustom={(name) => onAddCustomIngredient?.(name)}
+          limitReached={count >= 5}
+          catalogue={catalogue}
+          onAddCustom={(item) => events.onAddCustomIngredient?.(item)}
+          onToggle={(item) => events.onToggleIngredient?.(item)}
         />
       )}
       <CourseIllustrationChooser
-        roster={illustrationRoster}
         value={illustration}
-        onPick={(choice) => onPickIllustration?.(choice)}
+        roster={illustrationRoster}
+        onPick={(item) => events.onPickIllustration?.(item)}
       />
     </fieldset>
   );

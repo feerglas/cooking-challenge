@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-// Keep unknown URLs in the localized layout, including its legal navigation.
-export default function MissingPage() {
-  notFound();
+// Match here so an unknown path still inherits its language and navigation.
+export default function MissingPage(): never {
+  return notFound();
 }

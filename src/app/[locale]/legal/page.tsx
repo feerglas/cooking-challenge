@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
-
+import type { ComponentProps } from "react";
 import { LegalDocument } from "@/components/LegalDocument/LegalDocument";
-import { routing } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
+import {
+  activateLocale,
+  requireLocale,
+  type LocalizedRoute,
+} from "../page-locale";
 
-type Props = { params: Promise<{ locale: string }> };
+type LegalCopy = ComponentProps<typeof LegalDocument>["copy"];
 
-async function loadDocument({ params }: Props) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  const copy = (await import(`../../../../messages/legal/${locale}.json`))
-    .default;
-  return { locale, copy };
+async function legalCopy(language: Locale): Promise<LegalCopy> {
+  const { default: document } = await import(
+    `../../../../messages/legal/${language}.json`
+  );
+  return document;
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { copy } = await loadDocument(props);
-  return { title: copy.title, robots: { index: false, follow: false } };
+export async function generateMetadata({
+  params,
+}: LocalizedRoute): Promise<Metadata> {
+  const language = requireLocale((await params).locale);
+  const { title } = await legalCopy(language);
+  return { robots: { follow: false, index: false }, title };
 }
 
-export default async function LegalPage(props: Props) {
-  const { locale, copy } = await loadDocument(props);
-  setRequestLocale(locale);
-  return <LegalDocument copy={copy} />;
+export default async function LegalPage({ params }: LocalizedRoute) {
+  const language = activateLocale((await params).locale);
+  return <LegalDocument copy={await legalCopy(language)} />;
 }

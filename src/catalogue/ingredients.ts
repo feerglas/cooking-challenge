@@ -1,20 +1,8 @@
 import type { Locale } from "../i18n/routing";
 
-/** A category label or ingredient name in every interface language. */
 export type CatalogueNames = Record<Locale, string>;
-
-export type CatalogueCategory = {
-  slug: string;
-  names: CatalogueNames;
-};
-
-export type CatalogueIngredient = {
-  slug: string;
-  categorySlug: string;
-  names: CatalogueNames;
-};
-
-/** The contract of `data/ingredients.json` (decision-1, TASK-21). */
+export type CatalogueCategory = { slug: string; names: CatalogueNames };
+export type CatalogueIngredient = CatalogueCategory & { categorySlug: string };
 export type IngredientCatalogue = {
   categories: CatalogueCategory[];
   ingredients: CatalogueIngredient[];
@@ -26,7 +14,6 @@ export const CATALOGUE_LOCALES = [
   "fr",
   "it",
 ] as const satisfies readonly Locale[];
-
 export const CATALOGUE_LIMITS = {
   categories: { min: 8, max: 12 },
   ingredients: { min: 80, max: 120 },
@@ -34,208 +21,150 @@ export const CATALOGUE_LIMITS = {
   requiredCategories: ["vegetables", "fruits"],
 } as const;
 
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+type Fields = Record<string, unknown>;
+const isObject = (input: unknown): input is Fields =>
+  input !== null && typeof input === "object" && !Array.isArray(input);
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const isLocaleKey = (key: string): key is Locale =>
-  (CATALOGUE_LOCALES as readonly string[]).includes(key);
-
-const formatErrors = (errors: string[]): string =>
-  `Invalid ingredient catalogue:\n- ${errors.join("\n- ")}`;
-
-function checkSlug(
-  entry: Record<string, unknown>,
-  kind: string,
-  index: number,
+function unexpectedFields(
+  row: Fields,
+  allowed: readonly string[],
+  owner: string,
   errors: string[],
-): string | null {
-  const slug = entry.slug;
-  if (typeof slug !== "string" || !SLUG_PATTERN.test(slug)) {
-    errors.push(
-      `${kind} at index ${index} must have a stable slug of lowercase letters, digits and single hyphens`,
-    );
-    return null;
+) {
+  for (const key of Object.keys(row)) {
+    if (!allowed.includes(key))
+      errors.push(`${owner} has unexpected field "${key}"`);
   }
-  return slug;
 }
 
-function checkNames(
+function readNames(
   value: unknown,
   owner: string,
   errors: string[],
 ): CatalogueNames | null {
-  if (!isRecord(value)) {
+  if (!isObject(value)) {
     errors.push(`${owner} must have a names object with en, de, fr and it`);
     return null;
   }
 
-  let complete = true;
+  const names = { en: "", de: "", fr: "", it: "" };
   for (const key of Object.keys(value)) {
-    if (!isLocaleKey(key)) {
+    if (!Object.hasOwn(names, key))
       errors.push(`${owner} has unexpected locale "${key}"`);
-      complete = false;
-    }
   }
-
-  const names = {} as CatalogueNames;
   for (const locale of CATALOGUE_LOCALES) {
-    const name = value[locale];
-    if (typeof name !== "string" || name.trim() === "") {
+    const text = value[locale];
+    if (typeof text === "string" && text.trim()) {
+      names[locale] = text.trim();
+    } else {
       errors.push(`${owner} is missing a name for locale "${locale}"`);
-      complete = false;
-      continue;
     }
-    names[locale] = name.trim();
   }
-
-  return complete ? names : null;
+  return names;
 }
 
-/**
- * Validates the committed catalogue content without touching the
- * database or the seed (TASK-21 AC #5). Every problem is collected and
- * reported together, naming the offending slug and locale where known,
- * so a broken file can be repaired in one pass.
- */
+/** Field and slug rules are the same for both lists. Each has its own namespace. */
+function* entries(
+  rows: unknown[],
+  kind: "category" | "ingredient",
+  errors: string[],
+) {
+  const fields =
+    kind === "category" ? ["slug", "names"] : ["slug", "names", "categorySlug"];
+  const seen = new Set<string>();
+  for (const [index, row] of rows.entries()) {
+    if (!(index in rows)) continue;
+    const location = `${kind} at index ${index}`;
+    if (!isObject(row)) {
+      errors.push(`${location} must be an object`);
+      continue;
+    }
+    unexpectedFields(row, fields, location, errors);
+    const { slug } = row;
+    if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      errors.push(
+        `${location} must have a stable slug of lowercase letters, digits and single hyphens`,
+      );
+      yield { row, slug: null, owner: location };
+      continue;
+    }
+    if (seen.has(slug)) errors.push(`duplicate ${kind} slug "${slug}"`);
+    seen.add(slug);
+    yield { row, slug, owner: `${kind} "${slug}"` };
+  }
+}
+
+function invalid(errors: string[]) {
+  return new Error(`Invalid ingredient catalogue:\n- ${errors.join("\n- ")}`);
+}
+
+/** Report all content problems in file order before a seed can write any rows. */
 export function validateCatalogue(input: unknown): IngredientCatalogue {
-  if (!isRecord(input)) {
+  if (!isObject(input)) {
     throw new Error(
       "Invalid ingredient catalogue: expected an object with categories and ingredients arrays",
     );
   }
-
   const errors: string[] = [];
-  for (const key of Object.keys(input)) {
-    if (key !== "categories" && key !== "ingredients") {
-      errors.push(`catalogue has unexpected field "${key}"`);
-    }
-  }
-
-  const rawCategories = input.categories;
-  const rawIngredients = input.ingredients;
-  if (!Array.isArray(rawCategories)) {
+  unexpectedFields(input, ["categories", "ingredients"], "catalogue", errors);
+  const { categories: groups, ingredients: items } = input;
+  if (!Array.isArray(groups))
     errors.push("catalogue must have a categories array");
-  }
-  if (!Array.isArray(rawIngredients)) {
+  if (!Array.isArray(items))
     errors.push("catalogue must have an ingredients array");
-  }
-  if (!Array.isArray(rawCategories) || !Array.isArray(rawIngredients)) {
-    throw new Error(formatErrors(errors));
-  }
+  if (!Array.isArray(groups) || !Array.isArray(items)) throw invalid(errors);
 
-  if (
-    rawCategories.length < CATALOGUE_LIMITS.categories.min ||
-    rawCategories.length > CATALOGUE_LIMITS.categories.max
-  ) {
-    errors.push(
-      `catalogue has ${rawCategories.length} categories; expected ${CATALOGUE_LIMITS.categories.min} to ${CATALOGUE_LIMITS.categories.max}`,
-    );
-  }
-  if (
-    rawIngredients.length < CATALOGUE_LIMITS.ingredients.min ||
-    rawIngredients.length > CATALOGUE_LIMITS.ingredients.max
-  ) {
-    errors.push(
-      `catalogue has ${rawIngredients.length} ingredients; expected ${CATALOGUE_LIMITS.ingredients.min} to ${CATALOGUE_LIMITS.ingredients.max}`,
-    );
+  for (const [key, count] of [
+    ["categories", groups.length],
+    ["ingredients", items.length],
+  ] as const) {
+    const { min, max } = CATALOGUE_LIMITS[key];
+    if (count < min || count > max) {
+      errors.push(`catalogue has ${count} ${key}; expected ${min} to ${max}`);
+    }
   }
 
   const categories: CatalogueCategory[] = [];
-  const categorySlugs = new Set<string>();
-  rawCategories.forEach((entry, index) => {
-    if (!isRecord(entry)) {
-      errors.push(`category at index ${index} must be an object`);
-      return;
-    }
-    for (const key of Object.keys(entry)) {
-      if (key !== "slug" && key !== "names") {
-        errors.push(`category at index ${index} has unexpected field "${key}"`);
-      }
-    }
-
-    const slug = checkSlug(entry, "category", index, errors);
-    if (slug === null) {
-      return;
-    }
-    if (categorySlugs.has(slug)) {
-      errors.push(`duplicate category slug "${slug}"`);
-    } else {
-      categorySlugs.add(slug);
-    }
-
-    const names = checkNames(entry.names, `category "${slug}"`, errors);
-    if (names !== null) {
-      categories.push({ slug, names });
-    }
-  });
-
+  const counts = new Map<string, number>();
+  for (const { row, slug, owner } of entries(groups, "category", errors)) {
+    if (slug === null) continue;
+    counts.set(slug, 0);
+    const names = readNames(row.names, owner, errors);
+    if (names) categories.push({ slug, names });
+  }
   for (const slug of CATALOGUE_LIMITS.requiredCategories) {
-    if (!categorySlugs.has(slug)) {
+    if (!counts.has(slug))
       errors.push(`catalogue must include category "${slug}"`);
-    }
   }
 
   const ingredients: CatalogueIngredient[] = [];
-  const ingredientSlugs = new Set<string>();
-  const ingredientsPerCategory = new Map<string, number>();
-  rawIngredients.forEach((entry, index) => {
-    if (!isRecord(entry)) {
-      errors.push(`ingredient at index ${index} must be an object`);
-      return;
-    }
-    for (const key of Object.keys(entry)) {
-      if (key !== "slug" && key !== "categorySlug" && key !== "names") {
-        errors.push(
-          `ingredient at index ${index} has unexpected field "${key}"`,
-        );
-      }
-    }
-
-    const slug = checkSlug(entry, "ingredient", index, errors);
-    const owner =
-      slug === null ? `ingredient at index ${index}` : `ingredient "${slug}"`;
-    if (slug !== null) {
-      if (ingredientSlugs.has(slug)) {
-        errors.push(`duplicate ingredient slug "${slug}"`);
-      } else {
-        ingredientSlugs.add(slug);
-      }
-    }
-
-    const categoryRaw = entry.categorySlug;
-    let categorySlug: string | null = null;
-    if (typeof categoryRaw !== "string" || categoryRaw.trim() === "") {
+  for (const { row, slug, owner } of entries(items, "ingredient", errors)) {
+    const { categorySlug } = row;
+    if (typeof categorySlug !== "string" || !categorySlug.trim()) {
       errors.push(`${owner} must reference a category by its slug`);
-    } else if (!categorySlugs.has(categoryRaw)) {
-      errors.push(`${owner} references unknown category "${categoryRaw}"`);
     } else {
-      categorySlug = categoryRaw;
-      ingredientsPerCategory.set(
-        categoryRaw,
-        (ingredientsPerCategory.get(categoryRaw) ?? 0) + 1,
-      );
+      const count = counts.get(categorySlug);
+      if (count === undefined)
+        errors.push(`${owner} references unknown category "${categorySlug}"`);
+      else counts.set(categorySlug, count + 1);
     }
-
-    const names = checkNames(entry.names, owner, errors);
-    if (slug !== null && categorySlug !== null && names !== null) {
+    const names = readNames(row.names, owner, errors);
+    if (
+      slug &&
+      typeof categorySlug === "string" &&
+      counts.has(categorySlug) &&
+      names
+    ) {
       ingredients.push({ slug, categorySlug, names });
     }
-  });
-
-  for (const slug of categorySlugs) {
-    const count = ingredientsPerCategory.get(slug) ?? 0;
-    if (count < CATALOGUE_LIMITS.ingredientsPerCategory.min) {
+  }
+  const { min } = CATALOGUE_LIMITS.ingredientsPerCategory;
+  for (const [slug, count] of counts) {
+    if (count < min)
       errors.push(
-        `category "${slug}" has ${count} ingredients; at least ${CATALOGUE_LIMITS.ingredientsPerCategory.min} are required`,
+        `category "${slug}" has ${count} ingredients; at least ${min} are required`,
       );
-    }
   }
-
-  if (errors.length > 0) {
-    throw new Error(formatErrors(errors));
-  }
-
+  if (errors.length) throw invalid(errors);
   return { categories, ingredients };
 }

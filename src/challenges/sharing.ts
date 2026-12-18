@@ -1,19 +1,24 @@
 type Environment = Record<string, string | undefined>;
 
-/** Never derive a link from request headers or use the Preview SITE_URL. */
+/** Public links come from deployment configuration, never request headers. */
 export function shareOrigin(env: Environment = process.env): string | null {
-  const preview = env.VERCEL_ENV === "preview";
-  const raw = preview
-    ? env.VERCEL_URL && `https://${env.VERCEL_URL}`
-    : env.SITE_URL;
-  if (!raw) return null;
-  const url = URL.parse(raw);
-  if (!url || (raw !== url.origin && raw !== `${url.origin}/`)) return null;
+  const { VERCEL_ENV, VERCEL_URL, SITE_URL } = env;
+  let configured = SITE_URL;
+  if (VERCEL_ENV === "preview") {
+    if (!VERCEL_URL) return null;
+    configured = `https://${VERCEL_URL}`;
+  }
+  if (!configured) return null;
+
+  const url = URL.parse(configured);
+  if (!url || ![url.origin, `${url.origin}/`].includes(configured)) return null;
   if (url.protocol === "https:") return url.origin;
-  return !preview &&
-    env.VERCEL_ENV !== "production" &&
-    url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-    ? url.origin
-    : null;
+  if (
+    VERCEL_ENV === "production" ||
+    VERCEL_ENV === "preview" ||
+    url.protocol !== "http:"
+  )
+    return null;
+  const loopback = ["127.0.0.1", "[::1]", "localhost"];
+  return loopback.includes(url.hostname) ? url.origin : null;
 }

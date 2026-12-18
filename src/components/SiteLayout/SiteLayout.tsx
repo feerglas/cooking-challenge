@@ -1,22 +1,28 @@
-import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "../../i18n/navigation";
-import { LegalLink } from "../LegalLink/LegalLink";
-import { LocaleSwitcher } from "../LocaleSwitcher/LocaleSwitcher";
+import type { ReactNode } from "react";
+import { LegalLink } from "@/components/LegalLink/LegalLink";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
+import { Link } from "@/i18n/navigation";
 import "./SiteLayout.css";
 
+function SiteHeader() {
+  const ui = useTranslations("ui");
+  const language = useLocale();
+  return (
+    <header className="cc-create-header">
+      <Link className="cc-create-brand" locale={language} href="/">
+        {ui("brandLead")} <em>{ui("brandTail")}</em>
+      </Link>
+      <LocaleSwitcher />
+    </header>
+  );
+}
+
 export function SiteLayout({ children }: { children: ReactNode }) {
-  const locale = useLocale();
-  const t = useTranslations("ui");
   return (
     <div className="cc-site">
       <div className="cc-site-content">
-        <header className="cc-create-header">
-          <Link href="/" locale={locale} className="cc-create-brand">
-            {t("brandLead")} <em>{t("brandTail")}</em>
-          </Link>
-          <LocaleSwitcher />
-        </header>
+        <SiteHeader />
         <main className="cc-create-frame">{children}</main>
       </div>
       <LegalLink />

@@ -1,66 +1,59 @@
 import type { ComponentType, SVGProps } from "react";
 
+import { AppleIllustration as apple } from "./apple";
+import { AvocadoIllustration as avocado } from "./avocado";
+import { BasilIllustration as basil } from "./basil";
+import { BerryIllustration as berry } from "./berry";
+import { BowlIllustration as bowl } from "./bowl";
+import { BroccoliIllustration as broccoli } from "./broccoli";
+import { CarrotIllustration as carrot } from "./carrot";
+import { CherriesIllustration as cherries } from "./cherries";
+import { CroissantIllustration as croissant } from "./croissant";
+import { CupcakeIllustration as cupcake } from "./cupcake";
+import { DumplingIllustration as dumpling } from "./dumpling";
+import { EggIllustration as egg } from "./egg";
+import { GarlicIllustration as garlic } from "./garlic";
+import { KettleIllustration as kettle } from "./kettle";
+import { LemonIllustration as lemon } from "./lemon";
+import { MelonIllustration as melon } from "./melon";
+import { MushroomIllustration as mushroom } from "./mushroom";
+import { PancakesIllustration as pancakes } from "./pancakes";
+import { PearIllustration as pear } from "./pear";
+import { PeasIllustration as peas } from "./peas";
+import { PotIllustration as pot } from "./pot";
 import type { CharacterId } from "./roster";
+import { TacoIllustration as taco } from "./taco";
+import { ToastIllustration as toast } from "./toast";
+import { TomatoIllustration as tomato } from "./tomato";
 
-import { AppleIllustration } from "./apple";
-import { AvocadoIllustration } from "./avocado";
-import { BasilIllustration } from "./basil";
-import { BerryIllustration } from "./berry";
-import { BowlIllustration } from "./bowl";
-import { BroccoliIllustration } from "./broccoli";
-import { CarrotIllustration } from "./carrot";
-import { CherriesIllustration } from "./cherries";
-import { CroissantIllustration } from "./croissant";
-import { CupcakeIllustration } from "./cupcake";
-import { DumplingIllustration } from "./dumpling";
-import { EggIllustration } from "./egg";
-import { GarlicIllustration } from "./garlic";
-import { KettleIllustration } from "./kettle";
-import { LemonIllustration } from "./lemon";
-import { MelonIllustration } from "./melon";
-import { MushroomIllustration } from "./mushroom";
-import { PancakesIllustration } from "./pancakes";
-import { PearIllustration } from "./pear";
-import { PeasIllustration } from "./peas";
-import { PotIllustration } from "./pot";
-import { TacoIllustration } from "./taco";
-import { ToastIllustration } from "./toast";
-import { TomatoIllustration } from "./tomato";
+export { CHARACTER_IDS, type CharacterId } from "./roster";
 
-/**
- * The registry beside the roster (decision-3): ids to components, for
- * consumers that render. It stays in its own module so the roster
- * remains importable with no artwork at all.
- */
-export const ILLUSTRATION_REGISTRY: Record<
-  CharacterId,
-  ComponentType<SVGProps<SVGSVGElement>>
-> = {
-  apple: AppleIllustration,
-  avocado: AvocadoIllustration,
-  basil: BasilIllustration,
-  berry: BerryIllustration,
-  bowl: BowlIllustration,
-  broccoli: BroccoliIllustration,
-  carrot: CarrotIllustration,
-  cherries: CherriesIllustration,
-  croissant: CroissantIllustration,
-  cupcake: CupcakeIllustration,
-  dumpling: DumplingIllustration,
-  egg: EggIllustration,
-  garlic: GarlicIllustration,
-  kettle: KettleIllustration,
-  lemon: LemonIllustration,
-  melon: MelonIllustration,
-  mushroom: MushroomIllustration,
-  pancakes: PancakesIllustration,
-  pear: PearIllustration,
-  peas: PeasIllustration,
-  pot: PotIllustration,
-  taco: TacoIllustration,
-  toast: ToastIllustration,
-  tomato: TomatoIllustration,
+type Drawing = ComponentType<SVGProps<SVGSVGElement>>;
+
+// Course cards render synchronously, and the chooser displays the entire set.
+export const ILLUSTRATION_REGISTRY: Record<CharacterId, Drawing> = {
+  apple,
+  avocado,
+  basil,
+  berry,
+  bowl,
+  broccoli,
+  carrot,
+  cherries,
+  croissant,
+  cupcake,
+  dumpling,
+  egg,
+  garlic,
+  kettle,
+  lemon,
+  melon,
+  mushroom,
+  pancakes,
+  pear,
+  peas,
+  pot,
+  taco,
+  toast,
+  tomato,
 };
-
-export type { CharacterId };
-export { CHARACTER_IDS } from "./roster";

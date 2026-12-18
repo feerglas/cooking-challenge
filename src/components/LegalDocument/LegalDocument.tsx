@@ -1,11 +1,87 @@
-import type en from "../../../messages/legal/en.json";
+import { Fragment } from "react";
+import type english from "../../../messages/legal/en.json";
 import "./LegalDocument.css";
 
-// Stable fragment IDs across languages: the switcher preserves the hash.
-const sections = ["privacy", "notice", "liability", "safety"] as const;
+type Copy = typeof english;
 
-export function LegalDocument({ copy }: { copy: typeof en }) {
-  const { privacy, notice, liability, safety } = copy;
+const topics = [
+  { heading: "visit", body: ["network", "language"] },
+  { heading: "create", body: ["input", "saved", "sharing", "abuse"] },
+  { heading: "retention", body: ["copies"], pending: ["review", "transfers"] },
+  { heading: "rights", body: ["contact", "access"] },
+  { heading: "object", body: ["objection"], pending: ["scope"] },
+] as const;
+
+function Privacy({ text }: { text: Copy["privacy"] }) {
+  return (
+    <>
+      {topics.map((topic) => (
+        <Fragment key={topic.heading}>
+          <h3>{text[topic.heading]}</h3>
+          {topic.body.map((key) => (
+            <p key={key}>{text[key]}</p>
+          ))}
+          {"pending" in topic &&
+            topic.pending.map((key) => (
+              <p key={key} className="cc-legal-pending">
+                {text[key]}
+              </p>
+            ))}
+        </Fragment>
+      ))}
+      <a
+        referrerPolicy="no-referrer"
+        href="https://www.edoeb.admin.ch/en/submitting-a-complaint"
+      >
+        {text.authority}
+      </a>
+    </>
+  );
+}
+
+export function LegalDocument({ copy }: { copy: Copy }) {
+  const { notice, safety, liability } = copy;
+  // The table of contents and the headings share locale-independent anchors.
+  const sections = [
+    { id: "privacy", content: <Privacy text={copy.privacy} /> },
+    {
+      id: "notice",
+      content: (
+        <>
+          <p>{notice.operator}</p>
+          <h3>{notice.report}</h3>
+          <p>{notice.instructions}</p>
+          <address className="cc-legal-pending">
+            <p>{notice.name}</p>
+            <p>{notice.email}</p>
+            <p>{notice.address}</p>
+          </address>
+        </>
+      ),
+    },
+    {
+      id: "liability",
+      content: (
+        <>
+          <p>{liability.limits}</p>
+          <p>{liability.law}</p>
+        </>
+      ),
+    },
+    {
+      id: "safety",
+      content: (
+        <>
+          <p>
+            <strong>{safety.priority}</strong>
+          </p>
+          <p>{safety.allergy}</p>
+          <p>{safety.hygiene}</p>
+        </>
+      ),
+    },
+  ] as const;
+
   return (
     <article className="cc-legal">
       <header>
@@ -13,72 +89,21 @@ export function LegalDocument({ copy }: { copy: typeof en }) {
         <h1>{copy.title}</h1>
         <p>{copy.intro}</p>
       </header>
-      <nav id="contents" aria-label={copy.contents}>
-        {sections.map((id) => (
-          <a key={id} href={`#${id}`}>
+      <nav aria-label={copy.contents} id="contents">
+        {sections.map(({ id }) => (
+          <a href={`#${id}`} key={id}>
             {copy[id].title}
           </a>
         ))}
       </nav>
-      <section aria-labelledby="privacy">
-        <h2 id="privacy" tabIndex={-1}>
-          {privacy.title}
-        </h2>
-        <h3>{privacy.visit}</h3>
-        <p>{privacy.network}</p>
-        <p>{privacy.language}</p>
-        <h3>{privacy.create}</h3>
-        <p>{privacy.input}</p>
-        <p>{privacy.saved}</p>
-        <p>{privacy.sharing}</p>
-        <p>{privacy.abuse}</p>
-        <h3>{privacy.retention}</h3>
-        <p>{privacy.copies}</p>
-        <p className="cc-legal-pending">{privacy.review}</p>
-        <p className="cc-legal-pending">{privacy.transfers}</p>
-        <h3>{privacy.rights}</h3>
-        <p>{privacy.contact}</p>
-        <p>{privacy.access}</p>
-        <h3>{privacy.object}</h3>
-        <p>{privacy.objection}</p>
-        <p className="cc-legal-pending">{privacy.scope}</p>
-        <a
-          href="https://www.edoeb.admin.ch/en/submitting-a-complaint"
-          referrerPolicy="no-referrer"
-        >
-          {privacy.authority}
-        </a>
-      </section>
-      <section aria-labelledby="notice">
-        <h2 id="notice" tabIndex={-1}>
-          {notice.title}
-        </h2>
-        <p>{notice.operator}</p>
-        <h3>{notice.report}</h3>
-        <p>{notice.instructions}</p>
-        <address className="cc-legal-pending">
-          <p>{notice.name}</p>
-          <p>{notice.email}</p>
-          <p>{notice.address}</p>
-        </address>
-      </section>
-      <section aria-labelledby="liability">
-        <h2 id="liability" tabIndex={-1}>
-          {liability.title}
-        </h2>
-        <p>{liability.limits}</p>
-        <p>{liability.law}</p>
-      </section>
-      <section aria-labelledby="safety">
-        <h2 id="safety" tabIndex={-1}>
-          {safety.title}
-        </h2>
-        <p>
-          <strong>{safety.priority}</strong>
-        </p>
-        <p>{safety.allergy}</p>
-        <p>{safety.hygiene}</p>
-      </section>
+      {sections.map(({ id, content }) => (
+        <section key={id} aria-labelledby={id}>
+          <h2 tabIndex={-1} id={id}>
+            {copy[id].title}
+          </h2>
+          {content}
+        </section>
+      ))}
     </article>
   );
 }

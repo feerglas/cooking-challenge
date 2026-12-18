@@ -1,17 +1,14 @@
 import { randomInt } from "node:crypto";
-
 import { CHARACTER_IDS, type CharacterId } from "../illustrations/roster";
 
-/** True when an untrusted string names one of the shipped characters. */
+const shipped = new Set<string>(CHARACTER_IDS);
+
 export function isShippedCharacterId(value: string): value is CharacterId {
-  return (CHARACTER_IDS as readonly string[]).includes(value);
+  return shipped.has(value);
 }
 
-/**
- * Picks one concrete character for a course left on Auto (TASK-25
- * AC #10). The choice is made once inside the creation write and then
- * stored; no later code path re-picks or updates it.
- */
+/** Resolve Auto once, before passing the course to storage. */
 export function pickAutoCharacter(): CharacterId {
-  return CHARACTER_IDS[randomInt(CHARACTER_IDS.length)];
+  const index = randomInt(CHARACTER_IDS.length);
+  return CHARACTER_IDS[index];
 }

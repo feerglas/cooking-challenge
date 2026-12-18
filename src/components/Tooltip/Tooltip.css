@@ -1,56 +1,63 @@
 .cc-tooltip {
-  display: inline-flex;
-  vertical-align: middle;
   position: relative;
   flex: none;
+  display: inline-flex;
+  vertical-align: middle;
+
+  & button,
+  & button span {
+    display: grid;
+    place-items: center;
+    border-radius: var(--pill);
+  }
+
+  & button {
+    height: var(--target);
+    width: var(--target);
+    cursor: pointer;
+    color: var(--primary);
+
+    &:is(:focus-visible, :hover) {
+      background: var(--subtle);
+    }
+
+    & span {
+      height: var(--s6);
+      width: var(--s6);
+      font: var(--label);
+      line-height: 1;
+      border: var(--ring) solid currentColor;
+    }
+  }
 }
-.cc-tooltip button {
-  display: grid;
-  place-items: center;
-  width: var(--target);
-  height: var(--target);
-  color: var(--primary);
-  cursor: pointer;
-  border-radius: var(--pill);
-}
-.cc-tooltip button span {
-  display: grid;
-  place-items: center;
-  width: var(--s6);
-  height: var(--s6);
-  border: var(--ring) solid currentColor;
-  border-radius: var(--pill);
-  font: var(--label);
-  line-height: 1;
-}
-.cc-tooltip button:is(:hover, :focus-visible) {
-  background: var(--subtle);
-}
+
 .cc-tooltip-panel {
   position: absolute;
-  z-index: 2;
   top: 100%;
+  z-index: 2;
   width: max-content;
   max-width: calc(100vw - 2 * var(--s3));
-  /* Padding keeps the path between trigger and tooltip hoverable. */
+  /* Padding bridges the gap for the pointer as it enters the text. */
   padding-block-start: var(--s1);
+
+  & > span {
+    display: block;
+    max-width: 36rem;
+    padding: var(--s3) var(--s4);
+    border-radius: var(--corner);
+    background: var(--ink);
+    color: var(--page);
+    font: var(--body);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    text-align: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
+
 .cc-tooltip-above {
-  top: auto;
   bottom: 100%;
+  top: auto;
   padding-block: 0 var(--s1);
-}
-.cc-tooltip-panel > span {
-  display: block;
-  max-width: 36rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--ink);
-  color: var(--page);
-  font: var(--body);
-  text-align: start;
-  white-space: pre-line;
-  padding: var(--s3) var(--s4);
-  border-radius: var(--corner);
-  overflow-wrap: anywhere;
 }

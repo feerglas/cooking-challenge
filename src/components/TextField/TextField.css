@@ -1,26 +1,22 @@
-/*
- * The input skin of doc-6 (TASK-14): ui edge, 8 px corners, body type
- * on the surface, muted placeholder, and the error edge when the input
- * is marked invalid. Colocated with the component per decision-4;
- * tokens come from src/app/globals.css.
- */
 .cc-input {
   display: block;
-  font: var(--body);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--ui);
-  border-radius: var(--corner);
-  padding: var(--s2) var(--s3);
-  min-height: var(--action);
   width: 100%;
   max-width: 100%;
+  min-height: var(--action);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--corner);
+  border: 1px solid var(--ui);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--body);
   overflow-wrap: anywhere;
-}
-.cc-input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-.cc-input[aria-invalid="true"] {
-  border-color: var(--error);
+
+  &[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+
+  &::placeholder {
+    opacity: 1;
+    color: var(--muted);
+  }
 }

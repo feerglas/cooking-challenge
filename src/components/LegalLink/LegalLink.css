@@ -1,19 +1,21 @@
 .cc-legal-footer {
-  padding: var(--s4) var(--gutter) var(--s8);
-  text-align: center;
   border-top: 1px solid var(--line);
-}
-.cc-legal-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target);
-  font: var(--body);
-  font-size: 0.875rem;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  overflow-wrap: anywhere;
-}
-.cc-legal-footer a:hover {
-  color: var(--hover);
+  text-align: center;
+  padding: var(--s4) var(--gutter) var(--s8);
+
+  & a {
+    display: inline-flex;
+    min-height: var(--target);
+    align-items: center;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font: var(--body);
+    font-size: 0.875rem;
+    text-underline-offset: 0.18em;
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--hover);
+    }
+  }
 }
