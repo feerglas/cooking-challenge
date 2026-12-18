@@ -1,10 +1,10 @@
 ---
-id: DRAFT-22
+id: TASK-47
 title: Run GitHub Actions workflows only for trusted same-repository pull requests
-status: Draft
+status: In Review
 assignee: []
 created_date: '2026-12-15T15:26:21Z'
-updated_date: '2026-12-16T11:16:19Z'
+updated_date: '2026-12-17T15:55:41Z'
 labels:
   - security
   - infrastructure
@@ -43,30 +43,36 @@ References: GitHub Actions workflow syntax for job conditions, contexts and secu
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 For pull requests, every job in `.github/workflows/ci.yml` runs only when the guard matches both the head repository this repository (`github.event.pull_request.head.repo.full_name == github.repository`) and the author association `OWNER`, `MEMBER` or `COLLABORATOR` via `github.event.pull_request.author_association`, while non-pull-request events such as pushes to `main` pass the guard via `github.event_name != 'pull_request'`
-- [ ] #2 A pull request from a fork that leaves `.github/workflows/` unchanged, or from an author association outside `OWNER`, `MEMBER` and `COLLABORATOR`, executes no workflow job step and provisions no runner; every job, including `checks` and `seed-catalogue`, is skipped and no workflow secret such as `PREVIEW_DATABASE_URL` is made available
-- [ ] #3 A pull request from a branch in this repository authored by an `OWNER`, `MEMBER` or `COLLABORATOR` still runs `checks` and the preview `seed-catalogue` job as before
-- [ ] #4 A push to `main` is unchanged: `checks` and the production `seed-catalogue` job still run with the same commands and secrets
-- [ ] #5 A workflow contract test in `scripts/toolchain.test.mjs` discovers every top-level job under `jobs:` in `.github/workflows/` and asserts each carries the full guard, and evaluates the job conditions for a fork pull request, a same-repository pull request from an untrusted association, a trusted same-repository pull request and a push to `main`; the two TASK-27 assertions that the job has no `if:` and that the whole job contains no `||` or `secrets...&&` fallback are updated as the deliberate ticketed behaviour change so the no-fallback intent stays enforced by scoping to the seed steps while keeping both assertions, rather than deleted silently
-- [ ] #6 The workflow does not use `pull_request_target` or any other base-repository trigger that would give untrusted pull-request code access to secrets, keeps `permissions: contents: read`, and contract tests assert both that no workflow uses `pull_request_target` and that this permission remains
-- [ ] #7 decision-1 gains new dated amendments in each section that states the workflow seeds on pull requests — Context, Environment variables and Database and migrations — recording that GitHub Actions workflows run only for trusted same-repository pull requests and never for fork pull requests; the Context amendment explicitly supersedes the TASK-27 sentence "fork pull requests receive no repository secrets, so their preview seed step is skipped while the checks still run" with fork pull requests run no job, and all other text in each section stands; README (including the hosted-seeding and deployment passages) states the restriction and that fork pull requests run no job steps
-- [ ] #8 Automated workflow contract tests pass and the full test suite, lint, format check, type check and build remain green
+- [x] #1 For pull requests, every job in `.github/workflows/ci.yml` runs only when the guard matches both the head repository this repository (`github.event.pull_request.head.repo.full_name == github.repository`) and the author association `OWNER`, `MEMBER` or `COLLABORATOR` via `github.event.pull_request.author_association`, while non-pull-request events such as pushes to `main` pass the guard via `github.event_name != 'pull_request'`
+- [x] #2 A pull request from a fork that leaves `.github/workflows/` unchanged, or from an author association outside `OWNER`, `MEMBER` and `COLLABORATOR`, executes no workflow job step and provisions no runner; every job, including `checks` and `seed-catalogue`, is skipped and no workflow secret such as `PREVIEW_DATABASE_URL` is made available
+- [x] #3 A pull request from a branch in this repository authored by an `OWNER`, `MEMBER` or `COLLABORATOR` still runs `checks` and the preview `seed-catalogue` job as before
+- [x] #4 A push to `main` is unchanged: `checks` and the production `seed-catalogue` job still run with the same commands and secrets
+- [x] #5 A workflow contract test in `scripts/toolchain.test.mjs` discovers every top-level job under `jobs:` in `.github/workflows/` and asserts each carries the full guard, and evaluates the job conditions for a fork pull request, a same-repository pull request from an untrusted association, a trusted same-repository pull request and a push to `main`; the two TASK-27 assertions that the job has no `if:` and that the whole job contains no `||` or `secrets...&&` fallback are updated as the deliberate ticketed behaviour change so the no-fallback intent stays enforced by scoping to the seed steps while keeping both assertions, rather than deleted silently
+- [x] #6 The workflow does not use `pull_request_target` or any other base-repository trigger that would give untrusted pull-request code access to secrets, keeps `permissions: contents: read`, and contract tests assert both that no workflow uses `pull_request_target` and that this permission remains
+- [x] #7 decision-1 gains new dated amendments in each section that states the workflow seeds on pull requests — Context, Environment variables and Database and migrations — recording that GitHub Actions workflows run only for trusted same-repository pull requests and never for fork pull requests; the Context amendment explicitly supersedes the TASK-27 sentence "fork pull requests receive no repository secrets, so their preview seed step is skipped while the checks still run" with fork pull requests run no job, and all other text in each section stands; README (including the hosted-seeding and deployment passages) states the restriction and that fork pull requests run no job steps
+- [x] #8 Automated workflow contract tests pass and the full test suite, lint, format check, type check and build remain green
 - [ ] #9 Pre-acceptance live evidence shows all jobs skipped with no runner or logs on a scratch fork pull request from a second GitHub account that leaves `.github/workflows/` unchanged, after a maintainer clicks "Approve workflows to run" on its workflow run, while a trusted same-repository pull request runs `checks` and the preview `seed-catalogue`; the ticket records who opened the fork PR and when, distinguishes that evidence from the workflow-editing residual-risk case, and verifies and records the push-to-main run after merge while the contract test covers the push-to-main condition
-- [ ] #10 The Product Owner GitHub Actions setting "Approval for running fork pull request workflows from contributors" is set to "Require approval for all external contributors" before acceptance, the ticket records the Product Owner confirmation without secrets, and the residual risk that a maintainer must never approve a fork pull request modifying `.github/workflows/` is recorded with the Product Owner as owner
+- [x] #10 The Product Owner GitHub Actions setting "Approval for running fork pull request workflows from contributors" is set to "Require approval for all external contributors" before acceptance, the ticket records the Product Owner confirmation without secrets, and the residual risk that a maintainer must never approve a fork pull request modifying `.github/workflows/` is recorded with the Product Owner as owner
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 All acceptance criteria are met and checked off
-- [ ] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
-- [ ] #3 Lint, format, type checks and build pass
+- [x] #2 Automated tests cover the change and the full test suite passes; no test or check was weakened to get there
+- [x] #3 Lint, format, type checks and build pass
 - [ ] #4 Interface components have Storybook stories at every viewport in doc-4, in all four locales, with rendering and accessibility checks passing
 - [ ] #5 Independent reviews resolved, then tech-lead delivery review including doc-7 (small: reviewer and developer completeness check); verify applicable holds before merge
-- [ ] #6 No secrets or credentials added; new dependencies justified in the ticket
-- [ ] #7 Affected documentation and decision records updated
-- [ ] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
+- [x] #6 No secrets or credentials added; new dependencies justified in the ticket
+- [x] #7 Affected documentation and decision records updated
+- [x] #8 Final summary written, with evidence for each acceptance criterion, how to try the result and any approved mockup with its matching page or story; leftover work filed as new tickets
 - [ ] #9 Accepted by the Product Owner
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Job guards are on ci.yml and privacy-cleanup.yml. checks also allows dependabot[bot] because TASK-49 is in this same branch. AC #9 still needs a scratch fork run.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -212,4 +218,22 @@ created: 2026-12-16T11:16:19Z
 doc-7 20261216-01/F2 — Before DRAFT-22 is declared ready or promoted: obtain fresh tech-lead full-spec verification of the current revision after the 15:55 fixes and 15:58 GitHub setting confirmation, rechecked against merged TASK-27 and current scripts/toolchain.test.mjs.
 
 ---
+
+created: 2026-12-17T15:55:41Z
+
+---
+
+PO asked on 17 Dec 2026 to implement TASK-47 with TASK-46, TASK-48 and TASK-49 on one branch and to waive specialist reviews. AC #10 setting confirmation remains the 15 Dec 2026 chat record.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: a pull request runs a job only when the head repository is this one and the author association is OWNER, MEMBER or COLLABORATOR, or the event is not a pull request. checks also runs for dependabot[bot] (TASK-49). seed-catalogue does not. decision-1 and the README say fork pull requests run no job. The fork-approval setting was already confirmed on 15 Dec 2026.
+
+Evidence: scripts/toolchain.test.mjs evaluates a fork, an untrusted same-repository author, OWNER, MEMBER, COLLABORATOR, a push to main, Dependabot and a records-only update. No workflow uses pull_request_target. permissions stay contents: read. AC #9 is open: there is no scratch fork pull request from a second account yet. npm test 346/346, node --test scripts/ 79/79, lint, typecheck, format:check and build passed.
+
+Try it: on this pull request, Actions should run checks and the preview seed. On a fork that leaves .github/workflows/ unchanged, approve the workflow run, then expect every job skipped and no logs. Do not approve a fork that edits .github/workflows/. Specialist reviews were waived.
+<!-- SECTION:FINAL_SUMMARY:END -->

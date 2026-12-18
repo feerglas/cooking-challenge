@@ -47,8 +47,11 @@ test("hosted cleanup is opt-in, main-only and uses one worker secret for one pur
   assert.deepEqual(workflow.match(/scripts\/privacy\.ts .+/g), [
     "scripts/privacy.ts purge > /dev/null",
   ]);
-  assert.doesNotMatch(
+  const triggers = workflow.slice(0, workflow.indexOf("jobs:"));
+  assert.doesNotMatch(triggers, /pull_request/);
+  assert.doesNotMatch(workflow, /--schedule|retention_monitor|resend/i);
+  assert.match(
     workflow,
-    /pull_request|--schedule|retention_monitor|resend/i,
+    /github\.event_name != 'pull_request' \|\| \(github\.event\.pull_request\.head\.repo\.full_name == github\.repository && \(github\.event\.pull_request\.author_association == 'OWNER' \|\| github\.event\.pull_request\.author_association == 'MEMBER' \|\| github\.event\.pull_request\.author_association == 'COLLABORATOR'\)\)/,
   );
 });

@@ -114,7 +114,7 @@ A new sandbox is not signed in to the OpenCode Go subscription. Sign in again wi
 
 ## Git
 
-This folder is a local git repository on branch `main` with the remote `origin` at [github.com/feerglas/cooking-challenge](https://github.com/feerglas/cooking-challenge). Tickets and documents are ordinary files and are committed like everything else. Finished work goes on one branch per ticket, pushed as one pull request; Vercel builds the preview from the pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work.
+This folder is a local git repository on branch `main` with the remote `origin` at [github.com/feerglas/cooking-challenge](https://github.com/feerglas/cooking-challenge). Tickets and documents are ordinary files and are committed like everything else. Finished work goes on one branch per ticket, pushed as one pull request; Vercel builds the preview from the pull request, and the agent merges it to `main` only after its ticket is Done, so production only ever deploys accepted work. A Dependabot pull request is the exception: the developer may change it without a ticket and may merge a safe one without a ticket or Product Owner acceptance, and that merge deploys to Production. An unsafe or unfinished one stays unmerged with the reason recorded. The [delivery gates](workflow.md#delivery-gates) still apply immediately before that merge.
 
 **Once per clone:** enable the [pre-push guard](https://git-scm.com/docs/githooks#_pre_push) after inspecting `.githooks/pre-push`. Check `git config --show-origin --get core.hooksPath` and the existing hooks directory first. If you already use custom hooks, integrate the guard with them rather than replacing them.
 

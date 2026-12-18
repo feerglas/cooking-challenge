@@ -569,7 +569,142 @@ const workflowSteps = (job) => {
   return steps;
 };
 
-test("checks and hosted seeding share only the verified records exemption", async () => {
+const trustedAssociations = ["OWNER", "MEMBER", "COLLABORATOR"]
+  .map(
+    (association) =>
+      `github.event.pull_request.author_association == '${association}'`,
+  )
+  .join(" || ");
+const sameRepository =
+  "github.event.pull_request.head.repo.full_name == github.repository";
+const strictPullRequestGuard = `github.event_name != 'pull_request' || (${sameRepository} && (${trustedAssociations}))`;
+const checksPullRequestGuard = `github.event_name != 'pull_request' || (${sameRepository} && (${trustedAssociations} || github.event.pull_request.user.login == 'dependabot[bot]'))`;
+
+const workflowNames = (workflow) => {
+  const lines = workflow.split("\n");
+  const start = lines.findIndex((line) => line === "jobs:");
+  return lines.slice(start + 1).flatMap((line) => {
+    const match = /^ {2}([a-z0-9-]+):$/.exec(line);
+    return match ? [match[1]] : [];
+  });
+};
+
+const jobCondition = (job) => {
+  const lines = job.split("\n");
+  const start = lines.findIndex((line) => /^ {4}if:/.test(line));
+  assert.ok(start !== -1, "the job has no if");
+  const first = lines[start].replace(/^ {4}if:\s*/, "");
+  if (!first.startsWith(">")) return first.trim();
+  const parts = [];
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith("      ")) break;
+    parts.push(line.trim());
+  }
+  return parts.join(" ");
+};
+
+const lookup = (path, scope) =>
+  path.split(".").reduce((value, key) => value?.[key], scope);
+
+// Enough of GitHub's expression language to judge the job guards: &&, ||,
+// !, ==, !=, parentheses, strings and zero-argument calls.
+const evaluateExpression = (source, scope) => {
+  const text = source
+    .replace(/\$\{\{\s*/, "")
+    .replace(/\s*\}\}$/, "")
+    .trim();
+  let i = 0;
+  const skip = () => {
+    while (text[i] === " " || text[i] === "\n") i += 1;
+  };
+  const parseOr = () => {
+    let left = parseAnd();
+    skip();
+    while (text.startsWith("||", i)) {
+      i += 2;
+      const right = parseAnd();
+      left = Boolean(left) || Boolean(right);
+      skip();
+    }
+    return left;
+  };
+  const parseAnd = () => {
+    let left = parseUnary();
+    skip();
+    while (text.startsWith("&&", i)) {
+      i += 2;
+      const right = parseUnary();
+      left = Boolean(left) && Boolean(right);
+      skip();
+    }
+    return left;
+  };
+  const parseUnary = () => {
+    skip();
+    if (text[i] === "!") {
+      i += 1;
+      return !parseUnary();
+    }
+    if (text[i] === "(") {
+      i += 1;
+      const value = parseOr();
+      skip();
+      if (text[i] !== ")") throw new Error(`expected ) at ${i}`);
+      i += 1;
+      return value;
+    }
+    return parseComparison();
+  };
+  const parseComparison = () => {
+    const left = parseAtom();
+    skip();
+    const op = text.startsWith("!=", i)
+      ? "!="
+      : text.startsWith("==", i)
+        ? "=="
+        : null;
+    if (!op) return left;
+    i += 2;
+    const right = parseAtom();
+    return op === "==" ? left === right : left !== right;
+  };
+  const parseAtom = () => {
+    skip();
+    if (text[i] === "'") {
+      const end = text.indexOf("'", i + 1);
+      if (end === -1) throw new Error("unterminated string");
+      const value = text.slice(i + 1, end);
+      i = end + 1;
+      return value;
+    }
+    const match = /^[A-Za-z_][\w.]*/.exec(text.slice(i));
+    if (!match) {
+      throw new Error(`bad token at ${i}: ${text.slice(i, i + 24)}`);
+    }
+    i += match[0].length;
+    skip();
+    if (text[i] === "(") {
+      i += 1;
+      skip();
+      if (text[i] !== ")") throw new Error("only zero-argument calls");
+      i += 1;
+      const fn = lookup(match[0], scope);
+      if (typeof fn !== "function") {
+        throw new Error(`${match[0]} is not a function`);
+      }
+      return fn();
+    }
+    const value = lookup(match[0], scope);
+    if (value === undefined) throw new Error(`missing ${match[0]}`);
+    return value;
+  };
+  const value = parseOr();
+  skip();
+  if (i !== text.length) throw new Error(`trailing ${text.slice(i)}`);
+  return Boolean(value);
+};
+
+test("checks and hosted seeding keep the records exemption beside the trust guard", async () => {
   const workflow = await readCiWorkflow();
   assert.doesNotMatch(workflow, /^\s+paths(-ignore)?:/m);
   const scope = workflowJob(workflow, "scope");
@@ -579,13 +714,24 @@ test("checks and hosted seeding share only the verified records exemption", asyn
     workflow,
     /format\('CI PR \{0\} base \{1\}', github\.event\.number, github\.event\.pull_request\.base\.sha\)/,
   );
+  const records =
+    "!cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records')";
   for (const id of ["checks", "seed-catalogue"]) {
     const block = workflowJob(workflow, id);
     assert.match(block, /^    needs: scope$/m);
-    assert.deepEqual(block.match(/^    if:.*$/gm), [
-      "    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') }}",
-    ]);
+    const conditions = block.match(/^    if:.*$/gm);
+    assert.equal(conditions?.length, 1, id);
+    assert.ok(conditions[0].includes(records), id);
   }
+  assert.ok(workflowJob(workflow, "checks").includes(checksPullRequestGuard));
+  assert.ok(
+    workflowJob(workflow, "seed-catalogue").includes(strictPullRequestGuard),
+  );
+  assert.ok(workflowJob(workflow, "scope").includes(strictPullRequestGuard));
+  assert.equal(
+    workflowJob(workflow, "seed-catalogue").includes("dependabot[bot]"),
+    false,
+  );
 });
 
 test("the hosted seed job runs beside the checks on delivery changes", async () => {
@@ -630,11 +776,13 @@ test("the hosted seed job seeds preview and production from their own secrets", 
     /DATABASE_URL:\s*\$\{\{\s*secrets\.PROD_DATABASE_URL\s*\}\}/,
   );
   assert.doesNotMatch(production, /PREVIEW_DATABASE_URL/);
-  // No `&&`/`||` expression or shared fallback may route a missing preview
-  // secret at the production database (or the reverse): a missing secret
-  // must stay an empty connection string and fail loudly.
-  assert.doesNotMatch(job, /\|\|/);
-  assert.doesNotMatch(job, /secrets\.[A-Z_]+\s*&&/);
+  // The job-level trust guard uses ||. Scope the no-fallback rule to the
+  // seed steps so a missing preview secret still cannot reach production,
+  // or the reverse: each missing secret stays an empty connection string.
+  for (const step of [preview, production]) {
+    assert.doesNotMatch(step, /\|\|/);
+    assert.doesNotMatch(step, /secrets\.[A-Z_]+\s*&&/);
+  }
   const secrets = [...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map(
     (match) => match[1],
   );
@@ -690,4 +838,132 @@ test("the Vercel build never runs the catalogue seed", async () => {
     () => "",
   );
   assert.doesNotMatch(vercelConfig, /seed/i);
+});
+
+test("every workflow job carries the trusted pull request guard", async () => {
+  const files = (await readdir(join(ROOT, ".github/workflows"))).filter(
+    (name) => name.endsWith(".yml"),
+  );
+  assert.ok(files.includes("ci.yml"));
+  assert.ok(files.includes("privacy-cleanup.yml"));
+  for (const name of files) {
+    const workflow = await readFile(
+      join(ROOT, ".github/workflows", name),
+      "utf8",
+    );
+    assert.doesNotMatch(workflow, /pull_request_target/);
+    assert.match(workflow, /^permissions:\n {2}contents: read$/m);
+    const names = workflowNames(workflow);
+    assert.ok(names.length > 0, name);
+    for (const id of names) {
+      const job = workflowJob(workflow, id);
+      const guard =
+        id === "checks" ? checksPullRequestGuard : strictPullRequestGuard;
+      assert.ok(job.includes(guard), `${name} ${id} is missing its guard`);
+    }
+  }
+});
+
+test("job conditions admit trusted pull requests and Dependabot checks only", async () => {
+  const ci = await readCiWorkflow();
+  const privacy = await readFile(
+    join(ROOT, ".github/workflows/privacy-cleanup.yml"),
+    "utf8",
+  );
+  const conditions = {
+    scope: jobCondition(workflowJob(ci, "scope")),
+    checks: jobCondition(workflowJob(ci, "checks")),
+    "seed-catalogue": jobCondition(workflowJob(ci, "seed-catalogue")),
+    cleanup: jobCondition(workflowJob(privacy, "cleanup")),
+  };
+  const event = ({
+    eventName,
+    headRepo = "feerglas/cooking-challenge",
+    association = "OWNER",
+    login = "feerglas",
+    ref = "refs/heads/main",
+    kind = "full",
+  }) => ({
+    github: {
+      event_name: eventName,
+      repository: "feerglas/cooking-challenge",
+      ref,
+      event: {
+        pull_request: {
+          head: { repo: { full_name: headRepo } },
+          author_association: association,
+          user: { login },
+        },
+      },
+    },
+    needs: { scope: { result: "success", outputs: { kind } } },
+    vars: { PRIVACY_CLEANUP_TARGET: "preview" },
+    cancelled: () => false,
+  });
+  const expectRuns = (name, scope, runs) => {
+    for (const [id, condition] of Object.entries(conditions)) {
+      assert.equal(
+        evaluateExpression(condition, scope),
+        runs[id],
+        `${name} ${id}`,
+      );
+    }
+  };
+  expectRuns(
+    "fork",
+    event({
+      eventName: "pull_request",
+      headRepo: "stranger/cooking-challenge",
+      association: "NONE",
+      login: "stranger",
+      ref: "refs/pull/4/merge",
+    }),
+    { scope: false, checks: false, "seed-catalogue": false, cleanup: false },
+  );
+  expectRuns(
+    "untrusted same repository",
+    event({
+      eventName: "pull_request",
+      association: "CONTRIBUTOR",
+      login: "contributor",
+      ref: "refs/pull/5/merge",
+    }),
+    { scope: false, checks: false, "seed-catalogue": false, cleanup: false },
+  );
+  for (const association of ["OWNER", "MEMBER", "COLLABORATOR"]) {
+    expectRuns(
+      association,
+      event({
+        eventName: "pull_request",
+        association,
+        ref: "refs/pull/6/merge",
+      }),
+      { scope: true, checks: true, "seed-catalogue": true, cleanup: false },
+    );
+  }
+  expectRuns("push to main", event({ eventName: "push" }), {
+    scope: true,
+    checks: true,
+    "seed-catalogue": true,
+    cleanup: true,
+  });
+  expectRuns(
+    "dependabot",
+    event({
+      eventName: "pull_request",
+      association: "NONE",
+      login: "dependabot[bot]",
+      ref: "refs/pull/7/merge",
+    }),
+    { scope: false, checks: true, "seed-catalogue": false, cleanup: false },
+  );
+  expectRuns(
+    "records-only trusted pull request",
+    event({
+      eventName: "pull_request",
+      kind: "records",
+      ref: "refs/pull/8/merge",
+    }),
+    { scope: true, checks: false, "seed-catalogue": false, cleanup: false },
+  );
 });
