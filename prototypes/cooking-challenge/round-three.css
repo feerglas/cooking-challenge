@@ -1,0 +1,745 @@
+#round {
+  background: #38393d;
+  padding: 8px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+#switcher {
+  margin-right: auto;
+}
+@media (max-width: 1300px) {
+  #switcher {
+    display: none;
+  }
+  #design {
+    display: block;
+  }
+}
+@media (min-width: 960px) {
+  #gallery:not([data-round="2"]) #switcher {
+    display: flex;
+  }
+  #gallery:not([data-round="2"]) #design {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  #round {
+    display: none;
+  }
+}
+
+/* Shared course details. Keep the selected ingredients legible even without art. */
+:is(.snack, .super, .bites) {
+  --line: var(--ink);
+}
+:is(.snack, .super, .bites) .name input {
+  font:
+    750 22px/1.3 DM,
+    sans-serif;
+}
+:is(.snack, .super) .new {
+  flex: none;
+}
+:is(.snack, .super, .bites) input::placeholder {
+  opacity: 0.72;
+}
+:is(.snack, .super, .bites) .search {
+  border: 2px solid;
+}
+:is(.snack, .super, .bites) .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+:is(.snack, .super, .bites) .chosen {
+  width: auto;
+  max-width: 100%;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 4px 10px;
+  gap: 6px;
+  background: var(--tint);
+}
+:is(.snack, .super, .bites) .chosen:hover {
+  background: #ffd0d5;
+}
+:is(.snack, .super, .bites) .primary {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px var(--ink);
+}
+:is(.snack, .super, .bites) .primary:hover {
+  transform: translateY(-2px);
+}
+
+/* 11 · Snack Pack */
+.snack {
+  --bg: #ffcce3;
+  --ink: #40205f;
+  --paper: #fffbff;
+  --accent: #6036aa;
+  --tint: #adf4e3;
+  --radius: 24px;
+  --display: Lilita;
+  --weight: 400;
+  background:
+    radial-gradient(#fff7 2px, transparent 2.5px) center top / 26px 26px,
+    var(--bg);
+  font:
+    750 16px/1.4 Nunito,
+    sans-serif;
+}
+.snack .wrap {
+  max-width: 730px;
+}
+.snack .wrap > header {
+  text-align: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 30px 0 26px;
+}
+.snack header .art {
+  width: clamp(72px, 10vw, 102px);
+  transform: rotate(-17deg);
+  position: relative;
+  filter: drop-shadow(0 4px #421d6333);
+}
+.snack header .art:last-child {
+  transform: scaleX(-1) rotate(-15deg);
+}
+.snack header .art::before,
+.snack header .art::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 31%;
+  background: white;
+  clip-path: polygon(
+    50% 0,
+    63% 35%,
+    100% 50%,
+    63% 65%,
+    50% 100%,
+    36% 65%,
+    0 50%,
+    36% 35%
+  );
+  left: -23%;
+  top: 6%;
+}
+.snack header .art::after {
+  left: -31%;
+  top: 44%;
+  scale: 0.58;
+}
+.snack h1 {
+  font-size: clamp(56px, 9vw, 82px);
+  color: #fff481;
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 0 5px var(--ink);
+  transform: rotate(-3deg);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.snack .brand {
+  letter-spacing: 0.2em;
+  font-weight: 1000;
+}
+.lunchbox {
+  border: 3px solid;
+  border-radius: 32px;
+  background: var(--tint);
+  box-shadow: 0 6px var(--ink);
+}
+.lunchbox > .line {
+  padding: 12px 24px;
+}
+.snack .courses button {
+  font-weight: 900;
+  padding: 0 16px;
+}
+.filling {
+  border-radius: 26px;
+  border-top: 2px solid;
+  padding: 12px 30px 24px;
+  background: var(--paper);
+}
+.snack .name {
+  border-bottom: 2px dashed #decee8;
+  margin: 0 0 16px;
+  padding-bottom: 6px;
+}
+.snack h2 {
+  font-size: 27px;
+  letter-spacing: 0;
+}
+.snack .count {
+  background: #f1e4ff;
+  border-radius: 20px;
+  padding: 4px 13px;
+  font-weight: 1000;
+}
+.snack .hint {
+  margin: 4px 0 0;
+}
+.snack .search {
+  margin: 16px 0 12px;
+  background: white;
+}
+.snack .options:has(.friend) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.friend {
+  position: relative;
+  flex-direction: column;
+  padding: 8px 0;
+  gap: 4px;
+  font-weight: 900;
+  border-radius: 18px;
+}
+.friend .art {
+  width: 67%;
+  transition: transform 0.18s;
+}
+.friend svg {
+  position: absolute;
+  top: 6px;
+  right: 5%;
+  border: 1.5px solid;
+  background: #eee1ff;
+  border-radius: 50%;
+  stroke-width: 3;
+  padding: 2px;
+}
+.friend:hover {
+  background: #f4ebff;
+}
+.friend:hover .art {
+  transform: rotate(-9deg) translateY(-3px);
+}
+.friend[aria-pressed="true"] {
+  background: var(--tint);
+}
+.friend[aria-pressed="true"] svg {
+  color: white;
+  background: var(--accent);
+}
+.snack .chosen .art {
+  display: block;
+  width: 26px;
+}
+.snack .primary {
+  width: 100%;
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 0 4px var(--ink);
+}
+
+/* 12 · Super Chef */
+.super {
+  --bg: #283ac0;
+  --ink: #14142d;
+  --paper: #fffbea;
+  --light: #fff052;
+  --tint: #91efee;
+  --display: Bangers;
+  --weight: 400;
+  --radius: 5px;
+  font-family: Space, sans-serif;
+  background:
+    radial-gradient(#13166c55 1.4px, transparent 1.6px) 0 0/10px 10px,
+    var(--bg);
+}
+.super .wrap {
+  max-width: 1040px;
+}
+.super :is(h1, h2, h3) {
+  letter-spacing: 0.02em;
+}
+.super .brand {
+  color: white;
+  letter-spacing: 0.23em;
+}
+.super h1 {
+  color: var(--light);
+  font-size: clamp(68px, 8vw, 106px);
+  line-height: 0.94;
+  transform: rotate(-3deg);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 4px var(--ink),
+    6px 7px #ff538d;
+}
+.super .primary,
+.bites .primary {
+  color: var(--ink);
+  background: var(--light);
+  text-transform: uppercase;
+}
+.comic {
+  display: grid;
+  grid-template-columns: minmax(350px, 2fr) minmax(0, 3fr);
+  gap: 22px;
+  align-items: start;
+}
+.comic > section {
+  background: var(--paper);
+  border: 4px solid;
+  box-shadow: 6px 6px var(--ink);
+}
+.roster {
+  position: sticky;
+  top: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+.roster > .line:first-child {
+  margin: -20px -20px 0;
+  padding: 14px 20px;
+  border-bottom: 3px solid;
+  background: var(--light);
+}
+.super .name {
+  border-bottom: 2px solid;
+  margin: 10px 0 20px;
+}
+.super .count {
+  font: 400 23px Bangers;
+}
+.super .hint {
+  font-weight: 600;
+}
+.super .chosen .art,
+.super .option .art,
+.bites .chosen .art,
+.bites .quick .art {
+  display: none;
+}
+@media (min-width: 821px) {
+  .super .picks {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .super .chosen {
+    width: 100%;
+    border: 2px solid;
+    font-size: 16px;
+    min-height: 46px;
+  }
+  .roster:not(:has(.chosen))::after {
+    content: "";
+    display: block;
+    height: 152px;
+    margin-top: 12px;
+    background: url(art/fight-fresh.webp) 50% 0 / 456px 456px no-repeat;
+    width: 152px;
+    margin-inline: auto;
+    transform: rotate(-9deg);
+  }
+}
+.burst {
+  position: relative;
+  padding: 24px 20px;
+  border-bottom: 4px solid;
+  background:
+    radial-gradient(#8c002445 1px, transparent 1.5px) 0 0/7px 7px,
+    repeating-conic-gradient(
+      from 2deg at 79% 78%,
+      #ff657d 0deg 10deg,
+      #ff395a 10deg 20deg
+    );
+}
+.burst .art {
+  position: absolute;
+  width: 166px;
+  right: 6%;
+  bottom: -8px;
+  transform: rotate(6deg);
+  filter: drop-shadow(3px 3px var(--ink));
+}
+.burst h2 {
+  font-size: clamp(38px, 4.4vw, 58px);
+  color: white;
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow: 3px 3px var(--ink);
+  transform: rotate(-3deg);
+  width: fit-content;
+}
+.super .browse {
+  padding: 20px;
+}
+.super .search {
+  background: white;
+  box-shadow: 3px 3px var(--ink);
+}
+#food-group {
+  margin: 16px 0 6px;
+  font: 400 25px Bangers;
+  letter-spacing: 0.035em;
+  padding: 6px 24px 6px 8px;
+  background: var(--light);
+  border: 2px solid;
+  max-width: 100%;
+  transform: rotate(-1deg);
+}
+.super .options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+.super .option {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1.5px dashed #14142d55;
+  padding: 8px 2px;
+  gap: 5px;
+}
+.super .option svg {
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--light);
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  stroke-width: 3px;
+}
+.super .option:hover {
+  background: #fff29c;
+}
+.super .matches {
+  padding: 0;
+}
+
+/* 13 · Wild Bites */
+.bites {
+  --bg: #af9afe;
+  --ink: #17141b;
+  --paper: #fff9e9;
+  --light: #fff158;
+  --tint: #d9ff87;
+  --display: Anton;
+  --weight: 400;
+  --radius: 8px;
+  font-family: Space, sans-serif;
+}
+.bites .wrap {
+  display: grid;
+  grid-template-columns: 43% minmax(0, 1fr);
+  align-items: start;
+  gap: 6%;
+  max-width: 1070px;
+  padding-top: clamp(42px, 8vh, 112px);
+}
+.bites .wrap > header {
+  display: block;
+  text-align: center;
+  padding: 0;
+}
+.bites .brand {
+  letter-spacing: 0.21em;
+}
+.bites h1,
+.bites h2,
+.bites .new {
+  text-transform: uppercase;
+}
+.bites h1 {
+  margin-top: 18px;
+  font-size: clamp(95px, 12vw, 150px);
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  transform: rotate(-5deg);
+}
+.bites h1 span {
+  display: block;
+}
+.bites i {
+  color: var(--light);
+  font-style: normal;
+  -webkit-text-stroke: 3px var(--ink);
+}
+.runners {
+  background: url(art/bites-runners.webp) center / contain no-repeat;
+  aspect-ratio: 760/398;
+  width: 92%;
+  margin: -8px auto 10px;
+  position: relative;
+}
+.bites header p {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.bites .menu {
+  border: 3px solid;
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: 7px 7px;
+  padding: 26px;
+  margin-top: 30px;
+}
+.bites .menu > .line {
+  border-bottom: 3px solid;
+  padding-bottom: 22px;
+}
+.bites h2 {
+  font-size: clamp(32px, 3.5vw, 46px);
+  letter-spacing: -0.015em;
+}
+.bites article,
+.bites .closed {
+  padding: 22px 0;
+  border-bottom: 2px solid;
+}
+.bites .menu small {
+  padding: 4px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-2deg);
+}
+.bites .closed {
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  border-radius: 0;
+  font-weight: 500;
+}
+.bites .closed b {
+  display: block;
+  font-size: 18px;
+}
+.bites .name {
+  margin: 12px 0 0;
+  border-bottom: 1.5px solid;
+}
+.bites .search {
+  margin-top: 16px;
+  background: white;
+}
+.bites .hint {
+  font-weight: 700;
+  margin: 18px 0 8px;
+}
+.bites .options:has(.quick) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.quick {
+  border: 1.5px solid;
+  border-radius: 30px;
+  flex-direction: row-reverse;
+  gap: 5px;
+  padding: 0 6px;
+}
+.quick svg {
+  width: 16px;
+}
+.quick:hover {
+  background: var(--tint);
+}
+.bites .new {
+  width: 100%;
+  margin-top: 20px;
+  border: 2px dashed;
+  min-height: 48px;
+}
+.bites .new:hover {
+  background: var(--light);
+}
+
+@media (max-width: 820px) {
+  .comic,
+  .bites .wrap {
+    display: block;
+  }
+  .comic,
+  .super .wrap > header {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+  .super h1 {
+    font-size: clamp(34px, 10.8vw, 64px);
+    text-shadow:
+      2px 3px var(--ink),
+      4px 5px #ff538d;
+  }
+  .comic > section {
+    border-width: 3px;
+    box-shadow: 4px 4px;
+  }
+  .roster {
+    position: static;
+    padding: 14px;
+    margin-bottom: 22px;
+  }
+  .roster > .line:first-child {
+    margin: -14px -14px 0;
+    padding: 6px 14px;
+  }
+  .super .name {
+    margin: 4px 0 10px;
+  }
+  .super h2 {
+    font-size: 24px;
+  }
+  .super .hint {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .burst {
+    padding: 14px;
+    border-width: 3px;
+  }
+  .burst h2 {
+    font-size: 34px;
+  }
+  .burst .art {
+    width: 92px;
+    right: 4%;
+    bottom: -5px;
+  }
+  .super .browse {
+    padding: 14px;
+  }
+  #food-group {
+    font-size: 20px;
+    margin-top: 12px;
+  }
+  .super .options {
+    column-gap: 14px;
+  }
+  .super .option svg {
+    width: 20px;
+    height: 20px;
+  }
+  .bites .wrap {
+    padding-top: 22px;
+    max-width: 550px;
+  }
+  .bites .wrap > header {
+    display: grid;
+    text-align: left;
+    grid-template-columns: 41% 1fr;
+    gap: 8px 0;
+  }
+  .bites .brand {
+    margin: 0;
+    font-size: clamp(8px, 2.3vw, 12px);
+    letter-spacing: 0.13em;
+    white-space: nowrap;
+  }
+  .bites h1 {
+    margin: 0;
+    transform: rotate(-3deg);
+    font-size: clamp(48px, 14.2vw, 84px);
+    grid-column: 1;
+  }
+  .bites i {
+    -webkit-text-stroke-width: 1.5px;
+  }
+  .runners {
+    grid-row: 1/3;
+    grid-column: 2;
+    margin: 0 0 0 -8%;
+    width: 108%;
+  }
+  .bites header p {
+    display: none;
+  }
+  .bites .menu {
+    padding: 16px;
+    margin-top: 18px;
+    box-shadow: 4px 4px;
+  }
+  .bites .menu > .line {
+    padding-bottom: 14px;
+  }
+  .bites h2 {
+    font-size: clamp(23px, 7.5vw, 34px);
+  }
+  .bites article,
+  .bites .closed {
+    padding: 16px 0;
+  }
+  .bites .name {
+    margin-top: 6px;
+  }
+  .bites .new {
+    margin-top: 14px;
+  }
+  .bites .options:has(.quick) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .quick {
+    padding: 0 10px;
+    min-height: 39px;
+  }
+}
+@media (max-width: 640px) {
+  :is(.snack, .super, .bites) .name input {
+    font-size: 18px;
+  }
+  .snack .wrap > header {
+    padding: 22px 0;
+    gap: 7px;
+  }
+  .snack header .art {
+    width: 14vw;
+  }
+  .snack h1 {
+    font-size: 10vw;
+    -webkit-text-stroke-width: 1.3px;
+    text-shadow: 0 3px var(--ink);
+  }
+  .snack .brand {
+    letter-spacing: 0.14em;
+    font-size: 9px;
+  }
+  .lunchbox {
+    border-radius: 22px;
+  }
+  .lunchbox > .line {
+    padding: 8px 12px;
+  }
+  .snack .courses button {
+    padding: 0 10px;
+  }
+  .filling {
+    padding: 6px 12px 16px;
+    border-radius: 19px;
+  }
+  .snack .name {
+    margin-bottom: 10px;
+    padding-bottom: 3px;
+  }
+  .snack h2 {
+    font-size: 22px;
+  }
+  .snack .search {
+    margin: 10px 0;
+  }
+  .snack .options:has(.friend) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .friend {
+    font-size: clamp(11px, 3.1vw, 14px);
+    gap: 3px;
+    padding: 6px 0;
+  }
+  .friend .art {
+    width: min(70%, 68px);
+  }
+  .friend svg {
+    right: 2%;
+    width: 17px;
+    height: 17px;
+  }
+  .snack .primary {
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,545 @@
+/* Round 4 keeps the Wild Bites paper, type, ink and poster layout. */
+.recipient #gallery {
+  display: none;
+}
+.challenge .wrap {
+  max-width: 1160px;
+  grid-template-columns: 40% minmax(0, 1fr);
+  padding-top: clamp(28px, 5vh, 70px);
+}
+.challenge .wrap > header {
+  position: sticky;
+  top: 36px;
+  margin-top: 40px;
+  container-type: inline-size;
+}
+.challenge h1 {
+  font-size: 29cqw;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0;
+}
+.challenge h1 span {
+  font-size: 0.77em;
+}
+.challenge .runners {
+  margin-top: 4px;
+}
+.duo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 6% auto;
+}
+.duo .art {
+  width: 40%;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 5px 0 #17141b29);
+}
+.duo .art:last-child {
+  transform: rotate(7deg);
+}
+.duo::before,
+.duo::after {
+  position: absolute;
+  content: "✦";
+  font-size: 13cqw;
+  line-height: 1;
+  color: var(--light);
+  -webkit-text-stroke: 2px var(--ink);
+  transform: rotate(12deg);
+  top: 6%;
+  left: 0;
+}
+.duo::after {
+  left: auto;
+  top: 64%;
+  right: 0;
+  color: var(--paper);
+}
+.challenge .menu {
+  min-width: 0;
+  margin: 0;
+  padding: 24px 28px;
+}
+.challenge .menu > .line:first-child {
+  padding-bottom: 18px;
+}
+.challenge h2 {
+  font-size: clamp(32px, 3.5vw, 44px);
+}
+.challenge .art {
+  background-image: url(art/challenge-crew.webp);
+  background-size: 700% 1500%;
+  mix-blend-mode: normal;
+  --swatch: #e3d6ff;
+}
+.challenge .family-0 {
+  --swatch: #d8f3ac;
+}
+.challenge .family-1 {
+  --swatch: #ffc8cd;
+}
+.challenge .family-2 {
+  --swatch: #ffc2a8;
+}
+.challenge .family-3 {
+  --swatch: #afe5ff;
+}
+.challenge .family-4 {
+  --swatch: #fff19f;
+}
+.challenge .family-5 {
+  --swatch: #ffda9f;
+}
+.challenge .family-6 {
+  --swatch: #ffc275;
+}
+.challenge .family-7 {
+  --swatch: #afe9c7;
+}
+.challenge .family-8 {
+  --swatch: #edccaf;
+}
+.challenge .family-9 {
+  --swatch: #abe8d9;
+}
+.challenge .family-10 {
+  --swatch: #efc2f4;
+}
+
+/* Creator */
+.course-tabs > .line {
+  padding: 14px 0 4px;
+}
+.challenge .courses {
+  scroll-snap-type: x proximity;
+}
+.challenge .courses.rail button {
+  flex: none;
+  border: 1.5px solid var(--ink);
+  text-overflow: ellipsis;
+  scroll-snap-align: start;
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.challenge .courses button:not([aria-pressed="true"]) {
+  background: transparent;
+}
+.challenge .new {
+  width: auto;
+  flex: none;
+  text-transform: none;
+  margin: 0;
+  min-height: 38px;
+  border: none;
+}
+.challenge .name {
+  margin-top: 6px;
+}
+.challenge .menu > .tally {
+  font-size: 15px;
+  padding: 15px 0 0;
+  border: none;
+}
+.tally .count {
+  padding: 3px 8px;
+  font-weight: 700;
+  border: 1.5px solid;
+  border-radius: 6px;
+  background: var(--tint);
+}
+.challenge .picks .chosen {
+  padding: 3px 8px 3px 4px;
+  gap: 5px;
+  border-width: 1.5px;
+}
+.challenge .chosen .art,
+.challenge .option .art,
+.challenge .swap .art {
+  display: block;
+  width: 40px;
+}
+.challenge .chosen:hover {
+  background: #ffd6cc;
+}
+.challenge .search {
+  margin-top: 13px;
+}
+.challenge .search input {
+  height: 46px;
+}
+.challenge .swap svg {
+  margin-left: auto;
+}
+.challenge .swap {
+  justify-content: flex-start;
+  text-align: left;
+}
+.browse-shelf {
+  margin-top: 14px;
+}
+#shelf {
+  background: var(--ink);
+  color: var(--paper);
+  font:
+    700 14px Space,
+    sans-serif;
+  max-width: 100%;
+  padding: 8px 14px 8px 10px;
+  border-radius: 6px;
+  text-overflow: ellipsis;
+}
+.browse-shelf > div {
+  display: flex;
+  gap: 6px;
+}
+.browse-shelf button {
+  width: 36px;
+  min-height: 36px;
+  border: 1.5px solid;
+}
+.browse-shelf button:hover,
+.challenge .courses button[aria-pressed="false"]:hover {
+  background: var(--light);
+}
+.challenge .options:has(.ingredient) {
+  margin-top: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ingredient {
+  position: relative;
+  flex-direction: column;
+  padding: 8px 3px;
+  gap: 3px;
+  line-height: 1.18;
+  border: 1.5px solid;
+  background: #fffdf7;
+}
+.ingredient .art {
+  width: min(76%, 78px);
+  transition: transform 0.14s;
+}
+.ingredient svg {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  padding: 1px;
+  border-radius: 50%;
+  border: 1.5px solid;
+  stroke-width: 2.5;
+  background: var(--light);
+}
+.ingredient[aria-pressed="true"] {
+  background: var(--tint);
+}
+.ingredient[aria-pressed="true"] svg {
+  color: var(--tint);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+@media (hover: hover) {
+  .ingredient:hover {
+    box-shadow: 2px 2px;
+  }
+  .ingredient:hover .art {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}
+
+/* The same course artwork appears in the review, receipt and invitation. */
+.challenge .menu > p {
+  margin: 16px 0;
+  font-weight: 500;
+}
+.menu-list,
+.menu-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.menu-list > li {
+  padding: 14px 0;
+  border-top: 1.5px solid;
+}
+.menu-list h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font:
+    700 21px/1.15 Space,
+    sans-serif;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.menu-list h3 small {
+  flex: none;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 5px 8px;
+  transform: rotate(-4deg);
+}
+.menu-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.menu-list ul li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.menu-list .art {
+  display: block;
+  width: 38px;
+}
+.challenge dialog {
+  border: 3px solid;
+  box-shadow: 5px 5px;
+  width: min(92%, 570px);
+  border-radius: 16px;
+}
+.challenge dialog header {
+  margin-bottom: 16px;
+}
+.challenge dialog p {
+  font-weight: 500;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--tint);
+  transform: rotate(-8deg);
+  box-shadow: 2px 2px;
+}
+.seal svg {
+  width: 65%;
+  height: 65%;
+  stroke-width: 3;
+}
+.copy-row {
+  display: flex;
+  gap: 10px;
+}
+.link-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  cursor: text;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid;
+  border-radius: var(--radius);
+  background: white;
+  padding: 0 12px;
+}
+.link-preview span,
+.link-preview input {
+  grid-area: 1/2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.link-preview input {
+  font:
+    500 14px Ticket,
+    monospace;
+}
+.link-preview input:not(:focus),
+.link-preview:focus-within span {
+  opacity: 0;
+}
+.share .menu #copy-note {
+  font-size: 13px;
+  margin: 10px 0 18px;
+}
+.share .demo {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.open-menu {
+  margin-top: 6px;
+  border: 2px solid;
+  font-size: 16px;
+  width: 100%;
+  min-height: 48px;
+}
+.open-menu:hover {
+  background: var(--tint);
+}
+.viewer .menu-list ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.viewer .menu-list ul li {
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.2;
+}
+.viewer .menu-list .art {
+  width: min(100%, 76px);
+  background-image:
+    url(art/challenge-crew.webp),
+    radial-gradient(circle, var(--swatch) 63%, transparent 64%);
+  background-size:
+    700% 1500%,
+    100% 100%;
+}
+.viewer details {
+  font-size: 14px;
+  border-top: 1.5px solid;
+  padding-top: 10px;
+}
+.viewer summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.viewer .primary {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 960px) {
+  .challenge .wrap {
+    display: block;
+    max-width: 610px;
+    padding-top: 20px;
+  }
+  .challenge .wrap > header {
+    display: flex;
+    position: static;
+    gap: 0;
+    padding: 0;
+    margin: 0 0 18px;
+  }
+  .challenge h1 {
+    text-align: center;
+    transform: rotate(-4deg);
+    font-size: 16cqw;
+  }
+  .challenge i {
+    -webkit-text-stroke-width: 1.5px;
+  }
+  .challenge .runners,
+  .challenge .duo {
+    width: 46%;
+    margin: 0;
+  }
+  .challenge .duo::before,
+  .challenge .duo::after {
+    font-size: 6cqw;
+    -webkit-text-stroke-width: 1px;
+  }
+  .challenge .wrap > header p {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .challenge .menu {
+    padding: 14px;
+  }
+  .challenge .menu > .line:first-child {
+    padding-bottom: 12px;
+  }
+  .challenge h2 {
+    font-size: clamp(23px, 7.7vw, 36px);
+  }
+  .course-tabs > .line {
+    gap: 6px;
+    padding: 10px 0 0;
+  }
+  .challenge .courses.rail button {
+    padding: 0 7px;
+    font-size: 13px;
+    max-width: 112px;
+  }
+  .challenge .new {
+    padding: 0;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .challenge .menu > .tally {
+    font-size: 14px;
+    padding-top: 10px;
+  }
+  .challenge .chosen .art,
+  .challenge .option .art {
+    width: 32px;
+  }
+  .challenge .options:has(.ingredient) {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .ingredient {
+    font-size: clamp(11px, 3vw, 14px);
+    padding: 8px 1px;
+    justify-content: flex-start;
+  }
+  .ingredient svg {
+    width: 16px;
+    height: 16px;
+    right: 2px;
+    top: 2px;
+  }
+  .challenge .menu > p {
+    font-size: 15px;
+    margin: 12px 0;
+  }
+  .seal {
+    width: 36px;
+  }
+  .challenge .menu-list h3 {
+    font-size: 18px;
+  }
+  .menu-list .art {
+    width: 32px;
+  }
+  .menu-list ul {
+    gap: 6px;
+  }
+  .menu-list ul li {
+    font-size: 13px;
+  }
+  .link-preview {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .share .menu-list ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .viewer .menu-list ul li {
+    font-size: clamp(11px, 2.95vw, 14px);
+  }
+  .viewer .menu-list ul:not(:has(:nth-child(5))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 380px) {
+  .challenge .options:has(.ingredient) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .challenge .primary {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .challenge dialog .line {
+    flex-wrap: wrap;
+  }
+}

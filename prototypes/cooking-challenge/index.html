@@ -7,13 +7,23 @@
     <link rel="stylesheet" href="gallery.css" />
     <link rel="stylesheet" href="designs.css" />
     <link rel="stylesheet" href="round-two.css" />
+    <link rel="stylesheet" href="round-three.css" />
+    <link rel="stylesheet" href="round-four.css" />
     <script defer src="catalogue.js"></script>
     <script defer src="gallery.js"></script>
     <script defer src="designs.js"></script>
     <script defer src="round-two.js"></script>
+    <script defer src="round-three.js"></script>
+    <script defer src="round-four.js"></script>
   </head>
   <body>
     <nav id="gallery" aria-label="Design drafts">
+      <select id="round" aria-label="Design round">
+        <option value="4">Round 4</option>
+        <option value="3">Round 3</option>
+        <option value="2">Round 2</option>
+        <option value="1">Round 1</option>
+      </select>
       <div id="switcher"></div>
       <select id="design" aria-label="Design draft"></select>
       <div class="tools">

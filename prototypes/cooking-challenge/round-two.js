@@ -327,4 +327,3 @@ app.addEventListener("click", (event) => {
     });
   }
 });
-switchTo(location.hash.slice(1));

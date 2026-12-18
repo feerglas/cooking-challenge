@@ -97,6 +97,7 @@ const sheets = {
   ],
 };
 function art(food) {
+  if (rounds[4].includes(design)) return challengeArt(food);
   const special = characterSheet[design];
   if (special?.foods.includes(food))
     return sprite(special.id, special.foods, food, "mascot");
@@ -128,7 +129,7 @@ const newCourse = () =>
 const count = (c = current()) =>
   `<span class="count">${c.items.length} / 5</span>`;
 function tabs() {
-  if (courses.length > 3) {
+  if (courses.length > 3 && design !== "create") {
     return `<div class="line"><select id="course-list" aria-label="Active course">${courses
       .map(
         (c, i) =>

@@ -1,4 +1,4 @@
-// Keep the first lineup accessible at ?round=1. Draft numbers stay stable.
+// Keep old round URLs and direct links working as the gallery grows.
 const studies = {
   market: "Market Day",
   supper: "Supper Club",
@@ -10,11 +10,21 @@ const studies = {
   garden: "Garden Party",
   diner: "Short Order",
   lucky: "Lucky Dip",
+  snack: "Snack Pack",
+  super: "Super Chef",
+  bites: "Wild Bites",
+  create: "Creator",
+  share: "Share",
+  viewer: "Viewer",
 };
-const firstRound = new URLSearchParams(location.search).get("round") === "1";
-const lineup = firstRound ? [1, 2, 3, 4, 5] : [1, 3, 6, 7, 8, 9, 10];
-const draftIds = lineup.map((n) => Object.keys(studies)[n - 1]);
-const number = (i) => String(lineup[i]).padStart(2, "0");
+const rounds = {
+  1: ["market", "supper", "wild", "prep", "studio"],
+  2: ["market", "wild", "picnic", "fight", "garden", "diner", "lucky"],
+  3: ["snack", "super", "bites"],
+  4: ["create", "share", "viewer"],
+};
+const number = (id) =>
+  String(Object.keys(studies).indexOf(id) + 1).padStart(2, "0");
 const categories = Object.keys(catalogue);
 const foods = Object.values(catalogue).flat();
 const course = (name = "", items = []) => ({
@@ -47,30 +57,46 @@ const esc = (text) =>
 const button = (action, content, value = "", style = "", attrs = "") =>
   `<button type="button" data-action="${action}" data-value="${esc(value)}" class="${style}" ${attrs}>${content}</button>`;
 
-$("#switcher").innerHTML = draftIds
-  .map((id, i) =>
-    button("design", `<small>${number(i)}</small>${studies[id]}`, id),
-  )
-  .join("");
-$("#design").innerHTML = draftIds
-  .map(
-    (id, i) => `<option value="${id}">${number(i)} · ${studies[id]}</option>`,
-  )
+$("#design").innerHTML = Object.keys(studies)
+  .map((id) => `<option value="${id}">${number(id)} · ${studies[id]}</option>`)
   .join("");
 $("#design").onchange = (e) => switchTo(e.target.value);
-function switchTo(id) {
-  design = draftIds.includes(id) ? id : firstRound ? "market" : "picnic";
+$("#round").onchange = (e) => switchTo("", e.target.value);
+function switchTo(
+  id,
+  round = new URLSearchParams(location.search).get("round"),
+  fragment = "",
+) {
+  if (!Object.hasOwn(rounds, round)) round = "4";
+  if (id && !rounds[round].includes(id)) {
+    round =
+      Object.keys(rounds).findLast((r) => rounds[r].includes(id)) || round;
+  }
+  const lineup = rounds[round];
+  design = lineup.includes(id) ? id : round === "2" ? "picnic" : lineup[0];
+  if ($("#gallery").dataset.round !== round) {
+    $("#gallery").dataset.round = round;
+    $("#round").value = round;
+    $("#switcher").innerHTML = lineup
+      .map((key) =>
+        button("design", `<small>${number(key)}</small>${studies[key]}`, key),
+      )
+      .join("");
+  }
   document.body.className = design;
+  if (round === "4") document.body.classList.add("bites", "challenge");
+  if (fragment) document.body.classList.add("recipient");
   document.title = `${studies[design]} · Cooking challenge`;
   $("#design").value = design;
   for (const b of $("#switcher").children)
     b.setAttribute("aria-pressed", b.dataset.value === design);
-  if (location.hash !== `#${design}`)
-    history.replaceState(null, "", `#${design}`);
+  const url = new URL(location.href);
+  url.hash = fragment || design;
+  url.searchParams.set("round", round);
+  if (url.href !== location.href) history.replaceState(null, "", url);
   render();
   window.scrollTo(0, 0);
 }
-window.onhashchange = () => switchTo(location.hash.slice(1));
 
 function render(focus) {
   const old = document.activeElement;
@@ -79,7 +105,7 @@ function render(focus) {
   app.innerHTML = views[design]();
   if ($(".plates")) $(".plates").scrollLeft = plateOffset;
   for (const el of app.querySelectorAll(
-    ".stalls [aria-pressed=true], .plate:has([data-current])",
+    ".stalls [aria-pressed=true], .plate:has([data-current]), .challenge .courses [aria-pressed=true]",
   )) {
     const rail = el.parentElement;
     if (
@@ -97,7 +123,7 @@ function render(focus) {
           b.dataset.value === old.dataset.value,
       );
   if (target && !dialog.open) target.focus({ preventScroll: !focus });
-  else if (keyboard && !dialog.open) $("#search").focus();
+  else if (keyboard && !dialog.open) $("#search")?.focus();
 }
 
 function show(title, body) {
@@ -121,6 +147,7 @@ function preview() {
     input.reportValidity();
     return;
   }
+  if (design === "create") return reviewChallenge();
   show(
     "Ready to share",
     `<div class="summary">${courses
@@ -150,7 +177,7 @@ function updateItems(index, food, replace = -1) {
     show(
       `Swap in ${food}`,
       `<p>${esc(label(index))} has five ingredients. Which one should go?</p>
-      ${c.items.map((f, i) => button("swap", `${esc(f)} ${icon("swap")}`, i, "swap")).join("")}`,
+      ${c.items.map((f, i) => button("swap", `${design === "create" ? art(f) : ""}${esc(f)} ${icon("swap")}`, i, "swap")).join("")}`,
     );
     dialog.querySelectorAll(".swap").forEach((b, i) => {
       b.onclick = () => {
@@ -247,7 +274,9 @@ document.addEventListener("click", (e) => {
       active = 0;
       held = "";
       deck = ["Tomato", "Lemon", "Basil"];
-      switchTo(design);
+      switchTo(
+        action === "reset" && rounds[4].includes(design) ? "create" : design,
+      );
       break;
     case "course":
       active = Number(value);
