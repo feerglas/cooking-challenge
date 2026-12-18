@@ -1,32 +1,22 @@
 version: 2
-
-# One monthly version-update pull request for every ecosystem (TASK-49).
-# The schedule sits on the group. Each entry needs patterns so Dependabot
-# will place it in that group. Security updates are a separate setting.
 multi-ecosystem-groups:
   dependencies:
-    schedule:
-      interval: "monthly"
+    schedule: { interval: monthly }
 
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directories: [/, /docker/vercel]
     patterns: ["*"]
-    multi-ecosystem-group: "dependencies"
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
+    multi-ecosystem-group: dependencies
+  - package-ecosystem: github-actions
+    directory: /
     patterns: ["*"]
-    multi-ecosystem-group: "dependencies"
-
-  - package-ecosystem: "docker"
-    directories:
-      - "/docker/dev"
-      - "/docker/backlog"
+    multi-ecosystem-group: dependencies
+  - package-ecosystem: docker
+    directory: /
     patterns: ["*"]
-    multi-ecosystem-group: "dependencies"
-
-  - package-ecosystem: "docker-compose"
-    directory: "/"
+    multi-ecosystem-group: dependencies
+  - package-ecosystem: docker-compose
+    directories: [/, /tests/infra]
     patterns: ["*"]
-    multi-ecosystem-group: "dependencies"
+    multi-ecosystem-group: dependencies

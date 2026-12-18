@@ -1,181 +1,67 @@
-name: dev-agents
+name: cooking-challenge
+
+x-workspace: &workspace
+  build: .
+  init: true
+  volumes:
+    - ./src:/workspace/src
+    - ./tests:/workspace/tests
+    - ./messages:/workspace/messages
+    - ./data:/workspace/data
+    - ./scripts:/workspace/scripts
+    - ./drizzle:/workspace/drizzle
+    - ./.storybook:/workspace/.storybook
 
 services:
-  backlog:
-    build: ./docker/backlog
-    image: dev-agents-backlog:1.57.4
-    volumes:
-      - .:/workspace
-    ports:
-      # Published on this machine's loopback only: the web UI has no login.
-      - "127.0.0.1:6420:6420"
-
-  # Development-only Node toolchain (decision-2). Every application command
-  # runs in this service on the version pinned in .nvmrc — except the
-  # Vercel CLI's authenticated commands (login, link, env pulls), which
-  # run in the vercel service below (TASK-23) so this service never
-  # carries the CLI's token.
-  dev:
-    build:
-      context: .
-      dockerfile: docker/dev/Dockerfile
-    image: dev-agents-dev:26.15.0
-    working_dir: /workspace
-    # Marker for scripts/dev-server.sh (TASK-7): everything this service runs
-    # (up, exec, run) carries it, so the npm scripts know they are already
-    # inside the dev container and start the server command directly instead
-    # of nesting another one-off container.
-    environment:
-      DEV_CONTAINER: "1"
-    # Local connection values (TASK-19): Next.js loads .env.local itself,
-    # but vitest and drizzle-kit do not, so the service passes the file
-    # into the container as plain environment variables. required: false
-    # keeps a clean clone without the file bootable — the database code
-    # then fails naming the missing variable instead of silently
-    # defaulting to one.
-    env_file:
-      - path: .env.local
-        required: false
-    volumes:
-      - .:/workspace
-      # Storybook's Vitest addon runs stories in a real browser; playwright
-      # downloads its chromium build here, and a named volume keeps that
-      # multi-hundred-megabyte download across container recreations.
-      - playwright-browsers:/root/.cache/ms-playwright
-    # Prints the pinned version on start, then stays up for
-    # `docker compose exec dev ...`; one-off commands use
-    # `docker compose run --rm dev <cmd>` instead.
-    command: ["sh", "-c", "node -v && tail -f /dev/null"]
-
-  # Browser tests (Storybook, route, Playwright). A one-off container,
-  # not the long-running dev service: Chromium is baked into the image,
-  # and the database is the throwaway e2e-db below. `npm run test:cli`
-  # and CI run the same `scripts/test-browser.sh`. `npm run test:watch`
-  # starts Playwright UI in this image. The profile keeps both
-  # services out of `docker compose up -d`.
-  e2e:
-    profiles: ["e2e"]
-    build:
-      context: .
-      dockerfile: docker/e2e/Dockerfile
-    image: dev-agents-e2e:26.15.0
-    working_dir: /workspace
-    init: true
-    shm_size: "1gb"
-    depends_on:
-      e2e-db:
-        condition: service_healthy
-    environment:
-      DEV_CONTAINER: "1"
-      E2E_CONTAINER: "1"
-      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      DATABASE_URL: postgres://postgres:postgres@e2e-db:5432/cooking_challenge
-      DIRECT_URL: postgres://postgres:postgres@e2e-db:5432/cooking_challenge
-      SITE_URL: http://127.0.0.1:3000
-      RATE_LIMIT_SALT: e2e-placeholder-salt
-    volumes:
-      - .:/workspace
-      - e2e-modules:/workspace/node_modules
-    command: ["sh", "scripts/e2e-container.sh"]
-
-  # Throwaway Postgres for the e2e container only. No published port and
-  # no named volume: scripts/test-browser.sh removes the container after
-  # the run. It is not the development database and not the node-test
-  # database below.
-  e2e-db:
-    profiles: ["e2e"]
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: cooking_challenge
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d cooking_challenge"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  # Throwaway Postgres for `npm test` only. No published port and no
-  # named volume: scripts/dev-tasks.sh removes the container after the
-  # run. The development db service and the e2e-db service are separate
-  # containers, so a node-test run cannot wipe either of them.
-  test-db:
-    profiles: ["test"]
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: cooking_challenge
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d cooking_challenge"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  # Run-only Vercel CLI service (TASK-23): same image and version pin as
-  # dev, and the only service that mounts the CLI's auth volume — the
-  # account-wide token never reaches a dev container, so no test, build
-  # or unrelated command can read it. It exists for the one-time
-  # `vercel login` and `vercel link` and for the env pulls (npm run
-  # env:pull:preview / env:pull:prod route here); the profile keeps it
-  # out of bare `docker compose up -d`, so it never runs beside the
-  # board, dev or db — `docker compose run --rm vercel …` reaches it
-  # without extra flags.
-  vercel:
-    build:
-      context: .
-      dockerfile: docker/dev/Dockerfile
-    image: dev-agents-dev:26.15.0
-    working_dir: /workspace
-    profiles: ["vercel"]
-    # Both markers are what scripts/dev-tasks.sh routes on: DEV_CONTAINER
-    # like dev, plus VERCEL_CONTAINER marking the one service that may
-    # hold the CLI's auth — an env pull inside the plain dev service
-    # refuses on this marker, never a probe of the mounted path.
-    environment:
-      DEV_CONTAINER: "1"
-      VERCEL_CONTAINER: "1"
-    volumes:
-      - .:/workspace
-      # The Vercel CLI's login state (TASK-22): `vercel login` writes its
-      # auth under the XDG data directory, and one-off containers keep
-      # reading it from this named volume, so the one-time browser login
-      # survives them.
-      - vercel-cli:/root/.local/share/com.vercel.cli
-
-  # Local PostgreSQL for development (decision-1, TASK-18). Neon serves
-  # Preview and Production; this container serves every local run. The
-  # engine is pinned to 17 to match Neon. The application itself always
-  # runs in a container on the Compose network, so its connection strings
-  # name this service, db — see .env.example.
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      # Matches the database name in .env.example.
       POSTGRES_DB: cooking_challenge
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    ports:
-      # Published on this machine's loopback only, like the board above:
-      # for psql and SQL clients on this machine, never the network.
-      - "127.0.0.1:5432:5432"
+      POSTGRES_PASSWORD: postgres
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["database:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d cooking_challenge"]
-      interval: 5s
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U postgres -d cooking_challenge",
+        ]
+      interval: 2s
       timeout: 3s
-      retries: 10
+      retries: 20
+
+  dev:
+    <<: *workspace
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/cooking_challenge
+      DIRECT_URL: postgres://postgres:postgres@db:5432/cooking_challenge
+    env_file:
+      - .env.example
+      - path: .env.local
+        required: false
+    depends_on:
+      db: { condition: service_healthy }
+
+  storybook:
+    <<: *workspace
+    profiles: [tools]
+    command: ["npm", "run", "storybook"]
+    ports: ["127.0.0.1:6006:6006"]
+
+  vercel:
+    build:
+      context: .
+      target: hosting
+    profiles: [tools]
+    volumes:
+      - ./.vercel:/workspace/.vercel
+      - login:/root/.local/share/com.vercel.cli
 
 volumes:
-  playwright-browsers:
-  # The Vercel CLI's auth state (the vercel service, TASK-23): survives
-  # container recreation, keeping the one-time `vercel login` alive —
-  # and mounted by no other service.
-  vercel-cli:
-  # Postgres data (the db service): survives container recreation.
-  db-data:
-  # Workspace dependencies for the e2e container. Kept off the host
-  # node_modules so a browser run cannot rewrite them.
-  e2e-modules:
+  database:
+    name: ${DB_VOLUME:-cooking-challenge-data}
+    external: ${DB_EXTERNAL:-false}
+  login:
+    name: ${CLI_VOLUME:-cooking-challenge-login}
+    external: ${CLI_EXTERNAL:-false}

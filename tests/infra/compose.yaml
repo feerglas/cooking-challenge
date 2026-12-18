@@ -1,0 +1,33 @@
+x-postgres: &postgres
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_DB: cooking_challenge
+    POSTGRES_PASSWORD: postgres
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-d",
+        "cooking_challenge",
+      ]
+    interval: 1s
+    timeout: 3s
+    retries: 30
+
+services:
+  test-db: *postgres
+  e2e-db: *postgres
+  runner:
+    build: ../..
+    init: true
+    shm_size: 1gb
+    environment:
+      CI: "1"
+      SITE_URL: http://127.0.0.1:3000
+      RATE_LIMIT_SALT: fictional-test-data
+    entrypoint: ["sh", "tests/setup/run.sh"]

@@ -1,41 +1,35 @@
 name: Privacy cleanup
-
 on:
+  workflow_dispatch:
   schedule:
     - cron: "23 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  cleanup:
-    # TASK-47: same trusted-pull-request guard as ci.yml. This workflow
-    # has no pull_request trigger; the guard keeps a later edit from
-    # running the job for a fork without also stating the condition.
+  expire:
     if: >-
-      (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR'))) &&
       github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
       (vars.PRIVACY_CLEANUP_TARGET == 'preview' || vars.PRIVACY_CLEANUP_TARGET == 'production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: privacy-${{ vars.PRIVACY_CLEANUP_TARGET }}
-    concurrency:
-      group: privacy-cleanup-${{ vars.PRIVACY_CLEANUP_TARGET }}
-      cancel-in-progress: false
+    concurrency: privacy-cleanup-${{ vars.PRIVACY_CLEANUP_TARGET }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - name: Expire old rate-limit windows and due receipts
+      - name: Expire rate windows and due receipts
         env:
-          PRIVACY_DATABASE_URL: ${{ secrets.PRIVACY_DATABASE_URL }}
           PRIVACY_EXPECTED_HOST: ${{ vars.PRIVACY_EXPECTED_HOST }}
+          PRIVACY_DATABASE_URL: ${{ secrets.PRIVACY_DATABASE_URL }}
         run: |
           test -n "$PRIVACY_EXPECTED_HOST"
           node --import tsx scripts/privacy.ts purge > /dev/null

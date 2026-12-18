@@ -9,12 +9,13 @@ next-env.d.ts
 # storybook
 /storybook-static/
 
-# Local Playwright renders for UI Designer handoffs
+# Local render output
 /.design-previews/
 
-# Playwright output from the e2e container
+# Browser test output
 /test-results/
 /playwright-report/
+**/__screenshots__/
 
 # misc
 *.tsbuildinfo

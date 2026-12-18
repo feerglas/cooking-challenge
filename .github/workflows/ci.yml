@@ -1,161 +1,56 @@
 name: CI
-run-name: ${{ github.event_name == 'pull_request' && format('CI PR {0} base {1}', github.event.number, github.event.pull_request.base.sha) || 'CI main' }}
-
 on:
-  pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  scope:
-    name: Delivery scope
-    # TASK-47: a pull request runs only for a same-repository head whose
-    # author is OWNER, MEMBER or COLLABORATOR. Pushes to main still run.
-    # Fork pull requests that leave this file unchanged skip every job.
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      kind: ${{ steps.diff.outputs.kind }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Check the entire update
-        id: diff
-        env:
-          BEFORE: ${{ github.event.before }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_ACTION: ${{ github.event.action }}
-          PR_NUMBER: ${{ github.event.number }}
-          PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          kind=$(sh scripts/ci-scope.sh)
-          echo "Delivery scope: $kind"
-          echo "kind=$kind" >> "$GITHUB_OUTPUT"
-
-  # Keep both check names on every event. Only a successful scope decision
-  # may skip work; a failed classifier must not silently skip its dependants.
   checks:
     name: Checks
-    needs: scope
-    # TASK-49: dependabot[bot] may run checks. The login is the pull
-    # request author, so a later re-run by a maintainer still matches.
-    # seed-catalogue does not carry this exception.
-    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR' || github.event.pull_request.user.login == 'dependabot[bot]'))) }}
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) ||
+      github.event.pull_request.user.login == 'dependabot[bot]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    services:
-      # The data-access tests apply the committed migrations and run against
-      # PostgreSQL 17, the same image Compose uses locally and the engine Neon
-      # runs (decision-1).
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: cooking_challenge
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d cooking_challenge"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
-    env:
-      # The runner reaches the service container on localhost, unlike the
-      # Compose service name db.
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/cooking_challenge
-      DIRECT_URL: postgres://postgres:postgres@localhost:5432/cooking_challenge
-      SITE_URL: http://localhost:3000
-      RATE_LIMIT_SALT: ci-placeholder-salt
-      # npm test checks this marker to run Vitest directly instead of nesting
-      # a Docker Compose container (scripts/dev-tasks.sh).
-      DEV_CONTAINER: "1"
+    timeout-minutes: 60
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Node from .nvmrc
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Check formatting
-        run: npm run format:check
-      - name: Lint
-        run: npm run lint
-      - name: Type check
-        run: npm run typecheck
-      - name: Run tests
-        run: npm test
-      - name: Run toolchain tests
-        run: node --test scripts/
-      - name: Build
-        run: npm run build
+          persist-credentials: false
+      - run: ./check
 
-  # Storybook, route browser tests and the Playwright create-and-share
-  # spec. The runner does not install Playwright: scripts/test-browser.sh
-  # builds the e2e image and runs the suite inside it, the same command
-  # as `npm run test:cli` on a workstation.
-  browser:
-    name: Browser and end-to-end
-    needs: scope
-    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR' || github.event.pull_request.user.login == 'dependabot[bot]'))) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run browser and end-to-end tests
-        run: sh scripts/test-browser.sh
-
-  seed-catalogue:
+  seed:
     name: Seed hosted catalogue
-    needs: scope
-    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR'))) }}
+    needs: checks
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # scripts/dev-tasks.sh sees this marker and runs the seed CLI directly
-      # on the runner instead of trying to nest a Docker Compose container.
-      DEV_CONTAINER: "1"
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Node from .nvmrc
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      # TASK-27: on delivery changes, a trusted pull request seeds Neon's
-      # preview branch; a push to main seeds the main branch. Dependabot
-      # never reaches this job (TASK-49). Each secret is passed directly,
-      # so a missing one fails loudly instead of falling through.
-      - name: Seed preview catalogue
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+          package-manager-cache: false
+      - run: npm ci
+      - if: github.event_name == 'pull_request'
+        run: npm run db:seed
         env:
           DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+      - if: github.event_name == 'push'
         run: npm run db:seed
-      - name: Seed production catalogue
-        if: github.event_name == 'push'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
-        run: npm run db:seed

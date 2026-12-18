@@ -1,0 +1,27 @@
+# Only inputs needed to build, run, document and test the application.
+**
+!src/**
+!scripts/**
+!tests/**
+!data/**
+!messages/**
+!drizzle/**
+!docker/**
+!docs/**
+!.github/**
+!.storybook/**
+!.nvmrc
+!.npmrc
+!.env.example
+!.gitignore
+!.dockerignore
+!.prettierignore
+!*.md
+!*.json
+!*.ts
+!*.mjs
+!Dockerfile
+!check
+!compose.yaml
+next-env.d.ts
+**/__screenshots__/**

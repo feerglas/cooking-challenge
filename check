@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+# Only this invocation owns these containers, network and database volumes.
+compose() {
+  docker compose -p "cooking-check-$$" -f tests/infra/compose.yaml "$@"
+}
+suite=${1:-all}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$suite" in
+  all) databases="test-db e2e-db" ;;
+  integration) databases=test-db ;;
+  e2e|watch) databases=e2e-db ;;
+  static|infra|unit|browser) databases="" ;;
+  *) echo "Usage: ./check [static|infra|unit|integration|browser|e2e|watch]" >&2; exit 2 ;;
+esac
+
+trap 'compose down --volumes --rmi local' EXIT
+trap 'exit 130' INT TERM
+compose build runner
+if [ -n "$databases" ]; then compose up -d --wait $databases; fi
+if [ "$suite" = watch ]; then
+  compose run --rm -p 127.0.0.1:9323:9323 -p 127.0.0.1:9324:9324 runner watch "$@"
+elif [ "$suite" = e2e ] && [ "${E2E_CAPTURE:-}" = 1 ]; then
+  compose run --rm -T -e E2E_CAPTURE=1 -v "$PWD/test-results:/workspace/test-results" runner e2e "$@"
+else
+  compose run --rm -T runner "$suite" "$@"
+fi
