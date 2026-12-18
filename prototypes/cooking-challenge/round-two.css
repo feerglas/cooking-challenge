@@ -1,0 +1,1389 @@
+@font-face {
+  font-family: Shrikhand;
+  src: url(fonts/shrikhand.woff2);
+}
+@font-face {
+  font-family: Bangers;
+  src: url(fonts/bangers.woff2);
+}
+@font-face {
+  font-family: Pacifico;
+  src: url(fonts/pacifico.woff2);
+}
+@font-face {
+  font-family: Lilita;
+  src: url(fonts/lilita-one.woff2);
+}
+@font-face {
+  font-family: Nunito;
+  src: url(fonts/nunito.woff2);
+  font-weight: 200 1000;
+}
+@font-face {
+  font-family: Ticket;
+  src: url(fonts/roboto-mono.woff2);
+  font-weight: 100 700;
+}
+#gallery button {
+  white-space: nowrap;
+}
+#switcher button {
+  padding-inline: 10px;
+}
+@media (max-width: 1160px) {
+  #switcher {
+    display: none;
+  }
+  #design {
+    display: block;
+  }
+}
+.wild .manual {
+  margin-bottom: 26px;
+}
+.wild .manual h2 {
+  font-size: 26px;
+}
+.mascot {
+  mix-blend-mode: normal;
+}
+.browse,
+.details,
+.slots,
+.orchard > section {
+  min-width: 0;
+}
+.browse .search {
+  background: var(--paper);
+  color: var(--ink);
+}
+.browse .matches {
+  color: var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 12px;
+}
+.browse .matches .option:hover {
+  background: var(--soft);
+}
+.browse .matches .custom:first-child {
+  margin: 0;
+}
+:is(.picnic, .garden, .diner, .fight, .lucky) .wrap > header .primary {
+  margin-left: auto;
+}
+:is(.picnic, .garden, .diner, .fight, .lucky) .name input {
+  font: 750 21px DM;
+}
+:is(.picnic, .garden, .diner, .fight, .lucky) .wrap > header {
+  justify-content: flex-start;
+}
+.full {
+  font-weight: 700;
+  font-size: 14px;
+}
+.bundle {
+  background: var(--accent);
+  color: var(--light);
+  padding: 0 18px;
+}
+.bundle:not(:disabled):hover,
+.spin:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+.slotbar {
+  display: grid;
+  grid-template-columns: minmax(310px, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 32px;
+}
+.slotbar .name {
+  margin: 6px 0 0;
+}
+.pockets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.pockets .chosen,
+.open-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  min-height: 74px;
+  font-size: 13px;
+  text-align: center;
+  padding: 4px;
+}
+.open-slot {
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  font-size: 18px;
+  opacity: 0.65;
+}
+.pockets .chosen .art {
+  width: 39px;
+  display: block;
+}
+.pockets .chosen svg {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 15px;
+}
+.pockets .chosen span:not(.art) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* 06 · Porcelain plates on a gingham blanket. */
+.picnic {
+  --bg: #fffef5;
+  --ink: #163577;
+  --accent: #2048ac;
+  --display: Shrikhand;
+  --weight: 400;
+  --radius: 22px;
+  --paper: #fffef6;
+  --tint: #e4eeff;
+  --jam: #bd2938;
+}
+.picnic main {
+  background:
+    repeating-linear-gradient(90deg, #3975cc1c 0 24px, transparent 24px 48px),
+    repeating-linear-gradient(#3975cc1c 0 24px, transparent 24px 48px);
+  min-height: 100dvh;
+}
+.picnic .wrap {
+  max-width: 1130px;
+}
+.picnic .wrap > header {
+  padding: 35px 0 24px;
+}
+.picnic .brand {
+  letter-spacing: 0.23em;
+}
+.picnic h1 {
+  letter-spacing: -0.055em;
+  font-size: clamp(52px, 6.3vw, 91px);
+  color: var(--accent);
+  text-shadow: 0 3px var(--paper);
+}
+.picnic h1:after {
+  content: "";
+  display: inline-block;
+  width: 1.08em;
+  aspect-ratio: 1;
+  margin: -0.15em 0 -0.12em 0.12em;
+  background: url(art/market-produce.webp) 100% 0 /400%;
+  transform: rotate(17deg);
+  mix-blend-mode: multiply;
+}
+.picnic .primary,
+.picnic .bundle {
+  background: var(--jam);
+  border-radius: 100px;
+}
+.outing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 33%);
+  align-items: start;
+  gap: 30px;
+}
+.picnic .browse {
+  grid-row: 1;
+}
+.picnic .search {
+  border: 2px solid var(--ink);
+  border-radius: 50px;
+}
+.spread,
+.picnic .editor {
+  background: var(--paper);
+  border-radius: 22px;
+  box-shadow: 0 4px #17387720;
+  border: 1.5px solid var(--ink);
+}
+.spread {
+  margin-top: 20px;
+  padding: 24px 28px 32px;
+}
+.spread > .line {
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 14px;
+}
+.spread h2 {
+  font-size: 26px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pager button {
+  background: #e8f0fc;
+  border-radius: 50%;
+  min-height: 36px;
+  width: 36px;
+}
+.pager button:hover {
+  background: var(--accent);
+  color: white;
+}
+.plateau {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  align-items: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.plateau img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+.plateau h3 {
+  font-size: clamp(28px, 2.65vw, 40px);
+  line-height: 1.14;
+  color: var(--jam);
+}
+.plateau p {
+  font-size: 15px;
+  margin-top: 7px;
+}
+.tastes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 14px 0 18px;
+}
+.bite {
+  background: #e8effc;
+  min-height: 38px;
+  font-size: 14px;
+  gap: 3px;
+  padding: 0 10px;
+}
+.bite svg {
+  width: 16px;
+}
+.bite .art {
+  display: none;
+}
+.bite[aria-pressed="true"],
+.bite:hover {
+  color: var(--paper);
+  background: var(--accent);
+}
+.picnic .editor {
+  outline: 1px dashed #839ac4;
+  outline-offset: -8px;
+}
+.picnic .editor strong {
+  font: 400 22px Shrikhand;
+  letter-spacing: -0.035em;
+  color: var(--jam);
+}
+.picnic .chosen {
+  border: 0;
+  background: #f1f4fb;
+}
+
+/* 07 · A two-choice comic book bracket. */
+.fight {
+  --bg: #2b39b7;
+  --ink: #151532;
+  --paper: #fff9e5;
+  --light: #ffeb4c;
+  --tint: #ffe889;
+  --display: Bangers;
+  --weight: 400;
+  --radius: 6px;
+  --line: #14163770;
+  font-family: Space, sans-serif;
+}
+.fight main {
+  background: radial-gradient(#0002 1.4px, transparent 1.6px) 0 0/10px 10px;
+  min-height: 100dvh;
+}
+.fight .wrap {
+  max-width: 940px;
+}
+.fight .wrap > header {
+  padding: 22px 0 24px;
+}
+.fight .brand {
+  color: var(--paper);
+  letter-spacing: 0.22em;
+}
+.fight h1,
+.fight h2 {
+  letter-spacing: 0.018em;
+}
+.fight h1 {
+  color: var(--light);
+  line-height: 0.96;
+  font-size: clamp(68px, 7vw, 106px);
+  transform: rotate(-2deg);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 4px var(--ink),
+    5px 6px #ff538d;
+}
+.fight .primary,
+.duel .line button {
+  color: var(--ink);
+  background: #ffef49;
+  text-transform: uppercase;
+  box-shadow: 3px 3px var(--ink);
+  border: 2px solid;
+}
+.fight .slotbar,
+.fight .search {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+}
+.fight .slotbar {
+  padding: 16px 23px;
+  gap: 42px;
+  position: relative;
+}
+.fight .slots strong {
+  font: 400 22px Bangers;
+  letter-spacing: 0.025em;
+}
+.fight .pockets .chosen {
+  background: var(--light);
+}
+.fight .open-slot {
+  font: 400 28px Bangers;
+}
+.fight .browse {
+  margin: 20px 0;
+}
+.duel {
+  color: var(--paper);
+  margin: 24px 0 0;
+}
+.duel h2 {
+  font-size: clamp(34px, 3.4vw, 48px);
+  text-shadow: 2px 3px var(--ink);
+}
+.duel .line button {
+  background: var(--paper);
+  font-size: 14px;
+}
+.ring {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  position: relative;
+  padding: 4px;
+  background: var(--ink);
+  box-shadow: 5px 6px var(--ink);
+  margin: 17px 0;
+  transform: skew(-3deg);
+}
+.ring b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  font: 400 58px Bangers;
+  color: #ffef51;
+  text-shadow: 4px 4px var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
+  pointer-events: none;
+}
+.fighter {
+  background: repeating-conic-gradient(
+      from 2deg,
+      #fff2 0deg 9deg,
+      transparent 9deg 18deg
+    )
+    #ff5676;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  color: var(--ink);
+  border-radius: 0;
+}
+.fighter:nth-child(2) {
+  background-color: #56dbef;
+}
+.fighter .art {
+  width: clamp(140px, 18vw, 225px);
+  transform: skew(3deg);
+  filter: drop-shadow(3px 4px #15153230);
+  transition: transform 0.2s;
+}
+.fighter.faces-left:first-child .art,
+.fighter:not(.faces-left):nth-child(2) .art {
+  scale: -1 1;
+}
+.fighter span:not(.art) {
+  background: var(--paper);
+  padding: 6px 24px;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 25px Bangers;
+  letter-spacing: 0.04em;
+}
+.fighter:hover .art {
+  transform: skew(3deg) scale(1.06) rotate(3deg);
+}
+.fighter:hover span:not(.art) {
+  background: #fff161;
+}
+.duel p {
+  text-align: center;
+  font-weight: 650;
+}
+
+/* 08 · An heirloom seed catalogue organised by flavour and texture. */
+.garden {
+  --bg: #113e30;
+  --ink: #103e2e;
+  --paper: #fff7dc;
+  --accent: #185438;
+  --light: #fff7dc;
+  --display: Fraunces;
+  --weight: 650;
+  --radius: 6px;
+  --tint: #f9dfad;
+}
+.garden .wrap {
+  max-width: 1100px;
+}
+.garden .wrap > header {
+  color: var(--paper);
+  position: relative;
+  padding: 34px 0;
+}
+.garden header img {
+  width: 32%;
+  max-height: 146px;
+  object-fit: contain;
+  order: 1;
+  margin-left: auto;
+}
+.garden .wrap > header .primary {
+  order: 2;
+  margin-left: 2%;
+  color: var(--ink);
+  background: #ffd479;
+  border-radius: 40px;
+}
+.garden .brand {
+  letter-spacing: 0.24em;
+  color: #ffd479;
+}
+.garden h1 {
+  font-size: clamp(50px, 5.1vw, 73px);
+  letter-spacing: -0.055em;
+}
+.orchard {
+  display: grid;
+  grid-template-columns: minmax(320px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 5%;
+}
+.orchard .editor {
+  background: var(--paper);
+  border-radius: 80px 80px 6px 6px;
+  padding: 48px 26px 26px;
+  outline: 4px double #a69f64;
+  outline-offset: -9px;
+}
+.orchard .editor:before {
+  content: "✽";
+  font-size: 24px;
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 11px);
+  color: #c64b25;
+}
+.orchard .editor strong {
+  font: 650 23px Fraunces;
+}
+.orchard .chosen {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.orchard h2 {
+  color: var(--paper);
+  font-weight: 500;
+  font-size: 29px;
+  margin-bottom: 18px;
+}
+.garden-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.garden-tags button {
+  border: 1px solid #fff7dc77;
+  border-radius: 30px;
+  color: var(--paper);
+  min-height: 38px;
+}
+.garden-tags button:hover,
+.garden-tags button[aria-pressed="true"] {
+  background: #ffd479;
+  color: var(--ink);
+  border-color: #ffd479;
+}
+.seeds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.seed {
+  position: relative;
+  background: #f9e2c8;
+  outline: 1px solid #12463066;
+  outline-offset: -6px;
+  padding: 21px 6px 13px;
+  flex-direction: column;
+  gap: 3px;
+  font: 600 21px Fraunces;
+  letter-spacing: -0.04em;
+}
+.seed:nth-child(3n + 2) {
+  background: #f7f2ce;
+}
+.seed:nth-child(3n + 3) {
+  background: #e1eccc;
+}
+.seed .art {
+  width: 68%;
+  max-width: 135px;
+  transition: transform 0.16s;
+}
+.seed svg {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  padding: 2px;
+  width: 24px;
+  height: 24px;
+}
+.seed[aria-pressed="true"] svg {
+  color: var(--paper);
+  background: var(--accent);
+}
+.seed[aria-pressed="true"] {
+  background: #ffd479;
+}
+.seed:hover .art {
+  transform: rotate(-4deg) scale(1.05);
+}
+
+/* 09 · Diner counter, order ticket and a quick menu index. */
+.diner {
+  --bg: #fff7e5;
+  --paper: #fffdf1;
+  --ink: #163449;
+  --accent: #c42721;
+  --display: Pacifico;
+  --weight: 400;
+  --radius: 8px;
+  --tint: #cff1e9;
+}
+.diner main:before {
+  content: "";
+  display: block;
+  height: 22px;
+  background: conic-gradient(
+      var(--ink) 25%,
+      transparent 0 50%,
+      var(--ink) 0 75%,
+      transparent 0
+    )
+    0 0/22px 22px;
+}
+.diner .wrap {
+  max-width: 1060px;
+}
+.diner .wrap > header {
+  padding: 20px 0 28px;
+}
+.diner .wrap > header img {
+  width: 15%;
+  mix-blend-mode: multiply;
+}
+.diner .brand {
+  letter-spacing: 0.23em;
+  transform: translateX(6px);
+}
+.diner h1 {
+  color: var(--accent);
+  letter-spacing: -0.04em;
+  line-height: 1.32;
+  text-shadow: 2px 3px #ffc7a7;
+  transform: rotate(-3deg);
+}
+.diner .primary {
+  border-radius: 36px;
+}
+.diner dialog h2,
+.diner dialog h3 {
+  font: 700 30px DM;
+}
+.service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 36%);
+  gap: 5%;
+  align-items: start;
+}
+.service .browse {
+  grid-row: 1;
+}
+.pad {
+  background: #bce8dc;
+  position: sticky;
+  top: 16px;
+  padding: 16px 22px 24px;
+  box-shadow: 3px 5px 0 #16344933;
+  mask: radial-gradient(6px at 50% 100%, transparent 98%, black) bottom/15px
+    100%;
+}
+.pad > .line {
+  font: 700 20px Ticket;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  padding: 0 0 12px;
+  border-bottom: 4px double;
+}
+.pad small {
+  font-size: 16px;
+  color: #af251e;
+}
+.pad .editor {
+  padding: 12px 0 0;
+  position: static;
+}
+.pad .editor strong,
+.pad .count {
+  font: 600 14px Ticket;
+  text-transform: uppercase;
+}
+.pad .chosen {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dotted var(--ink);
+  font-family: Ticket;
+  font-weight: 500;
+  padding: 6px;
+}
+.diner .search {
+  border: 2px solid var(--ink);
+  border-radius: 40px;
+}
+.menu-top {
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.menu-top select {
+  font: 850 24px DM;
+  letter-spacing: -0.04em;
+  padding: 6px 4px;
+}
+.menu-top button {
+  background: var(--ink);
+  color: white;
+  border-radius: 24px;
+  flex: none;
+}
+.specials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  border-block: 3px double;
+}
+.dish-row {
+  border-radius: 0;
+  padding: 10px 4px;
+  justify-content: flex-start;
+  gap: 9px;
+  border-bottom: 1px dotted var(--line);
+  font-weight: 750;
+  font-size: 17px;
+  text-align: left;
+}
+.dish-row:hover,
+.dish-row[aria-pressed="true"] {
+  background: var(--tint);
+}
+.dish-row svg {
+  margin-left: auto;
+  color: var(--accent);
+}
+.dish-row .art {
+  width: 60px;
+}
+.dish-row[aria-pressed="true"] svg {
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+}
+
+/* 10 · A pocket-sized fruit machine. */
+.lucky {
+  --bg: #ffcee5;
+  --ink: #402464;
+  --accent: #533095;
+  --light: #fff;
+  --paper: #fffaff;
+  --tint: #baf7e5;
+  --radius: 18px;
+  --display: Lilita;
+  --weight: 400;
+  font:
+    700 16px/1.4 Nunito,
+    sans-serif;
+}
+.lucky main {
+  background: radial-gradient(#ffeff6 2px, transparent 2.5px) 0 0/27px 27px;
+  min-height: 100dvh;
+}
+.lucky .wrap {
+  max-width: 1070px;
+}
+.lucky .wrap > header {
+  padding: 32px 0;
+}
+.lucky h1 {
+  color: #fff479;
+  text-shadow: 1px 5px var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform: rotate(-3deg);
+}
+.lucky .primary,
+.spin,
+.machine .bundle {
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  border-radius: 50px;
+}
+.arcade {
+  display: grid;
+  grid-template-columns: minmax(326px, 36%) minmax(0, 1fr);
+  gap: 4%;
+  align-items: start;
+}
+.lucky .slotbar,
+.machine,
+.lucky .search {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px var(--ink);
+  border-radius: 26px;
+}
+.lucky .slotbar {
+  display: block;
+  position: sticky;
+  top: 16px;
+  background: var(--paper);
+  padding: 22px;
+}
+.lucky .slots {
+  margin-top: 18px;
+}
+.lucky .slots strong {
+  font: 400 24px Lilita;
+}
+.lucky .pockets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lucky .pockets .chosen {
+  background: #f4eaff;
+}
+.lucky .pockets .chosen .art {
+  width: 54px;
+}
+.machine {
+  background: #9febe3;
+  padding: 20px 24px;
+  margin-top: 25px;
+  text-align: center;
+}
+.marquee,
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.marquee span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff275;
+  box-shadow: 0 2px var(--ink);
+}
+.machine h2 {
+  font-size: 36px;
+  letter-spacing: -0.01em;
+}
+.wheels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.reel,
+.lock {
+  width: 100%;
+  border: 2px solid var(--ink);
+}
+.reel {
+  flex-direction: column;
+  background: #fffdf4;
+  position: relative;
+  overflow: hidden;
+  font: 400 23px Lilita;
+  padding: 18px 4px 12px;
+  gap: 6px;
+}
+.reel .art {
+  width: 86%;
+  max-width: 142px;
+}
+.reel svg {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 50%;
+  background: #fbe5ff;
+}
+.reel[aria-pressed="true"],
+.reel:hover {
+  background: #fff69b;
+}
+.reel[aria-pressed="true"] svg {
+  background: var(--ink);
+  color: white;
+}
+.lock {
+  background: #fffaff;
+  font-size: 15px;
+  min-height: 36px;
+  border-radius: 14px;
+  margin-top: 5px;
+}
+.lock[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.controls {
+  margin: 24px 0 18px;
+}
+.spin,
+.machine .bundle {
+  min-height: 48px;
+  font: 400 20px Lilita;
+  padding: 0 24px;
+}
+.spin {
+  background: #ffef73;
+}
+.machine p {
+  font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+  .outing,
+  .service,
+  .orchard,
+  .arcade {
+    gap: 22px;
+  }
+  .spread {
+    padding: 16px;
+  }
+  .plateau {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+    margin-top: 15px;
+  }
+  .plateau img {
+    width: 60%;
+    max-height: 180px;
+    object-fit: contain;
+  }
+  .tastes {
+    justify-content: center;
+  }
+  .spread h2 {
+    font-size: 21px;
+  }
+  .slotbar {
+    gap: 20px;
+  }
+  .fight .slotbar {
+    gap: 16px;
+    padding: 12px;
+  }
+  .garden .wrap > header img {
+    width: 25%;
+  }
+  .garden-tags {
+    gap: 6px;
+  }
+  .garden-tags button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .seeds {
+    gap: 8px;
+  }
+  .seed {
+    font-size: 17px;
+  }
+  .specials {
+    gap: 0 8px;
+  }
+  .dish-row {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .dish-row .art {
+    width: 40px;
+  }
+  .menu-top select {
+    font-size: 19px;
+  }
+  .machine {
+    padding: 16px;
+  }
+  .reel {
+    font-size: 19px;
+  }
+  .spin,
+  .machine .bundle {
+    padding: 0 14px;
+    font-size: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .outing,
+  .orchard,
+  .service,
+  .arcade,
+  .fight .slotbar {
+    display: block;
+  }
+  .wild .manual {
+    margin: 0 0 18px;
+  }
+  .wild .manual h2 {
+    font-size: 22px;
+  }
+  :is(.picnic, .garden, .diner, .fight, .lucky) .wrap > header {
+    padding: 18px 0;
+  }
+  :is(.picnic, .garden, .diner, .fight, .lucky) .name input {
+    font-size: 18px;
+  }
+  :is(.picnic, .garden, .diner, .fight, .lucky) .primary {
+    gap: 5px;
+    padding: 0 12px;
+  }
+  .slotbar,
+  .pad,
+  .lucky .slotbar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .slotbar .name {
+    margin: 0;
+  }
+  .slotbar .slots,
+  .lucky .slots {
+    margin: 7px 0 0;
+  }
+  .slotbar .slots strong {
+    font-size: 18px;
+  }
+  .slotbar .pockets,
+  .lucky .pockets {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    min-height: 46px;
+    margin-top: 4px;
+  }
+  .pockets .chosen,
+  .open-slot {
+    padding: 3px 1px;
+    min-height: 52px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .pockets .chosen .art,
+  .lucky .pockets .chosen .art {
+    width: 31px;
+  }
+  .pockets .chosen svg {
+    width: 13px;
+    height: 13px;
+    top: 1px;
+    right: 1px;
+  }
+  .pockets .monogram {
+    font-size: 16px;
+  }
+  .browse :is(input, button) {
+    scroll-margin-top: 265px;
+  }
+  .browse .matches {
+    padding: 7px;
+  }
+  .picnic .wrap > header {
+    padding-top: 20px;
+  }
+  .picnic h1 {
+    font-size: clamp(28px, 8vw, 48px);
+  }
+  .picnic .brand {
+    letter-spacing: 0.15em;
+  }
+  .picnic .editor {
+    padding: 14px 16px 17px;
+  }
+  .picnic .editor strong {
+    font-size: 18px;
+  }
+  .picnic .browse,
+  .service .browse,
+  .arcade .browse {
+    margin-top: 16px;
+  }
+  .spread {
+    margin-top: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+  .spread > .line {
+    padding: 0 0 8px;
+  }
+  .spread h2 {
+    font-size: 20px;
+  }
+  .pager {
+    gap: 4px;
+  }
+  .pager button {
+    width: 32px;
+    min-height: 32px;
+  }
+  .plateau {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .plateau img {
+    width: 68%;
+    height: clamp(100px, 32vw, 160px);
+  }
+  .plateau h3 {
+    font-size: 25px;
+  }
+  .plateau p {
+    margin-top: 0;
+    font-size: 14px;
+  }
+  .tastes {
+    margin: 10px 0;
+  }
+  .bite {
+    font-size: 13px;
+    padding: 0 7px;
+    min-height: 38px;
+  }
+  .fight h1 {
+    font-size: clamp(40px, 11.5vw, 60px);
+  }
+  .fight .slotbar {
+    padding: 9px 12px;
+    position: sticky;
+  }
+  .fight .browse {
+    margin-top: 16px;
+  }
+  .fight .search {
+    border-width: 2px;
+  }
+  .duel {
+    margin-top: 18px;
+  }
+  .duel h2 {
+    font-size: clamp(22px, 6.8vw, 33px);
+  }
+  .duel .line {
+    gap: 5px;
+  }
+  .duel .line button {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 36px;
+  }
+  .ring {
+    gap: 3px;
+    padding: 3px;
+    margin: 14px 4px;
+  }
+  .ring b {
+    font-size: 36px;
+    -webkit-text-stroke: 1.5px var(--ink);
+  }
+  .fighter {
+    padding: 12px 2px;
+  }
+  .fighter .art {
+    width: 83%;
+    max-width: 190px;
+  }
+  .fighter span:not(.art) {
+    font-size: 20px;
+    padding: 4px 9px;
+  }
+  .duel p {
+    font-size: 14px;
+  }
+  .garden .wrap > header {
+    flex-wrap: wrap;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  .garden .wrap > header .primary {
+    margin-left: auto;
+  }
+  .garden h1 {
+    font-size: clamp(28px, 8.7vw, 49px);
+  }
+  .garden .wrap > header img {
+    order: 3;
+    width: 100%;
+    height: clamp(62px, 21vw, 120px);
+    object-fit: cover;
+    object-position: 50% 30%;
+    margin-bottom: -6px;
+  }
+  .garden .editor {
+    border-radius: 16px 16px 6px 6px;
+    padding: 14px 16px 18px;
+    outline-offset: -6px;
+  }
+  .garden .editor:before {
+    display: none;
+  }
+  .garden .editor strong {
+    font-size: 19px;
+  }
+  .garden .chosen {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .orchard h2 {
+    margin: 18px 0 12px;
+    font-size: 23px;
+  }
+  .garden-tags {
+    gap: 5px;
+    margin: 10px 0;
+    justify-content: space-between;
+  }
+  .garden-tags button {
+    padding: 0 7px;
+    min-height: 36px;
+    font-size: 12px;
+    flex: auto;
+  }
+  .seed {
+    font-size: clamp(14px, 3.9vw, 18px);
+    padding: 18px 4px 12px;
+  }
+  .seed svg {
+    width: 19px;
+    height: 19px;
+    right: 7px;
+    top: 7px;
+  }
+  .seed .art {
+    width: 76%;
+  }
+  .diner main:before {
+    height: 16px;
+    background-size: 16px 16px;
+  }
+  .diner .wrap > header img {
+    width: 18%;
+  }
+  .diner h1 {
+    font-size: clamp(26px, 7.4vw, 40px);
+    white-space: nowrap;
+  }
+  .diner .brand {
+    font-size: 9px;
+    letter-spacing: 0.11em;
+  }
+  .pad {
+    padding: 9px 13px 15px;
+  }
+  .pad > .line {
+    font-size: 15px;
+    padding-bottom: 4px;
+  }
+  .pad small {
+    font-size: 13px;
+  }
+  .pad .editor {
+    padding-top: 6px;
+  }
+  .pad .chosen {
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 3px 6px;
+  }
+  .pad .name {
+    margin: 0 0 5px;
+  }
+  .menu-top {
+    margin: 10px 0;
+    gap: 4px;
+  }
+  .menu-top button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .menu-top select {
+    font-size: 18px;
+  }
+  .dish-row {
+    font-size: 14px;
+    padding: 10px 2px;
+  }
+  .dish-row .art {
+    width: clamp(32px, 11vw, 55px);
+  }
+  .dish-row svg {
+    width: 16px;
+  }
+  .lucky h1 {
+    font-size: clamp(38px, 11.7vw, 54px);
+    -webkit-text-stroke: 1.4px var(--ink);
+    text-shadow: 1px 3px var(--ink);
+  }
+  .lucky .slotbar {
+    padding: 10px 14px;
+    border-radius: 20px;
+  }
+  .machine {
+    margin-top: 16px;
+    padding: 14px 10px;
+    border-radius: 20px;
+  }
+  .machine h2 {
+    font-size: 27px;
+  }
+  .wheels {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  .reel {
+    font-size: clamp(15px, 4vw, 18px);
+    padding: 15px 2px 6px;
+    border-radius: 12px;
+  }
+  .reel svg {
+    width: 17px;
+    height: 17px;
+    right: 2px;
+    top: 2px;
+  }
+  .lock {
+    font-size: 13px;
+    padding: 0 6px;
+    gap: 3px;
+  }
+  .controls {
+    margin: 14px 0;
+    gap: 10px;
+  }
+  .controls button {
+    min-height: 42px;
+    font-size: 17px;
+    padding: 0 14px;
+  }
+  .controls .spin {
+    flex: none;
+  }
+  .machine p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .picnic h1:after {
+    display: none;
+  }
+  .diner .wrap > header img {
+    width: 14%;
+  }
+  .diner h1 {
+    font-size: 24px;
+  }
+  .spread h2 {
+    font-size: 17px;
+  }
+  .garden-tags button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .garden-tags {
+    gap: 3px;
+  }
+  .pager {
+    font-size: 12px;
+  }
+  .fighter span:not(.art) {
+    font-size: 17px;
+  }
+}
+@media (max-height: 650px) {
+  .fight .slotbar,
+  .pad,
+  .lucky .slotbar {
+    position: static;
+  }
+  .browse :is(input, button) {
+    scroll-margin-top: 0;
+  }
+}

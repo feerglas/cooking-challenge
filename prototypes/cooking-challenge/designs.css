@@ -1,0 +1,1012 @@
+/* 01 · An outdoor stall and a handwritten shopping slip. */
+.market {
+  --ink: #193e2d;
+  --bg: #fff8e9;
+  --paper: #fffdf6;
+  --accent: #22593c;
+  --display: Fraunces;
+  --radius: 14px;
+  --line: #dbd5b9;
+}
+.awning {
+  height: 32px;
+  background: repeating-linear-gradient(
+    90deg,
+    #c73d25 0 42px,
+    #f5dfae 42px 84px
+  );
+  mask:
+    radial-gradient(21px 15px at 50% 17px, #000 98%, transparent) 0 0/42px 32px
+      repeat-x,
+    linear-gradient(black, black) 0 0/100% 17px no-repeat;
+}
+.market .wrap > header {
+  justify-content: start;
+  padding: 24px 0 28px;
+  gap: 18px;
+}
+.market header .art {
+  width: 100px;
+}
+.market .primary {
+  margin-left: auto;
+  border-radius: 99px;
+}
+.market h1 {
+  color: #b73720;
+  letter-spacing: -0.058em;
+  line-height: 0.97;
+}
+.market .brand {
+  letter-spacing: 0.2em;
+}
+.market-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 33%);
+  gap: 5%;
+}
+.market-stall {
+  grid-row: 1;
+  min-width: 0;
+}
+.market-stall > p {
+  margin: 6px 0 20px;
+}
+.market .editor {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 7px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #eae1ca;
+}
+.market .editor:after {
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 24px -26px -26px;
+  background: conic-gradient(
+      #c4422866 25%,
+      #c4422822 0 50%,
+      #c4422844 0 75%,
+      #c4422822 0
+    )
+    0 0/14px 14px;
+}
+.market .editor strong {
+  font: 650 24px Fraunces;
+  letter-spacing: -0.03em;
+}
+.market .chosen {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dashed var(--line);
+  padding: 5px 0;
+}
+.market .stalls button,
+.market .courses button {
+  border-radius: 40px;
+}
+.market .tile:hover .art {
+  transform: rotate(-5deg) scale(1.05);
+}
+.market .art {
+  transition: transform 0.18s;
+}
+
+/* 02 · A folded invitation, with a menu that you type straight onto. */
+.supper {
+  --bg: #66192a;
+  --paper: #fff7e8;
+  --ink: #761d30;
+  --display: Bodoni;
+  --weight: 400;
+  --radius: 1px;
+}
+.supper .wrap {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  align-items: start;
+  padding: 52px 0;
+  max-width: 1080px;
+}
+.invitation {
+  color: #ffdab8;
+  text-align: center;
+  padding: 42px 20px 42px 0;
+  position: sticky;
+  top: 16px;
+}
+.invitation .brand {
+  letter-spacing: 0.26em;
+}
+.invitation h1 {
+  line-height: 0.98;
+  margin: 24px 0;
+  font-size: clamp(75px, 8vw, 118px);
+  letter-spacing: -0.07em;
+}
+.invitation i {
+  display: block;
+}
+.invitation img {
+  display: block;
+  width: 76%;
+  margin: 32px auto;
+}
+.invitation p {
+  font:
+    italic 22px/1.4 Bodoni,
+    serif;
+}
+.paper {
+  background: var(--paper);
+  padding: 48px 10%;
+  outline: 4px double #b77e6c;
+  outline-offset: -14px;
+}
+.paper h2 {
+  font-size: 54px;
+  font-style: italic;
+}
+.paper header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid;
+}
+.paper article {
+  padding: 24px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.paper .name {
+  border: none;
+  margin: 6px 0;
+}
+.paper .name input,
+.closed b {
+  font: 400 30px Bodoni;
+  letter-spacing: -0.05em;
+}
+.paper .name input {
+  padding: 0;
+}
+.paper .name label,
+.paper .art,
+.inline-list [aria-pressed="true"] {
+  display: none;
+}
+.paper .search {
+  border: 0;
+  border-bottom: 1px solid;
+  padding: 0 2px;
+  gap: 7px;
+}
+.paper .search input {
+  font-size: 16px;
+}
+.paper .picks,
+.inline-list {
+  display: flex;
+  gap: 0 12px;
+  flex-wrap: wrap;
+}
+.paper .chosen,
+.inline-list button {
+  width: auto;
+  padding: 0;
+  min-height: 38px;
+  border: none;
+  gap: 3px;
+}
+.paper .chosen {
+  font: italic 22px Bodoni;
+}
+.inline-list {
+  margin-top: 10px;
+}
+.inline-list button {
+  font-size: 14px;
+  font-weight: 500;
+}
+.inline-list svg {
+  order: -1;
+  width: 14px;
+}
+.paper .new {
+  margin: 18px 0 0;
+}
+.closed {
+  padding: 0;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+}
+.closed b {
+  display: block;
+  margin: 4px 0;
+}
+.supper dialog h2 {
+  font-style: italic;
+}
+
+/* 03 · Collectible cards, with a heavy keyline and spots of print colour. */
+.wild {
+  --bg: #ae9af9;
+  --ink: #18151b;
+  --paper: #fff9e9;
+  --light: #ffef60;
+  --display: Anton;
+  --weight: 400;
+  --line: var(--ink);
+  --radius: 9px;
+  --tint: #dcff89;
+  font-family: Space, sans-serif;
+}
+.wild .wrap {
+  max-width: 1120px;
+}
+.wild .wrap > header {
+  border-bottom: 3px solid;
+  padding: 26px 0 22px;
+}
+.wild h1,
+.wild h2,
+.wild .editor strong {
+  text-transform: uppercase;
+}
+.wild h1 {
+  font-size: clamp(60px, 7vw, 104px);
+  letter-spacing: -0.02em;
+  transform: rotate(-2deg);
+}
+.wild h1 span {
+  color: #ffef60;
+  -webkit-text-stroke: 2px var(--ink);
+}
+.wild .brand {
+  letter-spacing: 0.15em;
+}
+.wild .primary,
+.wild .shuffle {
+  border: 2px solid var(--ink);
+  background: #ffef60;
+  color: var(--ink);
+  box-shadow: 3px 3px var(--ink);
+  text-transform: uppercase;
+}
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 5%;
+  margin-top: 34px;
+}
+.wild .editor,
+.card {
+  background: var(--paper);
+  border: 2px solid;
+  border-radius: 14px;
+  box-shadow: 5px 5px var(--ink);
+}
+.wild .editor strong {
+  font: 400 22px Anton;
+}
+.wild .editor .name input {
+  font: bold 22px Space;
+}
+.wild .play {
+  grid-row: 1;
+  min-width: 0;
+}
+.wild h2 {
+  letter-spacing: 0.005em;
+}
+.wild .play p {
+  font-weight: 600;
+}
+.deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 22px);
+  margin: 40px 6px 46px;
+}
+.card {
+  flex-direction: column;
+  font: 400 clamp(22px, 2.6vw, 38px) Anton;
+  text-transform: uppercase;
+  padding: 30px 8px 16px;
+  line-height: 1.2;
+  position: relative;
+}
+.card:first-child {
+  transform: rotate(-5deg);
+}
+.card:nth-child(2) {
+  transform: translateY(-10px);
+}
+.card:last-child {
+  transform: rotate(5deg);
+}
+.card .art {
+  width: 90%;
+}
+.card svg {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  border-radius: 50%;
+  background: #ffef60;
+  border: 2px solid;
+  width: 26px;
+  height: 26px;
+}
+.card[aria-pressed="true"] {
+  background: #dcff89;
+}
+.card[aria-pressed="true"] svg {
+  background: var(--ink);
+  color: #dcff89;
+  border: 0;
+  padding: 3px;
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-14px);
+  }
+}
+.manual {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 16px;
+  align-items: center;
+}
+.manual #results {
+  grid-column: 1/-1;
+}
+.wild .search {
+  border: 2px solid;
+}
+.wild .rail button {
+  border: 1px solid var(--ink);
+}
+
+/* 04 · A checked tablecloth, enamel dishes and a shared pantry. */
+.prep {
+  --bg: #134b49;
+  --ink: #143e3c;
+  --paper: #fffaf0;
+  --accent: #0e514d;
+  --tint: #c9ead2;
+  --display: Bricolage;
+  --weight: 750;
+  --radius: 18px;
+  --peach: #ffb36f;
+}
+.prep main {
+  min-height: calc(100dvh - 48px);
+  background:
+    repeating-linear-gradient(0deg, #fff1 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 1px 40px);
+}
+.prep .wrap > header,
+.setting {
+  color: var(--paper);
+}
+.prep .primary {
+  background: var(--peach);
+  color: var(--ink);
+  border-radius: 32px;
+}
+.counter {
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr);
+  gap: 4%;
+  align-items: start;
+}
+.pantry,
+.ticket {
+  background: var(--paper);
+  padding: 24px;
+  border-radius: 24px;
+}
+.pantry h2 {
+  margin-bottom: 14px;
+}
+.pantry .options:has(.tile) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pantry .tile {
+  padding: 10px 4px;
+  font-size: 14px;
+}
+.pantry .art {
+  width: 55px;
+}
+.pantry .option .art {
+  width: 32px;
+}
+.setting {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+.holding {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.holding strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.holding .art {
+  background-color: var(--paper);
+  border-radius: 50%;
+  mix-blend-mode: normal;
+  width: 40px;
+}
+.holding .new {
+  color: var(--peach);
+  margin-left: auto;
+}
+.plates {
+  padding: 18px 4px 26px;
+  gap: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--peach) transparent;
+}
+.plates::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+.plates::-webkit-scrollbar-thumb {
+  background: var(--peach);
+  border-radius: 6px;
+}
+.plates.rail .plate {
+  background: transparent;
+  flex-direction: column;
+  padding: 6px 2px;
+  gap: 5px;
+  width: clamp(150px, 15vw, 195px);
+  white-space: normal;
+  color: var(--paper);
+}
+.plate strong {
+  font: 700 19px Bricolage;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+.dish {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #f8efda;
+  border: 5px double var(--ink);
+  outline: 3px solid #f8efda;
+  box-shadow:
+    inset 0 0 0 16px #f8efda,
+    inset 0 0 0 17px #c5bba9,
+    inset 1px 6px 16px 16px #61462526,
+    0 8px 10px #061f2070;
+  padding: 15%;
+  color: var(--ink);
+}
+.plate:nth-child(3n + 2) .dish {
+  border-color: #ae4c31;
+}
+.plate:nth-child(3n) .dish {
+  border-color: #3654a0;
+}
+.dish .art {
+  width: 45%;
+}
+.dish .art:only-child {
+  width: 87%;
+}
+.dish .art:nth-last-child(n + 5),
+.dish:has(:nth-child(5)) .art {
+  width: 33%;
+}
+.instruction {
+  border-radius: 16px;
+  padding: 4px 13px;
+  font-size: 13px;
+  border: 1px solid #ffffff80;
+}
+.plate[aria-pressed="true"] .instruction,
+.plate:hover .instruction {
+  background: var(--peach);
+  border-color: transparent;
+  color: var(--ink);
+}
+.ticket {
+  color: var(--ink);
+  padding: 14px 22px;
+  border-radius: 8px;
+}
+.ticket .name {
+  margin: 0;
+  border: 0;
+}
+.ticket .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ticket .chosen {
+  width: auto;
+  padding: 3px 10px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.ticket .chosen .art {
+  display: none;
+}
+
+/* 05 · Graph paper, pencil notes and loose cutouts. */
+.studio {
+  --bg: #fffdf3;
+  --ink: #1633a3;
+  --accent: #193bbb;
+  --paper: #fffef8;
+  --tint: #fff084;
+  --display: Bricolage;
+  --weight: 800;
+  --radius: 4px;
+}
+.studio main {
+  background-image:
+    linear-gradient(#2048ec10 1px, transparent 1px),
+    linear-gradient(90deg, #2048ec10 1px, transparent 1px);
+  background-size: 24px 24px;
+  min-height: calc(100dvh - 48px);
+}
+.studio .wrap {
+  max-width: 1100px;
+}
+.studio h1 em,
+.studio h2 em,
+.note,
+.doodle span:last-child {
+  font: 700 1.2em/0.94 Caveat;
+  letter-spacing: -0.04em;
+  display: inline-block;
+  transform: rotate(-4deg);
+}
+.studio h1 em,
+.studio h2 em {
+  background: linear-gradient(
+    transparent 65%,
+    #ffabbf 65% 91%,
+    transparent 91%
+  );
+}
+.studio .primary {
+  border-radius: 50px;
+}
+.book {
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  gap: 6%;
+  align-items: start;
+  margin-top: 18px;
+}
+.sketch {
+  position: sticky;
+  top: 24px;
+  background: #fff392;
+  padding: 32px 26px;
+  box-shadow: 3px 4px 0 #dfd6a1;
+  min-width: 0;
+}
+.sketch:before {
+  content: "";
+  position: absolute;
+  width: 104px;
+  height: 28px;
+  background: #fd8cafaf;
+  transform: rotate(-5deg);
+  top: -13px;
+  left: 38%;
+}
+.note {
+  font-size: 29px;
+}
+.sketch p {
+  margin-top: 22px;
+  font-weight: 550;
+}
+.sketch .chosen {
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  font: 700 28px Caveat;
+}
+.sketch .chosen .art {
+  width: 46px;
+}
+.doodle {
+  text-align: center;
+  padding: 25px 0;
+}
+.doodle .art {
+  display: inline-block;
+  width: 32%;
+  transform: rotate(-16deg);
+}
+.doodle .art:nth-child(2) {
+  transform: rotate(10deg);
+  margin-left: -4%;
+}
+.doodle span:last-child {
+  font-size: 26px;
+  display: block;
+}
+.inspire .search {
+  border: 2px solid;
+  border-radius: 30px;
+}
+.inspire h2 {
+  margin: 32px 0 26px;
+}
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.idea {
+  position: relative;
+  flex-direction: column;
+  border: 1px dashed transparent;
+  font: 700 24px Caveat;
+  padding: 8px 0;
+}
+.idea .art {
+  width: 75%;
+  max-width: 145px;
+}
+.idea:nth-child(odd) .art {
+  transform: rotate(-7deg);
+}
+.idea:nth-child(even) .art {
+  transform: rotate(6deg);
+}
+.idea svg {
+  background: #ffb5cd;
+  width: 25px;
+  height: 25px;
+}
+.idea .monogram {
+  font-size: 50px;
+}
+.idea:hover .art {
+  transform: rotate(0) scale(1.06);
+}
+
+@media (max-width: 1000px) {
+  .market-body {
+    gap: 3%;
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .market .editor:after {
+    margin: 18px -16px -16px;
+  }
+  .game {
+    gap: 4%;
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .counter {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .pantry {
+    padding: 15px;
+  }
+  .book {
+    gap: 4%;
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+  .sketch {
+    padding: 24px 16px;
+  }
+  .ideas {
+    gap: 6px;
+  }
+  .manual {
+    display: block;
+  }
+  .manual .search {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .market-body,
+  .supper .wrap,
+  .game,
+  .counter,
+  .book {
+    display: block;
+  }
+  .awning {
+    height: 20px;
+    mask-size:
+      30px 20px,
+      100% 12px;
+    mask-image:
+      radial-gradient(15px 9px at 50% 11px, #000 98%, transparent),
+      linear-gradient(black, black);
+    background-size: 60px 100%;
+    background-image: linear-gradient(90deg, #c73d25 50%, #f5dfae 50%);
+  }
+  .market .wrap > header {
+    gap: 7px;
+    padding: 16px 0;
+  }
+  .market header .art {
+    width: 52px;
+  }
+  .market .brand {
+    letter-spacing: 0.12em;
+  }
+  .market .editor {
+    margin-bottom: 20px;
+    border-top-width: 4px;
+  }
+  .market .editor:after,
+  .market-stall > p {
+    display: none;
+  }
+  .market-stall > h2 {
+    margin-bottom: 10px;
+  }
+  .market .editor strong {
+    font-size: 19px;
+  }
+  .market .chosen {
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  .market .hint {
+    display: inline;
+  }
+  .supper .wrap {
+    padding: 0 0 36px;
+  }
+  .invitation {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 38%;
+    text-align: left;
+    padding: 20px 6px;
+  }
+  .invitation h1 {
+    font-size: clamp(36px, 9vw, 55px);
+    line-height: 1.1;
+    margin: 0;
+  }
+  .invitation .brand {
+    margin: 0;
+    letter-spacing: 0.15em;
+  }
+  .invitation i {
+    display: inline;
+  }
+  .invitation img {
+    grid-column: 2;
+    grid-row: 1/4;
+    width: 95%;
+    margin: auto;
+  }
+  .invitation p {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .paper {
+    padding: 25px 22px;
+    outline-offset: -8px;
+  }
+  .paper header {
+    padding-bottom: 12px;
+  }
+  .paper h2 {
+    font-size: 34px;
+  }
+  .paper article {
+    padding: 14px 0;
+  }
+  .paper .search input {
+    font-size: 16px;
+  }
+  .paper .name input,
+  .closed b {
+    font-size: 25px;
+  }
+  .wild .wrap > header {
+    padding: 18px 0 14px;
+  }
+  .wild h1 {
+    font-size: 44px;
+  }
+  .game {
+    margin: 16px 0;
+  }
+  .wild .editor {
+    top: 4px;
+    box-shadow: 3px 3px;
+  }
+  .play {
+    margin-top: 20px;
+  }
+  .wild .play p {
+    font-size: 14px;
+  }
+  .wild .shuffle {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .deck {
+    margin: 24px 4px 28px;
+    gap: 7px;
+  }
+  .card {
+    font-size: clamp(15px, 4.2vw, 22px);
+    padding: 26px 3px 10px;
+    box-shadow: 2px 3px;
+    border-radius: 9px;
+  }
+  .card svg {
+    width: 18px;
+    height: 18px;
+    right: 5px;
+    top: 4px;
+  }
+  .setting {
+    top: 0;
+    background: var(--bg);
+    z-index: 2;
+    padding: 4px 0 12px;
+  }
+  .holding {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .holding strong {
+    flex: 1;
+    max-height: 60px;
+    overflow: auto;
+  }
+  .holding .art {
+    width: 27px;
+  }
+  .plates {
+    gap: 5px;
+    padding: 8px 4px;
+  }
+  .plates.rail .plate {
+    width: min(110px, calc((100% - 10px) / 3));
+    gap: 2px;
+  }
+  .plate strong {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  .dish {
+    padding: 12%;
+    box-shadow:
+      inset 0 0 0 9px #f8efda,
+      inset 0 0 0 10px #c5bba9,
+      0 6px 8px #061f2070;
+  }
+  .instruction {
+    font-size: 12px;
+    padding: 2px 5px;
+  }
+  .plates .count {
+    font-size: 12px;
+  }
+  .pantry :is(input, button) {
+    scroll-margin-top: 400px;
+  }
+  :is(.market-stall, .play, .inspire) :is(input, button) {
+    scroll-margin-top: 270px;
+  }
+  .ticket {
+    padding: 4px 12px;
+  }
+  .ticket .picks {
+    margin: 0;
+  }
+  .ticket .picks:not(:empty) {
+    margin-bottom: 6px;
+    max-height: 78px;
+  }
+  .pantry {
+    padding: 14px;
+    border-radius: 15px;
+  }
+  .pantry .tile {
+    font-size: 13px;
+  }
+  .pantry .tile .art {
+    width: 48px;
+  }
+  .pantry .option .art {
+    width: 24px;
+  }
+  .book {
+    margin-top: 8px;
+  }
+  .sketch {
+    top: 0;
+    z-index: 2;
+    padding: 12px 14px;
+  }
+  .sketch:before {
+    height: 18px;
+    top: -8px;
+  }
+  .sketch .chosen {
+    font-size: 20px;
+    padding: 1px 6px;
+    background: #fff9;
+  }
+  .sketch p {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .note {
+    font-size: 22px;
+  }
+  .doodle {
+    display: none;
+  }
+  .inspire {
+    margin-top: 18px;
+  }
+  .inspire h2 {
+    margin: 14px 0;
+  }
+  .idea {
+    font-size: 21px;
+  }
+  .idea svg {
+    width: 20px;
+    height: 20px;
+    right: 1px;
+    top: 1px;
+  }
+}
+@media (max-width: 380px) {
+  .market header > .art {
+    display: none;
+  }
+  .studio h1,
+  .prep h1 {
+    font-size: 26px;
+  }
+  .wild h2 {
+    font-size: 21px;
+  }
+  .wild .shuffle {
+    padding: 0 6px;
+  }
+  .paper .search svg {
+    display: none;
+  }
+}
+@media (max-height: 670px) {
+  .setting,
+  .sketch,
+  .editor {
+    position: static;
+  }
+}
