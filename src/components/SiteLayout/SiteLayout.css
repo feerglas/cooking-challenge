@@ -7,7 +7,7 @@
 }
 
 .cc-site-content {
-  padding: var(--s4) var(--gutter) var(--s6);
+  padding: var(--s6) var(--gutter) var(--s8);
   flex: 1;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .cc-create-header {
-  margin-bottom: var(--s6);
+  margin-bottom: var(--s12);
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
@@ -55,9 +55,6 @@
   .cc-create-header,
   .cc-create-frame {
     max-width: 610px;
-  }
-  .cc-create-header {
-    margin-bottom: var(--s4);
   }
 }
 @media (max-width: 320px) {

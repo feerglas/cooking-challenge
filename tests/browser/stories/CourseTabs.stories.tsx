@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { CourseTabs } from "@/components/CourseTabs/CourseTabs";
 import {
   expectNoOverflowAtEveryViewport,
+  setTestViewport,
   storyLabels,
 } from "../../setup/storyAssertions";
 
@@ -60,5 +61,16 @@ export const Keyboard: StoryObj = {
       );
     }
     await expectNoOverflowAtEveryViewport(canvasElement);
+    if (await setTestViewport(1280, 800)) {
+      await userEvent.keyboard("{End}");
+      await setTestViewport(360, 800);
+      const rail = screen.getByRole("tablist");
+      await waitFor(() => {
+        const selected = all[9].getBoundingClientRect();
+        const bounds = rail.getBoundingClientRect();
+        expect(selected.left).toBeGreaterThanOrEqual(bounds.left - 1);
+        expect(selected.right).toBeLessThanOrEqual(bounds.right + 1);
+      });
+    }
   },
 };

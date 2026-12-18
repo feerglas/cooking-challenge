@@ -20,20 +20,27 @@ export function CourseTabs({
 }: CourseTabsProps) {
   const ui = useTranslations("ui");
   const tabs = useRef<HTMLDivElement>(null);
-  const activeLabel = courses[active].label;
+  const activeId = courses[active].id;
 
-  // A long name may push the selected tab out of the rail while typing.
+  // A long name or a narrower window can push the selected tab out of view.
   useLayoutEffect(() => {
     const rail = tabs.current!;
     const tab = rail.children[active] as HTMLElement;
-    if (
-      tab.offsetLeft < rail.scrollLeft ||
-      tab.offsetLeft + tab.offsetWidth > rail.scrollLeft + rail.clientWidth
-    ) {
-      rail.scrollLeft =
-        tab.offsetLeft - (rail.clientWidth - tab.offsetWidth) / 2;
+    function revealActive() {
+      if (
+        tab.offsetLeft < rail.scrollLeft ||
+        tab.offsetLeft + tab.offsetWidth > rail.scrollLeft + rail.clientWidth
+      ) {
+        rail.scrollLeft =
+          tab.offsetLeft - (rail.clientWidth - tab.offsetWidth) / 2;
+      }
     }
-  }, [active, activeLabel]);
+    revealActive();
+    const observer = new ResizeObserver(revealActive);
+    observer.observe(rail);
+    observer.observe(tab);
+    return () => observer.disconnect();
+  }, [active, activeId]);
 
   function navigate(event: React.KeyboardEvent<HTMLDivElement>) {
     let next: number;

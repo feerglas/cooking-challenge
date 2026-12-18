@@ -114,6 +114,7 @@ export function CreateForm({
           {message}
         </ErrorMessage>
       )}
+      {full && <p className="cc-create-limit">{ui("courseLimitNote")}</p>}
       <CourseTabs
         active={active}
         full={full}
@@ -128,7 +129,6 @@ export function CreateForm({
           change(appendCourse);
         }}
       />
-      {full && <p className="cc-create-limit">{ui("courseLimitNote")}</p>}
       <div id="active-course" role="tabpanel" aria-labelledby={`tab-${id}`}>
         <CourseCard
           key={id}

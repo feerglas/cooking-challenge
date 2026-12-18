@@ -42,7 +42,7 @@
   padding-inline: var(--s2);
 }
 .cc-category {
-  margin-top: var(--s4);
+  margin-top: var(--s6);
 }
 .cc-category button {
   display: grid;
@@ -64,9 +64,9 @@
   border-color: var(--pen);
 }
 .cc-picker-options {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
   display: grid;
-  gap: var(--s2);
+  gap: var(--s3) var(--s2);
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .cc-picker-empty,

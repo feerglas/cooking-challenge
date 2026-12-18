@@ -42,23 +42,24 @@ export function CourseCard(props: CourseCardProps) {
         <label htmlFor={id}>
           <Icon name="pencil" size={17} />
           <span className="sr-only">{ui("courseName")}</span>
+          <TextField
+            id={id}
+            placeholder={ui("courseNamePlaceholder")}
+            value={props.name}
+            onChange={(event) => props.onNameChange(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                return;
+              event.preventDefault();
+              event.currentTarget
+                .closest("fieldset")
+                ?.querySelector<HTMLInputElement>('input[type="search"]')
+                ?.focus();
+            }}
+            aria-describedby={nameProblem}
+            aria-invalid={!!nameError || undefined}
+          />
         </label>
-        <TextField
-          id={id}
-          placeholder={ui("courseNamePlaceholder")}
-          value={props.name}
-          onChange={(event) => props.onNameChange(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            event.currentTarget
-              .closest("fieldset")
-              ?.querySelector<HTMLInputElement>('input[type="search"]')
-              ?.focus();
-          }}
-          aria-describedby={nameProblem}
-          aria-invalid={!!nameError || undefined}
-        />
         <button
           type="button"
           aria-label={ui("removeCourse")}

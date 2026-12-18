@@ -1,16 +1,16 @@
 .cc-course-controls {
   display: flex;
-  align-items: center;
+  align-items: end;
   gap: var(--s3);
-  margin-top: var(--s4);
+  margin-top: var(--s6);
 }
 .cc-tabs {
   position: relative;
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-block: var(--s1);
   scrollbar-width: thin;
+  scrollbar-color: var(--on-inverse) var(--inverse);
 }
 .cc-tabs button,
 .cc-add-course {
@@ -27,9 +27,17 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.cc-tabs button[aria-selected="false"],
+.cc-add-course {
+  margin-bottom: var(--s1);
+}
 .cc-tabs button[aria-selected="true"] {
+  min-height: var(--action);
   background: var(--inverse);
   color: var(--on-active-tab);
+  border-color: var(--inverse);
+  border-radius: var(--corner) var(--corner) 0 0;
+  padding-bottom: var(--s1);
   outline-color: currentColor;
 }
 .cc-tabs button:focus-visible {
@@ -60,7 +68,6 @@
 @media (max-width: 600px) {
   .cc-course-controls {
     gap: 6px;
-    margin-top: var(--s3);
   }
   .cc-tabs button {
     padding-inline: 7px;
@@ -73,7 +80,8 @@
 }
 @media (max-width: 300px) {
   .cc-course-controls {
-    display: block;
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
   .cc-add-course {
     max-width: 100%;
