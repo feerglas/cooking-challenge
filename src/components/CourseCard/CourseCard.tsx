@@ -80,19 +80,6 @@ export function CourseCard(props: CourseCardProps) {
         </strong>
         <span aria-live="polite">{ui("count", { n: ingredients.length })}</span>
       </div>
-      {ingredients.length > 0 && (
-        <div className="cc-card-chips">
-          {ingredients.map(({ name, slug }, i) => (
-            <IngredientChip
-              name={name}
-              slug={slug}
-              key={`${i}:${name}`}
-              mode="removable"
-              onRemove={() => props.onRemoveIngredient(i)}
-            />
-          ))}
-        </div>
-      )}
       {ingredientError && (
         <ErrorMessage id={ingredientProblem}>{ingredientError}</ErrorMessage>
       )}
@@ -100,6 +87,21 @@ export function CourseCard(props: CourseCardProps) {
         catalogue={props.catalogue}
         slugByName={props.slugByName}
         selected={ingredients.map(({ name }) => name)}
+        selectedChips={
+          ingredients.length > 0 && (
+            <div className="cc-card-chips">
+              {ingredients.map(({ name, slug }, i) => (
+                <IngredientChip
+                  name={name}
+                  slug={slug}
+                  key={`${i}:${name}`}
+                  mode="removable"
+                  onRemove={() => props.onRemoveIngredient(i)}
+                />
+              ))}
+            </div>
+          )
+        }
         errorId={ingredientProblem}
         limitReached={full}
         onAddCustom={props.onAddCustomIngredient}

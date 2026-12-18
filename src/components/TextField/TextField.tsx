@@ -1,7 +1,7 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import "./TextField.css";
 
-export function TextField(props: ComponentPropsWithoutRef<"input">) {
+export function TextField(props: ComponentPropsWithRef<"input">) {
   const { className, type = "text", ...attributes } = props;
   return (
     <input

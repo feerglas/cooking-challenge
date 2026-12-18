@@ -63,6 +63,34 @@ async function switchLanguage(page: Page, trigger: string, language: string) {
   await page.getByRole("radio", { name: language }).click();
 }
 
+test("keeps ingredient search in reach across consecutive additions", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const search = page.getByRole("searchbox");
+  await search.fill("foo");
+  // Leave just enough room for the field, as with a phone keyboard open.
+  await page.setViewportSize({
+    width: page.viewportSize()!.width,
+    height: 320,
+  });
+  await search.evaluate((input) => input.scrollIntoView({ block: "end" }));
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Remove foo" })).toBeVisible();
+  await expect(search).toBeInViewport({ ratio: 1, timeout: 2000 });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("tom");
+  await page.getByRole("button", { name: "Tomato", exact: true }).click();
+  await expect(search).toBeFocused();
+  await page.keyboard.type("bar");
+  await page.keyboard.press("Enter");
+  for (const name of ["foo", "Tomato", "bar"]) {
+    await expect(
+      page.getByRole("button", { name: `Remove ${name}` }),
+    ).toBeVisible();
+  }
+});
+
 test("a recipient can translate, edit and publish a copy without changing the original", async ({
   page,
   browser,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon/Icon";
 import { IngredientArt } from "@/components/IngredientArt/IngredientArt";
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
@@ -20,6 +20,7 @@ export interface IngredientPickerProps {
   errorId?: string;
   slugByName?: Record<string, string>;
   selected: readonly string[];
+  selectedChips?: ReactNode;
   limitReached: boolean;
   onAddCustom: (name: string) => void;
   onToggle: (name: string) => void;
@@ -41,6 +42,7 @@ export function IngredientPicker({
   className = "",
   catalogue,
   selected,
+  selectedChips,
   slugByName = {},
   errorId,
   limitReached,
@@ -49,6 +51,7 @@ export function IngredientPicker({
 }: IngredientPickerProps) {
   const ui = useTranslations("ui");
   const duplicateId = useId();
+  const input = useRef<HTMLInputElement>(null);
   const [text, search] = useSwitchState(searchSlot, "");
   const [group, setGroup] = useState(0);
   const all = catalogue.flatMap(({ ingredients }) => ingredients);
@@ -69,17 +72,20 @@ export function IngredientPicker({
     ? all.filter((name) => name.toLowerCase().includes(query))
     : groups[group].ingredients;
 
+  function finishSearch() {
+    // The Add button or filtered result may disappear when the query clears.
+    if (query) input.current?.focus();
+    search("");
+  }
   function choose(name: string) {
     onToggle(name);
-    search("");
+    finishSearch();
   }
   function add() {
     if (!query || duplicate) return;
-    if (exact) choose(exact);
-    else {
-      onAddCustom(text.trim());
-      search("");
-    }
+    if (exact) onToggle(exact);
+    else onAddCustom(text.trim());
+    finishSearch();
   }
   function move(delta: number) {
     setGroup((group + delta + groups.length) % groups.length);
@@ -89,6 +95,7 @@ export function IngredientPicker({
       <div className="cc-search">
         <Icon name="search" />
         <TextField
+          ref={input}
           type="search"
           value={text}
           placeholder={ui("findOrAdd")}
@@ -113,6 +120,7 @@ export function IngredientPicker({
           {ui("duplicateIngredient")}
         </ErrorMessage>
       )}
+      {selectedChips}
       {!query && (
         <div className="cc-category">
           <select
