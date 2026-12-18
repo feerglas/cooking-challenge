@@ -21,7 +21,7 @@ const bounds = (element: Element) => element.getBoundingClientRect();
 function trackLayout(page: Creator) {
   const header = page.screen.getByRole("banner");
   const title = page.screen.getByRole("heading", { level: 1 });
-  const card = page.cards()[0];
+  const card = page.course().card;
   const start = {
     header: bounds(header),
     title: bounds(title),
@@ -62,7 +62,9 @@ async function dismiss(trigger: HTMLElement, menu: HTMLElement) {
 }
 
 function languageButton(page: Creator) {
-  return within(page.screen.getByRole("banner")).getByRole("button");
+  return within(page.screen.getByRole("banner")).getByRole("button", {
+    name: new RegExp("^" + page.ui.language + ":"),
+  });
 }
 
 async function checkLanguages(page: Creator) {
@@ -81,46 +83,6 @@ async function checkLanguages(page: Creator) {
   await pressOutside(page.screen.getByRole("heading", { level: 1 }));
   expect(reopened).not.toBeInTheDocument();
   expect(trigger).toHaveAttribute("aria-expanded", "false");
-  unchanged();
-}
-
-function checkScrollRange(menu: HTMLElement) {
-  const choices = within(menu).getAllByRole("radio");
-  expect(choices).toHaveLength(25);
-  expect(getComputedStyle(menu).overflowY).toBe("auto");
-  expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
-  menu.scrollTop = menu.scrollHeight;
-  const last = bounds(choices[choices.length - 1]);
-  expect(last.top).toBeGreaterThanOrEqual(bounds(menu).top - 1);
-  expect(last.bottom).toBeLessThanOrEqual(bounds(menu).bottom + 1);
-}
-
-async function checkIllustrations(
-  page: Creator,
-  number: number,
-  direction: "above" | "below",
-) {
-  const { card, illustration } = page.course(number);
-  const trigger = illustration();
-  const chooser = card.querySelector(".cc-chooser")!;
-  const initialTop = bounds(trigger).top;
-  const anchor = bounds(chooser);
-  const unchanged = trackLayout(page);
-  const menu = await openMenu(page, trigger, page.ui.illustration);
-  const rect = bounds(menu);
-  expect(bounds(trigger).top).toBeCloseTo(initialTop, 0);
-  expect(bounds(chooser).height).toBeCloseTo(anchor.height, 0);
-  expect(rect.left).toBeGreaterThanOrEqual(bounds(card).left - tolerance);
-  expect(rect.right).toBeLessThanOrEqual(bounds(card).right + tolerance);
-  if (direction === "above") {
-    expect(rect.height).toBeGreaterThanOrEqual(128);
-    expect(rect.bottom).toBeLessThanOrEqual(anchor.top + tolerance);
-  } else {
-    expect(rect.top).toBeCloseTo(anchor.bottom + gap, 0);
-  }
-  unchanged();
-  checkScrollRange(menu);
-  await dismiss(trigger, menu);
   unchanged();
 }
 
@@ -144,48 +106,18 @@ describe.each(routing.locales)("Creator overlays (%s)", (locale) => {
     await forEachViewport(() => checkLanguages(page));
   });
 
-  it("scrolls the illustration choices independently below the field at every width", async () => {
+  it("keeps languages and the removal confirmation usable at double zoom", async () => {
     const page = await openCreator(locale);
-    await forEachViewport(() => checkIllustrations(page, 1, "below"));
-  });
-
-  it("keeps both menus on screen after scrolling and at double zoom", async () => {
-    const page = await openCreator(locale);
-    const first = page.course();
-    await atPhoneScales(async (zoom) => {
-      if (zoom === 1) {
-        const top = bounds(languageButton(page)).top;
-        window.scrollTo(0, Math.min(48, Math.floor(top - gap)));
-        expect(window.scrollY).toBeGreaterThan(0);
-      }
-      await checkLanguages(page);
-      if (zoom === 1) {
-        window.scrollTo(0, document.documentElement.scrollHeight);
-      } else {
-        const chooser = first.card.querySelector(".cc-chooser")!;
-        window.scrollBy(0, Math.round(bounds(chooser).top - 16));
-      }
-      const trigger = bounds(first.illustration());
-      expect(trigger.top).toBeGreaterThanOrEqual(0);
-      expect(trigger.bottom).toBeLessThanOrEqual(window.innerHeight);
-      await checkIllustrations(page, 1, "below");
-    });
-  });
-
-  it("opens above a second course at the fold with room to reach the last option", async () => {
-    const page = await openCreator(locale);
-    await click(page.button(page.ui.addCourse));
-    expect(page.cards()).toHaveLength(2);
-    expect(
-      page.container.querySelectorAll("fieldset .cc-chooser-trigger"),
-    ).toHaveLength(2);
-    const trigger = page.course(2).illustration();
     await atPhoneScales(async () => {
-      const fold = window.innerHeight - gap;
-      window.scrollBy(0, bounds(trigger).bottom - fold);
-      expect(bounds(trigger).bottom).toBeCloseTo(fold, 0);
-      expect(bounds(trigger).top).toBeGreaterThanOrEqual(0);
-      await checkIllustrations(page, 2, "above");
+      await checkLanguages(page);
+      await click(page.button(page.ui.removeCourse));
+      const modal = page.screen.getByRole("dialog");
+      expect(modal.contains(document.activeElement)).toBe(true);
+      expect(bounds(modal).right).toBeLessThanOrEqual(window.innerWidth);
+      expect(bounds(modal).bottom).toBeLessThanOrEqual(window.innerHeight);
+      await click(page.button(page.ui.cancel));
+      expect(modal).not.toBeInTheDocument();
+      expect(page.cards()).toHaveLength(1);
     });
   });
 });

@@ -31,8 +31,8 @@ function fields(element: HTMLElement, locale: Locale = routing.defaultLocale) {
     screen,
     ui,
     query: screen.getByRole("searchbox", { name: ui.searchIngredients }),
-    custom: screen.getByRole("textbox", { name: ui.addOwnIngredient }),
-    add: screen.getByRole("button", { name: ui.add }),
+    category: () => screen.getByRole("combobox", { name: ui.category }),
+    add: () => screen.getByRole("button", { name: ui.add }),
     option: (name: string, pressed = false) =>
       screen.getByRole("button", { name, pressed }),
   };
@@ -40,58 +40,50 @@ function fields(element: HTMLElement, locale: Locale = routing.defaultLocale) {
 
 export const WithoutSelections: Story = {
   async play({ canvasElement, globals, userEvent, args }) {
-    const { screen, ui, query, custom, add, option } = fields(
+    const { screen, ui, query, category, option } = fields(
       canvasElement,
       globals.locale,
     );
-    const hint = screen.getByText(ui.pickerHint);
-    const headings = courseCatalogue.map(({ category }) =>
-      screen.getByText(category),
-    );
-    const order = [query, hint, custom, ...headings];
-    for (const [index, node] of order.entries()) {
-      await expect(node).toBeVisible();
-      if (index > 0) {
-        const position = order[index - 1].compareDocumentPosition(node);
-        await expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      }
-    }
-    const radish = option("Radish");
-    await expect(getComputedStyle(radish).cursor).toBe("pointer");
-    await userEvent.click(radish);
+    await expect(query).toHaveAttribute("placeholder", ui.findOrAdd);
+    await expect(category()).toHaveDisplayValue(ui.quickAdd);
+    await userEvent.click(option("Radish"));
     await expect(args.onToggle).toHaveBeenCalledWith("Radish");
-    await expect(add).toBeDisabled();
+    await userEvent.click(
+      screen.getByRole("button", { name: ui.prevCategory }),
+    );
+    await expect(category()).toHaveDisplayValue("Herbs");
+    await expect(option("Basil")).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: ui.nextCategory }),
+    );
+    await expect(category()).toHaveDisplayValue(ui.quickAdd);
     await checkWidths(canvasElement);
   },
 };
 
 export const WithSelections: Story = {
   args: { selected: ["Fennel", "Orange"] },
-  async play({ canvasElement, globals }) {
-    const { screen, option } = fields(canvasElement, globals.locale);
-    for (const name of ["Fennel", "Orange"]) {
-      await expect(option(name, true)).toBeVisible();
-    }
+  async play({ canvasElement, globals, userEvent }) {
+    const { category, option } = fields(canvasElement, globals.locale);
+    await expect(option("Fennel", true)).toBeVisible();
+    await userEvent.selectOptions(category(), "Fruits");
+    await expect(option("Orange", true)).toBeVisible();
     await expect(option("Pear")).toBeVisible();
-    await expect(screen.getByText("Vegetables")).toBeVisible();
     await checkWidths(canvasElement);
   },
 };
 
 export const FilteredResults: Story = {
-  async play({ canvasElement, userEvent, globals }) {
-    const { screen, query, option, custom, ui } = fields(
-      canvasElement,
-      globals.locale,
-    );
+  async play({ canvasElement, globals, userEvent, args }) {
+    const { screen, query, option } = fields(canvasElement, globals.locale);
     await userEvent.type(query, "pe");
-    for (const match of ["Peas", "Pear"]) {
+    for (const match of ["Peas", "Pear"])
       await expect(option(match)).toBeVisible();
-    }
     await expect(screen.queryByText("Radish")).toBeNull();
-    await expect(screen.queryByText("Herbs")).toBeNull();
-    await expect(screen.getByText(ui.pickerHint)).toBeVisible();
-    await expect(custom).toBeVisible();
+    await userEvent.type(query, "ar{Enter}");
+    await expect(args.onToggle).toHaveBeenCalledWith("Pear");
+    await expect(args.onAddCustom).not.toHaveBeenCalled();
+    await expect(query).toHaveValue("");
     await checkWidths(canvasElement);
   },
 };
@@ -113,8 +105,8 @@ export const LongNames: Story = {
     ],
   },
   async play({ canvasElement, globals }) {
-    const { screen, option } = fields(canvasElement, globals.locale);
-    await expect(screen.getByText("Légumes")).toBeVisible();
+    const { option } = fields(canvasElement, globals.locale);
+
     await expect(option(potato, true)).toBeVisible();
     await checkWidths(canvasElement);
   },
@@ -135,25 +127,15 @@ export const SearchNoMatches: Story = {
 
 export const LimitReached: Story = {
   args: { limitReached: true, selected: fullSelection },
-  async play({ canvasElement, userEvent, globals, args }) {
-    const { screen, ui, option, custom, add } = fields(
-      canvasElement,
-      globals.locale,
-    );
-    await expect(screen.getByText(ui.pickerLimitNote)).toBeVisible();
-    const basil = option("Basil");
-    const mint = option("Mint", true);
-    await expect(basil).toHaveAttribute("aria-disabled", "true");
-    await expect(getComputedStyle(basil).cursor).not.toBe("pointer");
-    await userEvent.click(basil);
-    await expect(args.onToggle).not.toHaveBeenCalled();
-    await expect(getComputedStyle(mint).cursor).toBe("pointer");
-    await userEvent.click(mint);
+  async play({ canvasElement, globals, userEvent, args }) {
+    const { category, option, query } = fields(canvasElement, globals.locale);
+    await userEvent.selectOptions(category(), "Herbs");
+    await userEvent.click(option("Mint", true));
     await expect(args.onToggle).toHaveBeenCalledWith("Mint");
-    await userEvent.type(custom, "smoked salt");
-    await expect(add).toBeDisabled();
-    await userEvent.click(add);
-    await expect(args.onAddCustom).not.toHaveBeenCalled();
+    await userEvent.click(option("Basil"));
+    await expect(args.onToggle).toHaveBeenCalledWith("Basil");
+    await userEvent.type(query, "smoked salt{Enter}");
+    await expect(args.onAddCustom).toHaveBeenCalledWith("smoked salt");
     await checkWidths(canvasElement);
   },
 };
@@ -161,19 +143,24 @@ export const LimitReached: Story = {
 export const DuplicateCustom: Story = {
   args: { selected: ["Mint"] },
   async play({ canvasElement, userEvent, globals, args }) {
-    const { screen, ui, custom, add } = fields(canvasElement, globals.locale);
+    const {
+      screen,
+      ui,
+      query: custom,
+      add,
+    } = fields(canvasElement, globals.locale);
     for (const duplicate of ["Mint", "mint", "  MiNt "]) {
       await userEvent.type(custom, duplicate);
       await expect(custom).toHaveAttribute("aria-invalid", "true");
       await expect(custom).toHaveAccessibleDescription(ui.duplicateIngredient);
       await expect(screen.getByText(ui.duplicateIngredient)).toBeVisible();
-      await userEvent.click(add);
+      await userEvent.click(add());
       await expect(args.onAddCustom).not.toHaveBeenCalled();
       await userEvent.clear(custom);
     }
     await userEvent.type(custom, " smoked salt ");
     await expect(custom).not.toHaveAttribute("aria-invalid");
-    await userEvent.click(add);
+    await userEvent.click(add());
     await expect(args.onAddCustom).toHaveBeenCalledWith("smoked salt");
     await expect(custom).toHaveValue("");
     await checkWidths(canvasElement);

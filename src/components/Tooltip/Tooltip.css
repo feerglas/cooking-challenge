@@ -15,7 +15,7 @@
     height: var(--target);
     width: var(--target);
     cursor: pointer;
-    color: var(--primary);
+    color: var(--ink);
 
     &:is(:focus-visible, :hover) {
       background: var(--subtle);
@@ -45,8 +45,8 @@
     max-width: 36rem;
     padding: var(--s3) var(--s4);
     border-radius: var(--corner);
-    background: var(--ink);
-    color: var(--page);
+    background: var(--inverse);
+    color: var(--on-inverse);
     font: var(--body);
     white-space: pre-line;
     overflow-wrap: anywhere;

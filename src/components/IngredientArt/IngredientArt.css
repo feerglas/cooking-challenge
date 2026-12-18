@@ -1,0 +1,10 @@
+.cc-ingredient-art {
+  display: block;
+  width: var(--art-size, 48px);
+  max-width: 100%;
+  flex: none;
+  aspect-ratio: 1;
+  background-image: url("../../assets/challenge-crew.webp");
+  background-size: 700% 1500%;
+  background-repeat: no-repeat;
+}

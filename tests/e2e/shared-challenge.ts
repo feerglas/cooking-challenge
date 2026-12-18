@@ -8,28 +8,24 @@ export const customIngredient = "Blue mint";
 export async function createSample(page: Page, linkOrigin: string) {
   const { ui } = messages.de;
   await page.goto("/de");
+  const card = page.locator("fieldset.cc-card");
+  await card.getByLabel(ui.courseName).fill(titles[0]);
+  await card
+    .locator('.cc-picker-option:has([data-ingredient="tomato"])')
+    .click();
   await page.getByRole("button", { name: ui.addCourse }).click();
-  const cards = page.locator("fieldset.cc-card");
-  await expect(cards).toHaveCount(2);
-  const first = cards.first();
-  const last = cards.last();
-  await first.getByLabel(ui.courseName).fill(titles[0]);
-  await last.getByLabel(ui.courseName).fill(titles[1]);
-  await first.getByRole("button", { name: ui.illustration }).click();
-  await first.getByRole("radio", { name: ui.characterNames.tomato }).click();
-  await first.getByRole("button", { name: ui.addIngredients }).click();
-  await first.locator(".cc-picker-option").first().click();
-  await last.getByRole("button", { name: ui.addIngredients }).click();
-  await last.getByLabel(ui.addOwnIngredient).fill(customIngredient);
-  await last.getByRole("button", { name: ui.add, exact: true }).click();
-
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await card.getByLabel(ui.courseName).fill(titles[1]);
+  await card.getByRole("searchbox").fill(customIngredient);
+  await card.getByRole("searchbox").press("Enter");
   const payload: ChallengeInput = JSON.parse(
     await page.locator('[name="payload"]').inputValue(),
   );
   expect(payload.courses.map((course) => course.illustration)).toEqual([
-    "tomato",
+    "auto",
     "auto",
   ]);
+  await page.getByRole("button", { name: ui.preview }).click();
   await expect(page.locator(".cc-create-note")).toContainText(ui.sharingNotice);
   await page.getByRole("button", { name: ui.create, exact: true }).click();
   const panel = page.locator(".cc-panel-url");
@@ -45,9 +41,8 @@ export async function createSample(page: Page, linkOrigin: string) {
   const stored = await getChallengeByShareToken(token);
   if (!stored) throw new Error("Created challenge was not persisted");
   expect(stored.courses).toHaveLength(2);
-  expect(stored.courses[0].illustrationId).toBe(
-    payload.courses[0].illustration,
-  );
+  expect(stored.courses[0].illustrationId).toBeTruthy();
+  expect(stored.courses[0].ingredients[0].catalogueSlug).toBe("tomato");
   return stored;
 }
 

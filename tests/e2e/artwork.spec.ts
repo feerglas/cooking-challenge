@@ -1,18 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { drawings } from "./artwork";
 
-test("the illustration comparison ignores formatting but detects geometry and color changes", async ({
+test("character comparisons ignore size but detect different sprite cells and swatches", async ({
   page,
 }) => {
-  await page.setContent(`<article class="cc-card">
-    <svg width="100"><path d="M1 2h4" style="fill:var(--pen)" /></svg>
-    <svg width="200"><path style="fill: var(--pen);" d="M1 2h4" /></svg>
-    <svg><path d="M1 2h5" style="fill:var(--pen)" /></svg>
-    <svg><path d="M1 2h4" style="fill:var(--cream)" /></svg>
+  await page.setContent(`<article class="cc-menu-list">
+    <div data-ingredient="tomato" style="width:100px;--swatch:red"></div>
+    <div data-ingredient="tomato" style="width:200px;--swatch:red"></div>
+    <div data-ingredient="tomato" style="background-position:20% 0;--swatch:red"></div>
+    <div data-ingredient="tomato" style="--swatch:blue"></div>
   </article>`);
-  const [reference, formatted, moved, recolored] = await drawings(page);
+  const [reference, resized, moved, recolored] = await drawings(page);
   expect(reference).toBeTruthy();
-  expect(formatted).toBe(reference);
+  expect(resized).toBe(reference);
   expect(moved).not.toBe(reference);
   expect(recolored).not.toBe(reference);
 });

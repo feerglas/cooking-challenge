@@ -87,7 +87,7 @@ export const test = base.extend<{
 });
 
 export function switcher(page: Page) {
-  return page.getByRole("banner").getByRole("button");
+  return page.getByRole("banner").locator("button[aria-expanded]");
 }
 
 export function footerLink(page: Page) {

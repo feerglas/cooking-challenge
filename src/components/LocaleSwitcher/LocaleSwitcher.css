@@ -1,6 +1,7 @@
 .cc-switch {
   display: grid;
-  width: min(var(--menu), 100%);
+  width: fit-content;
+  max-width: 100%;
   justify-items: end;
   position: relative;
 }
@@ -18,9 +19,11 @@
 }
 
 .cc-switch-button {
-  min-height: var(--action);
-  border-color: var(--ui);
+  min-height: var(--target);
+  border: 2px solid var(--line);
   font: var(--label);
+  font-size: 14px;
+  padding-inline: 16px;
 }
 
 .cc-switch-chevron {
@@ -48,7 +51,7 @@
   z-index: 2;
   top: calc(100% + var(--s2));
   inset-inline-end: 0;
-  width: 100%;
+  width: min(var(--menu), calc(100vw - 2 * var(--gutter)));
   padding: var(--s2);
   border-radius: var(--card);
   border: 1px solid var(--ui);
@@ -63,9 +66,9 @@
 
   &[aria-checked="true"] {
     font: var(--label);
-    border-color: var(--primary);
+    border-color: var(--pen);
     background: var(--selected);
-    color: var(--ink);
+    color: var(--on-selected);
 
     & .cc-check {
       float: right;

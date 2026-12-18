@@ -1,68 +1,72 @@
 .cc-card {
-  max-inline-size: 100%;
-  border-radius: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--lift);
-  background: var(--surface);
-  padding: var(--s4);
-}
-
-.cc-card-title {
+  min-inline-size: 0;
   overflow-wrap: anywhere;
-  max-inline-size: var(--measure);
-  font: var(--title);
 }
-
-.cc-card-legend {
-  position: absolute;
-  overflow: hidden;
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
-}
-
-.cc-card-label {
-  font: var(--label);
-  display: block;
-}
-
-.cc-card-count {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.cc-card-row {
-  margin-block-end: var(--s2);
-}
-
-.cc-card .cc-error,
+.cc-course-name,
+.cc-course-tally,
 .cc-card-chips {
-  margin-block-start: var(--s2);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
 }
-
-.cc-card-toggle,
-.cc-card-count,
-.cc-card-readonly .cc-card-chips {
-  margin-block-start: var(--s4);
+.cc-course-name {
+  margin-top: var(--s1);
+  border-bottom: 2px solid var(--line);
 }
-
-.cc-card-readonly .cc-scene {
-  margin-block-end: var(--s4);
+.cc-course-name .cc-input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+  font: var(--title);
+  border: 0;
+  background: transparent;
+  letter-spacing: var(--tight);
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes cc-course-enter {
-    0% {
-      transform: translateY(4px);
-      opacity: 0;
-    }
-    100% {
-      transform: none;
-      opacity: 1;
-    }
+.cc-course-name button {
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  border-radius: var(--corner);
+  display: grid;
+  place-items: center;
+}
+.cc-course-name button:hover {
+  background: var(--subtle);
+  color: var(--error);
+}
+.cc-course-name:has([aria-invalid]) {
+  border-color: var(--error);
+}
+.cc-course-tally {
+  justify-content: space-between;
+  font-size: 15px;
+  margin-top: var(--s3);
+}
+.cc-course-tally span {
+  border: 1.5px solid var(--pen);
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--on-selected);
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cc-card-chips {
+  flex-wrap: wrap;
+  margin-top: var(--s2);
+}
+.cc-card > .cc-error {
+  margin-top: var(--s2);
+}
+.cc-card > .cc-picker {
+  margin-top: var(--s3);
+}
+@media (max-width: 600px) {
+  .cc-course-name .cc-input {
+    font-size: 18px;
   }
-
-  .cc-anim-course-enter {
-    animation: 180ms cubic-bezier(0.2, 0, 0, 1) cc-course-enter;
+  .cc-course-tally {
+    font-size: 14px;
   }
 }

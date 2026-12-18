@@ -7,7 +7,7 @@ import {
   loadCatalogue,
   lookupChallenge,
   openCreator,
-  rejectBlankCourse,
+  fill,
   type Creator,
 } from "../setup/creator";
 import {
@@ -37,9 +37,6 @@ async function checkGuidance({ container, screen, button, ui }: Creator) {
   expect(
     container.querySelector('input[type="checkbox"], dialog, [role="dialog"]'),
   ).toBeNull();
-  const note = form.querySelector(".cc-create-note")!;
-  expect(note.textContent).toBe(`${ui.freezeNote} ${ui.sharingNotice}`);
-  expectBefore(note, button(ui.create));
   await expectNoOverflowAtEveryViewport(container);
 }
 
@@ -49,36 +46,47 @@ describe.each(routing.locales)("Creator page (%s)", (locale) => {
     const { ui, button, cards, screen } = page;
     await checkGuidance(page);
 
-    rejectBlankCourse(locale);
-    await click(button(ui.create));
+    await click(button(ui.preview));
     expect(await screen.findByText(ui.courseNameError)).toBeVisible();
     await checkGuidance(page);
 
     await click(button(ui.removeCourse));
-    expect(screen.getByText(ui.noCourses)).toBeVisible();
+    await click(button(ui.confirmRemove));
+    expect(page.course().name).toHaveValue("");
     await checkGuidance(page);
 
-    await click(button(ui.addCourse));
+    await fill(page.course().name, "First");
+    await click(
+      page.container.querySelector<HTMLButtonElement>(".cc-picker-option")!,
+    );
+    await click(button(ui.preview));
+    const note = page.container.querySelector(".cc-create-note")!;
+    expect(note.textContent).toBe(ui.freezeNote + " " + ui.sharingNotice);
+    expectBefore(note, button(ui.create));
+    await click(button(ui.keepEditing));
     await click(button(ui.addCourse));
     expect(cards()).toHaveLength(2);
     await checkGuidance(page);
   });
 
-  it("fits the initial course and its expanded illustration choices at every width", async () => {
+  it("fits the initial course and its illustrated ingredients at every width", async () => {
     const { screen, ui, cards, course, container } = await openCreator(locale);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       ui.createHeading,
     );
     expect(cards()).toHaveLength(1);
     const first = course();
-    const trigger = first.illustration();
-    await expectNoOverflowAtEveryViewport(container);
-    await click(trigger);
-    expect(first.fields.getAllByRole("radio")).toHaveLength(25);
+    expect(
+      first.card.querySelector('[data-ingredient="tomato"]'),
+    ).toBeVisible();
+    await click(first.control(ui.nextCategory));
+    expect(
+      first.card.querySelector('[data-ingredient="carrot"]'),
+    ).toBeVisible();
     await expectNoOverflowAtEveryViewport(container);
   });
 
-  it("limits the busy state to the three-card loading preview inside main", async () => {
+  it("limits the busy state to the loading preview inside main", async () => {
     const { container, ui, screen } = await openCreator(locale, {
       loading: true,
     });
@@ -88,7 +96,7 @@ describe.each(routing.locales)("Creator page (%s)", (locale) => {
     const loading = main.querySelector('[aria-busy="true"]')!;
     expect(loading).toHaveTextContent(ui.loading);
     expect(main.querySelector(".cc-skeleton-intro")).toBeNull();
-    expect(loading.querySelectorAll(".cc-skeleton-card")).toHaveLength(3);
+    expect(loading.querySelectorAll(".cc-skeleton-card")).toHaveLength(1);
     await expectNoOverflowAtEveryViewport(container);
   });
 
@@ -107,28 +115,15 @@ describe.each(routing.locales)("Creator page (%s)", (locale) => {
 
   it("orders the picker controls and uses pointer cursors only for actionable buttons and links", async () => {
     const { course, container, ui } = await openCreator(locale);
-    const { fields, picker, card, control } = course();
-    await click(picker);
+    const { fields, card, search } = course();
     const panel = card.querySelector(".cc-picker")!;
-    const search = fields.getByRole("searchbox", {
-      name: ui.searchIngredients,
-    });
-    const hint = fields.getByText(ui.pickerHint);
-    const label = fields.getByText(ui.addOwnIngredient);
-    const input = fields.getByRole("textbox", { name: ui.addOwnIngredient });
-    const custom = panel.querySelector(".cc-picker-custom")!;
-    const add = control(ui.add);
-    expectBefore(search, hint);
-    expectBefore(hint, label);
-    expectBefore(label, custom);
-    expectBefore(custom, panel.querySelector(".cc-picker-group")!);
-    expect(custom).toContainElement(input);
-    expect(custom).toContainElement(add);
+    const category = fields.getByRole("combobox", { name: ui.category });
+    expectBefore(search, category);
+    expectBefore(category, panel.querySelector(".cc-picker-options")!);
     const tiles = panel.querySelectorAll("button[aria-pressed]");
-    expect(tiles).toHaveLength(3);
+    expect(tiles).toHaveLength(1);
     for (const tile of tiles)
       expect(tile).toHaveAttribute("aria-pressed", "false");
-    expect(add).toBeDisabled();
 
     await forEachViewport(async () => {
       const actions = container.querySelectorAll(
@@ -137,8 +132,8 @@ describe.each(routing.locales)("Creator page (%s)", (locale) => {
       expect(actions.length).toBeGreaterThan(0);
       for (const action of actions)
         expect(getComputedStyle(action).cursor).toBe("pointer");
-      expect(getComputedStyle(input).cursor).not.toBe("pointer");
-      expect(getComputedStyle(add).cursor).not.toBe("pointer");
+      expect(getComputedStyle(search).cursor).not.toBe("pointer");
+
       await expectNoHorizontalOverflow(container);
     });
   });
@@ -171,7 +166,12 @@ it("starts blank for an unknown source and copies the stored name, ingredients a
   expect(first.name).toHaveValue("Garden starter");
   expect(first.chip("Tomato")).toHaveTextContent("Tomato");
   expect(first.chip("smoked salt")).toHaveTextContent("smoked salt");
-  expect(first.illustration("Bowing tomato")).toHaveTextContent(
-    "Bowing tomato",
-  );
+  expect(
+    first.chip("Tomato").querySelector('[data-ingredient="tomato"]'),
+  ).toBeVisible();
+  expect(
+    JSON.parse(
+      copy.container.querySelector<HTMLInputElement>('[name="payload"]')!.value,
+    ).courses[0].illustration,
+  ).toBe("tomato");
 });

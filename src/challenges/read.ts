@@ -63,14 +63,7 @@ async function load(
 
 export async function readCourses(token: string, locale: Locale) {
   const rows = await load(token, locale, "display");
-  return (
-    rows?.map(({ index, course }) => ({
-      index,
-      name: course.name,
-      illustration: course.illustration,
-      ingredients: course.ingredients.map(({ name }) => name),
-    })) ?? null
-  );
+  return rows?.map(({ index, course }) => ({ index, ...course })) ?? null;
 }
 
 export async function readPrefill(

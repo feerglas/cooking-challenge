@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
 import { Check } from "@/components/Check/Check";
+import { Icon } from "@/components/Icon/Icon";
 import "./ShareLinkPanel.css";
 
 export interface ShareLinkPanelProps {
@@ -37,8 +38,12 @@ function CopyControl({ link }: ShareLinkPanelProps) {
   }
 
   return (
-    <div aria-live="polite">
-      <Button fullWidth variant="share" onClick={copyLink}>
+    <div className="cc-copy" aria-live="polite">
+      <div className="cc-panel-url">
+        <Icon name="link" size={18} />
+        <span>{link}</span>
+      </div>
+      <Button variant="share" onClick={copyLink}>
         {result === "copied" && (
           <>
             <span className="cc-anim-copy-confirm">
@@ -58,9 +63,9 @@ export function ShareLinkPanel({ link }: ShareLinkPanelProps) {
   const ui = useTranslations("ui");
   return (
     <aside className="cc-panel">
-      <h2 className="cc-panel-heading">{ui("shareHeading")}</h2>
-      <p className="cc-panel-text">{ui("shareBody")}</p>
-      <div className="cc-panel-url">{link}</div>
+      <p>
+        {ui("shareBody")} {ui("sharingNotice")}
+      </p>
       <CopyControl link={link} />
       <p className="cc-panel-text">{ui("shareKeep")}</p>
     </aside>

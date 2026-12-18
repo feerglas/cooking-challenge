@@ -1,0 +1,116 @@
+.cc-menu-list,
+.cc-menu-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.cc-menu-list > li {
+  padding: 14px 0;
+  border-top: 1.5px solid var(--line);
+}
+
+.cc-menu-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.cc-menu-list small {
+  flex: none;
+  padding: 4px 8px;
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  transform: rotate(-2deg);
+}
+
+.cc-menu-list ul {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.cc-menu-list ul li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cc-menu-list--viewer ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.cc-menu-list--viewer ul li {
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.2;
+  isolation: isolate;
+}
+
+.cc-menu-list--viewer .cc-ingredient-art {
+  --art-size: min(100%, 76px);
+  position: relative;
+}
+
+/* Keep the swatch behind the sprite without clipping the drawing. */
+.cc-menu-list--viewer .cc-ingredient-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5%;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.cc-menu-list--compact ul {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cc-menu-list--compact .cc-ingredient-art {
+  --art-size: 38px;
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .cc-menu-list h2 {
+    font-size: 18px;
+  }
+
+  .cc-menu-list ul {
+    gap: 6px;
+  }
+
+  .cc-menu-list--viewer ul:not(:has(> li:nth-child(5))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cc-menu-list--viewer ul li {
+    font-size: clamp(11px, 2.95vw, 14px);
+  }
+
+  .cc-menu-list--compact ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cc-menu-list--compact ul li {
+    font-size: 13px;
+  }
+
+  .cc-menu-list--compact .cc-ingredient-art {
+    --art-size: 32px;
+  }
+}

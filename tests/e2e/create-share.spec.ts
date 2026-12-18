@@ -21,18 +21,9 @@ async function readTip(page: Page, label: string, excerpt: string) {
 async function checkCreator(page: Page) {
   await page.goto("/");
   await expect(page).toHaveURL("/en");
-  await expect(
-    page.getByRole("heading", { name: "Create a challenge" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your menu" })).toBeVisible();
   await checkStorage(page);
   await readTip(page, "Privacy and food safety", "personal or sensitive");
-  await expect(
-    page.getByText("edit the challenge after you create it"),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Anyone with the link can read your challenge"),
-  ).toBeVisible();
-
   const opened = page.waitForEvent("popup");
   await page.getByRole("link", { name: "Privacy & legal information" }).click();
   const legal = await opened;
@@ -45,9 +36,17 @@ async function checkCreator(page: Page) {
 }
 
 async function publish(page: Page) {
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(
+    page.getByText("edit the challenge after you create it"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Anyone with the link can read your challenge"),
+  ).toBeVisible();
+
   await page.getByRole("button", { name: "Create challenge" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your challenge is ready." }),
+    page.getByRole("heading", { name: "Challenge ready!" }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Start from this challenge" }),
@@ -73,19 +72,20 @@ test("a recipient can translate, edit and publish a copy without changing the or
 }) => {
   await checkCreator(page);
   await page.getByLabel("Course name").fill("Garden starter");
-  await page.getByRole("button", { name: "Add ingredients" }).click();
+  await page.getByRole("button", { name: "Dark mode" }).click();
   await page.getByRole("button", { name: "Tomato", exact: true }).click();
-  await page.getByLabel("Add your own ingredient").fill("smoked salt");
+  await page.getByRole("searchbox").fill("smoked salt");
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.getByRole("button", { name: "Illustration Auto" }).click();
-  await page.getByRole("radio", { name: "Bowing tomato" }).click();
   const { link, token } = await publish(page);
-  await readTip(page, "Food safety and allergies", "Players create challenges");
+  await expect(page.locator(".cc-site")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  await page.getByRole("link", { name: "View as recipient" }).click();
+  await expect(
+    page.getByRole("heading", { name: "You’re up, chef!" }),
+  ).toBeVisible();
   await checkStorage(page);
-
   const guestOptions = {
     viewport,
     extraHTTPHeaders,
@@ -98,7 +98,7 @@ test("a recipient can translate, edit and publish a copy without changing the or
     await recipient.goto(link);
     await expect(recipient).toHaveURL(`/en/c/${token}`);
     await expect(
-      recipient.getByRole("heading", { name: "Your cooking challenge" }),
+      recipient.getByRole("heading", { name: "You’re up, chef!" }),
     ).toBeVisible();
     await expect(
       recipient.getByRole("heading", { name: "Garden starter" }),
@@ -110,16 +110,15 @@ test("a recipient can translate, edit and publish a copy without changing the or
     await expect(
       recipient.getByRole("link", { name: "Start from this challenge" }),
     ).toBeVisible();
-    await readTip(
-      recipient,
-      "Food safety and allergies",
-      "Players create challenges",
-    );
+    await recipient.locator("summary").click();
+    await expect(
+      recipient.getByText("Players create challenges", { exact: false }),
+    ).toBeVisible();
     await checkStorage(recipient);
 
     await switchLanguage(recipient, "Language: English", "Deutsch");
     const germanHeading = recipient.getByRole("heading", {
-      name: "Deine Koch-Challenge",
+      name: "Du bist dran!",
     });
     await expect(recipient).toHaveURL(`/de/c/${token}`);
     await expect(germanHeading).toBeVisible();
@@ -140,7 +139,7 @@ test("a recipient can translate, edit and publish a copy without changing the or
         await legacy.goto(link);
         await expect(legacy).toHaveURL(`/en/c/${token}`);
         await expect(
-          legacy.getByRole("heading", { name: "Your cooking challenge" }),
+          legacy.getByRole("heading", { name: "You’re up, chef!" }),
         ).toBeVisible();
         await checkStorage(legacy, ["NEXT_LOCALE"]);
       } finally {
@@ -159,7 +158,9 @@ test("a recipient can translate, edit and publish a copy without changing the or
         recipient.getByRole("button", { name: `${ingredient} entfernen` }),
       ).toBeVisible();
     }
-    await expect(recipient.getByText("Sich verbeugende Tomate")).toBeVisible();
+    await expect(
+      recipient.locator('.cc-card-chips [data-ingredient="tomato"]'),
+    ).toBeVisible();
 
     await name.fill("Revised garden");
     await switchLanguage(recipient, "Sprache: Deutsch", "English");
@@ -169,7 +170,9 @@ test("a recipient can translate, edit and publish a copy without changing the or
     await expect(
       recipient.getByRole("button", { name: "Remove Tomato" }),
     ).toBeVisible();
-    await expect(recipient.getByText("Bowing tomato")).toBeVisible();
+    await expect(
+      recipient.locator('.cc-card-chips [data-ingredient="tomato"]'),
+    ).toBeVisible();
     await recipient.reload();
     await expect(recipient).toHaveURL(`/en?from=${token}`);
     await expect(englishName).toHaveValue("Garden starter");

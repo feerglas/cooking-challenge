@@ -1,12 +1,16 @@
 .cc-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s2);
   min-width: var(--target);
   max-width: 100%;
   min-height: var(--action);
   padding: var(--s2) var(--s4);
-  border-radius: var(--pill);
-  border: 1px solid currentColor;
+  border-radius: var(--corner);
+  border: 2px solid var(--line);
   background: var(--surface);
-  color: var(--primary);
+  color: var(--ink);
   font: var(--label);
   overflow-wrap: anywhere;
 }
@@ -22,36 +26,32 @@
   }
 }
 
-a.cc-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  text-decoration: none;
-}
-
 a.cc-btn,
 .cc-btn:enabled {
   cursor: pointer;
 }
 
-.cc-btn--primary {
-  border-color: var(--primary);
+.cc-btn svg {
+  flex: none;
+}
+.cc-btn--primary,
+.cc-btn--share {
+  border-color: var(--pen);
   background: var(--primary);
   color: var(--on-primary);
+  box-shadow: var(--lift);
+  text-transform: uppercase;
 }
 
-.cc-btn--primary:enabled:is(:hover, :active),
-a.cc-btn--primary:is(:hover, :active) {
-  border-color: var(--hover);
+.cc-btn:is(.cc-btn--primary, .cc-btn--share):not(:disabled):is(
+    :hover,
+    :active
+  ) {
   background: var(--hover);
 }
-
-a.cc-btn--primary:is(:hover, :active) {
-  color: var(--on-primary);
-}
-
-.cc-btn--share {
-  color: var(--success);
+.cc-btn--secondary:not(:disabled):hover {
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .cc-btn--danger {
@@ -65,4 +65,13 @@ a.cc-btn--primary:is(:hover, :active) {
   border-color: var(--ui);
   color: var(--muted);
   background: var(--subtle);
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .cc-btn {
+    font-size: 14px;
+    min-height: var(--target);
+    padding-inline: var(--s3);
+    gap: var(--s1);
+  }
 }

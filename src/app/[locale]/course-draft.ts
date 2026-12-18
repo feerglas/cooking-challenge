@@ -1,24 +1,23 @@
 import type { ChallengeInput, IngredientInput } from "@/challenges/payload";
 import type { PrefillIngredient } from "@/challenges/read";
-import type { IllustrationChoice } from "@/components/CourseIllustrationChooser/CourseIllustrationChooser";
+import type { CharacterId } from "@/illustrations/roster";
 
 export interface InitialCourse {
   name: string;
   ingredients: readonly PrefillIngredient[];
-  illustration: IllustrationChoice;
+  illustration: CharacterId | "auto";
 }
 
 export interface DraftCourse extends InitialCourse {
   id: number;
-  justAdded?: boolean;
 }
 
 export const courseLimit = 10;
-const ingredientLimit = 5;
+export const ingredientLimit = 5;
 
 type Draft = {
   courses: DraftCourse[];
-  picker: number | null;
+  active: number;
   nextId: number;
 };
 
@@ -30,7 +29,7 @@ export function startDraft(source?: readonly InitialCourse[]): Draft {
   const courses = source?.length
     ? source.map((course, id) => ({ ...course, id }))
     : [blank(0)];
-  return { courses, picker: null, nextId: courses.length };
+  return { courses, active: 0, nextId: courses.length };
 }
 
 export function appendCourse(draft: Draft): Draft {
@@ -39,15 +38,18 @@ export function appendCourse(draft: Draft): Draft {
   return {
     ...draft,
     nextId: nextId + 1,
-    courses: [...courses, { ...blank(nextId), justAdded: true }],
+    courses: [...courses, blank(nextId)],
+    active: courses.length,
   };
 }
 
-export function removeCourse(draft: Draft, id: number): Draft {
+export function removeCourse(draft: Draft): Draft {
+  const courses = draft.courses.filter((_, i) => i !== draft.active);
+  if (!courses.length) return appendCourse({ ...draft, courses });
   return {
     ...draft,
-    courses: draft.courses.filter((course) => course.id !== id),
-    picker: draft.picker === id ? null : draft.picker,
+    courses,
+    active: Math.min(draft.active, courses.length - 1),
   };
 }
 
@@ -61,27 +63,14 @@ export function ingredientLabels(slugByName: Record<string, string>) {
       : (labels.get(item.slug) ?? item.name);
   }
 
-  function toggle(items: InitialCourse["ingredients"], name: string) {
-    const slug = slugByName[name];
-    // A translated catalogue label can coincide with a custom entry. The
-    // tile always removes the matching catalogue selection first.
-    const selected =
-      items.find((item) => item.kind === "catalogue" && item.slug === slug) ??
-      items.find((item) => label(item) === name);
-    if (selected) return items.filter((item) => item !== selected);
-    if (items.length >= ingredientLimit || !slug) return items;
-    return [...items, { kind: "catalogue" as const, slug, name }];
+  function display(item: PrefillIngredient) {
+    return {
+      name: label(item),
+      slug: item.kind === "catalogue" ? item.slug : undefined,
+    };
   }
 
-  function addCustom(items: InitialCourse["ingredients"], input: string) {
-    const name = input.trim();
-    if (!name || items.length >= ingredientLimit) return items;
-    const key = name.toLowerCase();
-    if (items.some((item) => label(item).toLowerCase() === key)) return items;
-    return [...items, { kind: "custom" as const, name }];
-  }
-
-  return { label, toggle, addCustom };
+  return display;
 }
 
 function toInput(item: PrefillIngredient): IngredientInput {

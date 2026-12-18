@@ -1,21 +1,20 @@
 .cc-legal-footer {
-  border-top: 1px solid var(--line);
   text-align: center;
-  padding: var(--s4) var(--gutter) var(--s8);
+  padding: var(--s1) var(--gutter) var(--s4);
 
   & a {
     display: inline-flex;
     min-height: var(--target);
     align-items: center;
     overflow-wrap: anywhere;
-    color: var(--muted);
+    color: var(--ink);
     font: var(--body);
     font-size: 0.875rem;
     text-underline-offset: 0.18em;
     text-decoration: underline;
 
     &:hover {
-      color: var(--hover);
+      text-decoration-thickness: 2px;
     }
   }
 }

@@ -90,9 +90,10 @@
 }
 
 .cc-chooser-option[aria-checked="true"] {
-  border-color: var(--primary);
+  border-color: var(--on-selected);
   font: var(--label);
   background: var(--selected);
+  color: var(--on-selected);
 }
 
 .cc-chooser-check {

@@ -5,10 +5,8 @@ import { routing, type Locale } from "@/i18n/routing";
 import {
   click,
   create,
-  expectBefore,
   fill,
   openCreator,
-  rejectBlankCourse,
   type Creator,
 } from "../setup/creator";
 import { expectNoOverflowAtEveryViewport } from "../setup/storyAssertions";
@@ -25,7 +23,7 @@ function checkDraft(page: Creator) {
 }
 
 describe.each(routing.locales)("Submitting a challenge (%s)", (locale) => {
-  it("places the rate-limit warning before submit without erasing the course", async () => {
+  it("announces a rate-limit warning without erasing the course", async () => {
     const page = await openCreator(locale);
     const { ui, button, screen, course } = page;
     create.mockResolvedValueOnce({
@@ -33,10 +31,15 @@ describe.each(routing.locales)("Submitting a challenge (%s)", (locale) => {
       formError: ui.rateLimitError,
     });
     await fill(course().name, "Garden starter");
+    await click(
+      page.container.querySelector<HTMLButtonElement>(".cc-picker-option")!,
+    );
+    await click(button(ui.preview));
+    expect(create).not.toHaveBeenCalled();
     await click(button(ui.create));
     const error = await screen.findByRole("alert");
     expect(error.textContent).toBe(ui.rateLimitError);
-    expectBefore(error, button(ui.create));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(latestPayload(locale).courses[0].name).toBe("Garden starter");
     checkDraft(page);
     await expectNoOverflowAtEveryViewport(page.container);
@@ -48,6 +51,11 @@ describe.each(routing.locales)("Submitting a challenge (%s)", (locale) => {
     const request = Promise.withResolvers<CreateChallengeState>();
     create.mockReturnValueOnce(request.promise);
     await fill(course().name, "Garden starter");
+    await click(
+      page.container.querySelector<HTMLButtonElement>(".cc-picker-option")!,
+    );
+    await click(button(ui.preview));
+    expect(create).not.toHaveBeenCalled();
     await click(button(ui.create));
     try {
       const busy = await screen.findByRole("button", { name: ui.creating });
@@ -61,18 +69,15 @@ describe.each(routing.locales)("Submitting a challenge (%s)", (locale) => {
       );
     }
     expect(await screen.findByText(ui.rateLimitError)).toBeVisible();
-    expect(button(ui.create)).toBeEnabled();
-    expect(button(ui.create)).not.toHaveAttribute("aria-busy");
+    expect(button(ui.preview)).toBeEnabled();
+    expect(button(ui.preview)).not.toHaveAttribute("aria-busy");
     checkDraft(page);
   });
 });
 
 it("rejects duplicate ingredients and allows deselection when all five slots are used", async () => {
   const { ui, course } = await openCreator();
-  const { picker, fields, control, chip } = course();
-  await click(picker);
-  const input = fields.getByRole("textbox", { name: ui.addOwnIngredient });
-  const add = control(ui.add);
+  const { fields, control, chip, search: input } = course();
   const tomato = control("Tomato");
   await click(tomato);
   expect(tomato).toHaveAttribute("aria-pressed", "true");
@@ -81,39 +86,34 @@ it("rejects duplicate ingredients and allows deselection when all five slots are
   await fill(input, "tomato");
   expect(fields.getByText(ui.duplicateIngredient)).toBeVisible();
   expect(input).toHaveAttribute("aria-invalid", "true");
-  await click(add);
+  await click(control(ui.add));
   expect(chip("Tomato")).toBeVisible();
   expect(fields.getByText(ui.count.replace("{n}", "1"))).toBeVisible();
 
   for (const ingredient of ["smoked salt", "lemon zest", "mint", "basil"]) {
     await fill(input, ` ${ingredient} `);
-    await click(add);
+    await click(control(ui.add));
     expect(chip(ingredient)).toBeVisible();
     expect(input).toHaveValue("");
   }
   expect(fields.getByText(ui.count.replace("{n}", "5"))).toBeVisible();
-  expect(fields.getByText(ui.pickerLimitNote)).toBeVisible();
-  const carrot = control("Carrot");
-  expect(carrot).toHaveAttribute("aria-disabled", "true");
-  expect(getComputedStyle(carrot).cursor).not.toBe("pointer");
-  await click(carrot);
-  expect(carrot).toHaveAttribute("aria-pressed", "false");
-  await fill(input, "pepper");
-  expect(add).toBeDisabled();
-
-  expect(getComputedStyle(tomato).cursor).toBe("pointer");
-  await click(tomato);
+  expect(fields.getByText(ui.swapHint)).toBeVisible();
+  await click(control(ui.nextCategory));
+  await click(control("Carrot"));
+  const dialog = document.querySelector("dialog")!;
+  expect(dialog.open).toBe(true);
+  await click(dialog.querySelector<HTMLButtonElement>(".cc-swap")!);
+  expect(chip("Carrot")).toBeVisible();
+  expect(control("Tomato")).toHaveAttribute("aria-pressed", "false");
+  await click(control("Carrot"));
   expect(fields.getByText(ui.count.replace("{n}", "4"))).toBeVisible();
-  expect(fields.queryByText(ui.pickerLimitNote)).toBeNull();
-  expect(carrot).not.toHaveAttribute("aria-disabled");
-  expect(add).toBeEnabled();
+  expect(fields.queryByText(ui.swapHint)).toBeNull();
 });
 
 it("focuses the described error, clears each field independently and submits both edited courses", async () => {
   const { course, cards, ui, button } = await openCreator();
   const first = course();
-  rejectBlankCourse("en");
-  await click(button(ui.create));
+  await click(button(ui.preview));
   expect(await first.fields.findByText(ui.courseNameError)).toBeVisible();
   expect(first.fields.getByText(ui.courseIngredientError)).toBeVisible();
   expect(first.name).toHaveFocus();
@@ -124,63 +124,53 @@ it("focuses the described error, clears each field independently and submits bot
   expect(document.getElementById(errorId!)?.textContent).toBe(
     ui.courseNameError,
   );
-  expect(latestPayload("en")).toEqual({
-    courses: [{ name: "", illustration: "auto", ingredients: [] }],
-  });
+  expect(create).not.toHaveBeenCalled();
 
   await fill(first.name, "Garden starter");
   expect(first.fields.queryByText(ui.courseNameError)).toBeNull();
-  await click(first.picker);
+
   expect(first.fields.getByText(ui.courseIngredientError)).toBeVisible();
   await click(first.control("Tomato"));
   expect(first.fields.queryByText(ui.courseIngredientError)).toBeNull();
-  await fill(
-    first.fields.getByPlaceholderText(ui.ownIngredientPlaceholder),
-    "smoked salt",
-  );
+  await fill(first.search, "smoked salt");
   await click(first.control(ui.add));
   expect(first.chip("smoked salt")).toBeVisible();
 
-  await click(first.illustration());
-  expect(first.fields.getAllByRole("radio")).toHaveLength(25);
-  const toast = ui.characterNames.toast;
-  await click(first.fields.getByRole("radio", { name: toast }));
-  expect(first.illustration(toast)).toHaveTextContent(toast);
   expect(
-    first.illustration(toast).querySelector(".cc-art"),
-  ).toBeInTheDocument();
-
+    first.chip("smoked salt").querySelector('[data-ingredient="smoked-salt"]'),
+  ).toBeVisible();
   await click(button(ui.addCourse));
   expect(cards()).toHaveLength(2);
   const second = course(2);
   await fill(second.name, "Second course");
   expect(second.name).toHaveValue("Second course");
-  expect(first.picker).toHaveAttribute("aria-expanded", "true");
-  await click(second.picker);
-  expect(first.picker).toHaveAttribute("aria-expanded", "false");
-  expect(second.picker).toHaveAttribute("aria-expanded", "true");
+  expect(second.name).toHaveFocus();
+  expect(first.card).not.toBeInTheDocument();
   await click(second.control("Tomato"));
   expect(second.chip("Tomato")).toBeVisible();
 
+  await click(button(ui.preview));
+  expect(create).not.toHaveBeenCalled();
   await click(button(ui.create));
-  expect(create).toHaveBeenCalledTimes(2);
+  expect(create).toHaveBeenCalledTimes(1);
   const tomato = { kind: "catalogue", slug: "tomato" };
   expect(latestPayload("en")).toEqual({
     courses: [
       {
         name: "Garden starter",
-        illustration: "toast",
+        illustration: "auto",
         ingredients: [tomato, { kind: "custom", name: "smoked salt" }],
       },
       { name: "Second course", illustration: "auto", ingredients: [tomato] },
     ],
   });
   expect(cards()).toHaveLength(2);
-  expect(course(1).name).toHaveValue("Garden starter");
   expect(course(2).name).toHaveValue("Second course");
+  await click(cards()[0] as HTMLElement);
+  expect(course(1).name).toHaveValue("Garden starter");
 });
 
-it("starts fresh on return, rejects zero courses and caps the editor at ten", async () => {
+it("starts fresh on return, resets the last course and caps the editor at ten", async () => {
   const previous = await openCreator();
   await fill(previous.course().name, "Previous course");
   await previous.close();
@@ -189,17 +179,12 @@ it("starts fresh on return, rejects zero courses and caps the editor at ten", as
   expect(course().name).toHaveValue("");
 
   await click(button(ui.removeCourse));
-  expect(cards()).toHaveLength(0);
-  expect(screen.getByText(ui.noCourses)).toBeVisible();
-  create.mockResolvedValueOnce({
-    status: "error",
-    formError: ui.addAtLeastOneCourse,
-  });
-  await click(button(ui.create));
-  expect(await screen.findByText(ui.addAtLeastOneCourse)).toBeVisible();
-  expect(latestPayload("en")).toEqual({ courses: [] });
-
-  for (let total = 1; total <= 10; total++) {
+  await click(button(ui.confirmRemove));
+  expect(cards()).toHaveLength(1);
+  expect(course().name).toHaveFocus();
+  expect(course().name).toHaveValue("");
+  expect(create).not.toHaveBeenCalled();
+  for (let total = 2; total <= 10; total++) {
     await click(button(ui.addCourse));
     expect(cards()).toHaveLength(total);
   }

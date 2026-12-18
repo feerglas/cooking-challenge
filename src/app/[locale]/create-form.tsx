@@ -1,142 +1,224 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { PrefillIngredient } from "@/challenges/read";
 import { Button } from "@/components/Button/Button";
 import { CourseCard } from "@/components/CourseCard/CourseCard";
+import { CourseTabs } from "@/components/CourseTabs/CourseTabs";
+import { Dialog } from "@/components/Dialog/Dialog";
 import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
+import { Icon } from "@/components/Icon/Icon";
+import { IngredientArt } from "@/components/IngredientArt/IngredientArt";
 import type { IngredientCatalogueGroup } from "@/components/IngredientPicker/IngredientPicker";
+import { MenuList } from "@/components/MenuList/MenuList";
 import { useSwitchState, type SwitchSlot } from "@/i18n/locale-switch";
 import type { Locale } from "@/i18n/routing";
-import type { CharacterId } from "@/illustrations/roster";
 import {
   appendCourse,
   courseLimit,
   ingredientLabels,
+  ingredientLimit,
   removeCourse,
   startDraft,
   submission,
-  type DraftCourse,
   type InitialCourse,
 } from "./course-draft";
 import { useCreation } from "./use-creation";
 
-export type { InitialCourse };
+const editor: SwitchSlot<ReturnType<typeof startDraft>> = Symbol("creator");
 
-export interface CreateFormProps {
+interface CreateFormProps {
   locale: Locale;
   initialCourses?: readonly InitialCourse[];
   catalogue: IngredientCatalogueGroup[];
-  roster: readonly CharacterId[];
   slugByName: Record<string, string>;
 }
-
-// Keep edits and the open picker together; validation belongs to one language.
-const editor: SwitchSlot<ReturnType<typeof startDraft>> = Symbol("creator");
 
 export function CreateForm({
   locale,
   initialCourses,
   catalogue,
-  roster,
   slugByName,
 }: CreateFormProps) {
   const ui = useTranslations("ui");
   const [draft, change] = useSwitchState(editor, startDraft(initialCourses));
-  const { courses, picker } = draft;
-  const { form, submit, problems, clear, pending, message } =
-    useCreation(courses);
-  const { label, toggle, addCustom } = ingredientLabels(slugByName);
+  const { courses, active } = draft;
+  const { id, name, ingredients } = courses[active];
+  const display = ingredientLabels(slugByName);
   const full = courses.length >= courseLimit;
+  const focusName = useRef(false);
+  const [removing, setRemoving] = useState(false);
+  const [swap, setSwap] = useState<PrefillIngredient | null>(null);
+  const activate = (index: number) =>
+    change((current) => ({ ...current, active: index }));
+  const { form, submit, problems, clear, pending, message, review, setReview } =
+    useCreation(courses, activate);
+  const tabLabel = (i: number) =>
+    courses[i].name.trim() || ui("courseLegend", { n: i + 1 });
 
-  function renderCourse(course: DraftCourse, position: number) {
-    const { id, name, ingredients, illustration, justAdded } = course;
-    const { nameError, ingredientError } = problems[id] ?? {};
+  useLayoutEffect(() => {
+    if (!focusName.current) return;
+    focusName.current = false;
+    form.current
+      ?.querySelector<HTMLInputElement>(".cc-course-name input")
+      ?.focus();
+  }, [form, id]);
 
-    function edit(fields: Partial<InitialCourse>) {
-      if (fields.name !== undefined) clear(id, "nameError");
-      if (fields.ingredients) clear(id, "ingredientError");
-      change((current) => ({
-        ...current,
-        courses: current.courses.map((row) =>
-          row.id === id ? { ...row, ...fields } : row,
-        ),
-      }));
-    }
+  function edit(fields: Partial<InitialCourse>) {
+    clear(id, fields.ingredients ? "ingredientError" : "nameError");
+    change((current) => ({
+      ...current,
+      courses: current.courses.map((c) =>
+        c.id === id ? { ...c, ...fields } : c,
+      ),
+    }));
+  }
 
-    function togglePicker() {
-      change((current) => ({
-        ...current,
-        picker: current.picker === id ? null : id,
-      }));
-    }
+  function remove(index: number) {
+    edit({ ingredients: ingredients.filter((_, i) => i !== index) });
+  }
 
-    return (
-      <div className="cc-create-course" data-course-index={position} key={id}>
-        <CourseCard
-          index={position + 1}
-          justAdded={justAdded}
-          name={name}
-          nameError={Boolean(nameError)}
-          nameErrorMessage={nameError}
-          onNameChange={(value) => edit({ name: value })}
-          illustration={illustration}
-          illustrationRoster={roster}
-          onPickIllustration={(choice) => edit({ illustration: choice })}
-          catalogue={catalogue}
-          ingredients={ingredients.map(label)}
-          ingredientError={Boolean(ingredientError)}
-          ingredientErrorMessage={ingredientError}
-          pickerOpen={picker === id}
-          onTogglePicker={togglePicker}
-          onToggleIngredient={(item) =>
-            edit({ ingredients: toggle(ingredients, item) })
-          }
-          onAddCustomIngredient={(text) => {
-            const next = addCustom(ingredients, text);
-            if (next !== ingredients) edit({ ingredients: next });
-          }}
-          onRemoveIngredient={(_, index) =>
-            edit({ ingredients: ingredients.filter((_, i) => i !== index) })
-          }
-          onRemoveCourse={() => change((current) => removeCourse(current, id))}
-        />
-      </div>
+  function pick(item: PrefillIngredient) {
+    // A custom entry and a catalogue label can coincide after translation.
+    // Prefer the catalogue slug; individual chips still remove by position.
+    const bySlug = ingredients.findIndex(
+      (other) =>
+        item.kind === "catalogue" &&
+        other.kind === "catalogue" &&
+        other.slug === item.slug,
     );
+    const match =
+      bySlug >= 0
+        ? bySlug
+        : ingredients.findIndex(
+            (other) =>
+              display(other).name.toLowerCase() === item.name.toLowerCase(),
+          );
+    if (match >= 0) {
+      if (item.kind === "catalogue") remove(match);
+    } else if (ingredients.length === ingredientLimit) setSwap(item);
+    else edit({ ingredients: [...ingredients, item] });
   }
 
   return (
-    <form noValidate onSubmit={submit} ref={form}>
-      <input name="locale" type="hidden" value={locale} />
+    <form id="cc-create" method="post" noValidate onSubmit={submit} ref={form}>
+      <input type="hidden" name="locale" value={locale} />
       <input
-        name="payload"
         type="hidden"
+        name="payload"
         value={JSON.stringify(submission(courses))}
       />
-      {courses.length ? (
-        <div className="cc-create-grid">{courses.map(renderCourse)}</div>
-      ) : (
-        <p className="cc-create-empty">{ui("noCourses")}</p>
-      )}
-      <Button
-        variant="secondary"
-        disabled={full}
-        onClick={() => change(appendCourse)}
-        fullWidth="phones"
-      >
-        {ui("addCourse")}
-      </Button>
-      {full && <p className="cc-create-limit">{ui("courseLimitNote")}</p>}
-      <p className="cc-create-note">
-        {ui("freezeNote")} {ui("sharingNotice")}
-      </p>
       {message && (
         <ErrorMessage className="cc-create-form-error" role="alert">
           {message}
         </ErrorMessage>
       )}
-      <Button type="submit" variant="primary" busy={pending} fullWidth="phones">
-        {ui(pending ? "creating" : "create")}
-      </Button>
+      <CourseTabs
+        active={active}
+        full={full}
+        onSelect={activate}
+        courses={courses.map(({ id }, i) => ({
+          id,
+          label: tabLabel(i),
+          invalid: !!(problems[id]?.ingredientError || problems[id]?.nameError),
+        }))}
+        onAdd={() => {
+          focusName.current = true;
+          change(appendCourse);
+        }}
+      />
+      {full && <p className="cc-create-limit">{ui("courseLimitNote")}</p>}
+      <div id="active-course" role="tabpanel" aria-labelledby={`tab-${id}`}>
+        <CourseCard
+          key={id}
+          index={active + 1}
+          name={name}
+          {...problems[id]}
+          ingredients={ingredients.map(display)}
+          catalogue={catalogue}
+          slugByName={slugByName}
+          onNameChange={(value) => edit({ name: value })}
+          onRemoveCourse={() => setRemoving(true)}
+          onRemoveIngredient={remove}
+          onToggleIngredient={(label) =>
+            pick({ kind: "catalogue", name: label, slug: slugByName[label] })
+          }
+          onAddCustomIngredient={(label) =>
+            pick({ kind: "custom", name: label.trim() })
+          }
+        />
+      </div>
+      {review && (
+        <Dialog
+          title={ui("createHeading")}
+          close={() => setReview(false)}
+          pending={pending}
+        >
+          <MenuList
+            compact
+            courses={courses.map((c) => ({
+              name: c.name,
+              ingredients: c.ingredients.map(display),
+            }))}
+          />
+          <p className="cc-create-note">
+            {ui("freezeNote")} {ui("sharingNotice")}
+          </p>
+          <div className="cc-dialog-actions">
+            <Button disabled={pending} onClick={() => setReview(false)}>
+              {ui("keepEditing")}
+            </Button>
+            <Button busy={pending} type="submit" variant="primary">
+              {ui(pending ? "creating" : "create")} <Icon name="arrow" />
+            </Button>
+          </div>
+        </Dialog>
+      )}
+      {removing && (
+        <Dialog
+          title={ui("removeQuestion", { name: tabLabel(active) })}
+          close={() => setRemoving(false)}
+        >
+          <p>{ui("removeWarning")}</p>
+          <div className="cc-dialog-actions">
+            <Button onClick={() => setRemoving(false)}>{ui("cancel")}</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                focusName.current = true;
+                change(removeCourse);
+                setRemoving(false);
+              }}
+            >
+              {ui("confirmRemove")}
+            </Button>
+          </div>
+        </Dialog>
+      )}
+      {swap && (
+        <Dialog
+          title={ui("swapTitle", { name: swap.name })}
+          close={() => setSwap(null)}
+        >
+          <p>{ui("swapQuestion")}</p>
+          {ingredients.map(display).map((item, index) => (
+            <button
+              key={index}
+              type="button"
+              className="cc-swap"
+              onClick={() => {
+                edit({ ingredients: ingredients.with(index, swap) });
+                setSwap(null);
+              }}
+            >
+              <IngredientArt {...item} />
+              {item.name}
+              <Icon name="arrow" />
+            </button>
+          ))}
+        </Dialog>
+      )}
     </form>
   );
 }

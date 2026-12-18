@@ -1,0 +1,82 @@
+.cc-course-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+.cc-tabs {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-block: var(--s1);
+  scrollbar-width: thin;
+}
+.cc-tabs button,
+.cc-add-course {
+  font: 700 14px/1.2 var(--sans);
+  min-height: var(--target);
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--corner);
+}
+.cc-tabs button {
+  flex: none;
+  max-width: min(10rem, 100%);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cc-tabs button[aria-selected="true"] {
+  background: var(--inverse);
+  color: var(--on-active-tab);
+  outline-color: currentColor;
+}
+.cc-tabs button:focus-visible {
+  outline-offset: -4px;
+}
+.cc-tabs button.cc-tab-invalid {
+  border-color: var(--error);
+  text-decoration: underline wavy;
+  text-underline-offset: 3px;
+}
+.cc-add-course {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  padding: 0 var(--s1);
+  margin-left: auto;
+  border-color: transparent;
+}
+.cc-add-course:disabled {
+  color: var(--muted);
+}
+.cc-add-course:enabled:hover,
+.cc-tabs button[aria-selected="false"]:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+@media (max-width: 600px) {
+  .cc-course-controls {
+    gap: 6px;
+    margin-top: var(--s2);
+  }
+  .cc-tabs button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .cc-add-course {
+    padding: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 300px) {
+  .cc-course-controls {
+    display: block;
+  }
+  .cc-add-course {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

@@ -100,29 +100,33 @@ async function checkMenu(
   panel = false,
 ) {
   await expect(page).toHaveURL(`/${language}${path}`);
-  await expect(page.locator(".cc-challenge-grid")).toBeVisible();
+  await expect(page.locator(".cc-menu-list")).toBeVisible();
   await checkLayout(page, language);
   await expect(page.locator("h1")).toHaveText(
-    messages[language].ui.challengeHeading,
+    panel
+      ? messages[language].ui.shareHeading
+      : messages[language].ui.challengeHeading,
   );
   await expect(page.locator(".cc-panel")).toHaveCount(panel ? 1 : 0);
   if (panel)
     await expect(page.locator(".cc-panel-url")).toHaveText(origin + path);
   await expect(page.locator("form, input, .cc-card button")).toHaveCount(0);
-  expect(await page.locator(".cc-card-title").allTextContents()).toEqual(
+  expect(await page.locator(".cc-menu-list h2 bdi").allTextContents()).toEqual(
     titles,
   );
-  expect(await page.locator(".cc-chip").allTextContents()).toEqual([
+  expect(await page.locator(".cc-menu-list ul bdi").allTextContents()).toEqual([
     ingredient[language],
     customIngredient,
   ]);
   const characters = await page
-    .locator(".cc-scene")
+    .locator(".cc-menu-list [data-ingredient]")
     .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("data-character")),
+      nodes.map((node) => node.getAttribute("data-ingredient")),
     );
   expect(characters).toEqual(
-    stored.courses.map((course) => course.illustrationId),
+    stored.courses.flatMap((course) =>
+      course.ingredients.map((item) => item.catalogueSlug ?? "custom"),
+    ),
   );
   expect(await drawings(page)).toEqual(artwork);
   expect(
@@ -143,7 +147,7 @@ async function checkPanel(page: Page, legacy: boolean) {
 
   const top = () =>
     page
-      .locator(".cc-challenge-grid")
+      .locator(".cc-menu-list")
       .evaluate((grid) => grid.getBoundingClientRect().top + scrollY);
   const before = await top();
   const copy = page.locator(".cc-panel").getByRole("button");

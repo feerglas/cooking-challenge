@@ -62,18 +62,19 @@ it.each([
   ["fr", "Pomme"],
   ["it", "Mela"],
 ] as const)(
-  "localizes only referenced ingredients in %s even when custom text coincides",
+  "keeps catalogue slugs distinct from matching custom text in %s",
   async (locale, name) => {
     const first = { name: "Salad", illustration: "basil" };
     const second = { name: "Pie", illustration: "pear" };
     const ref = { kind: "catalogue", slug: "apple", name };
-    expect(await readPrefill(token, locale)).toStrictEqual([
+    const menu = [
       { ...first, ingredients: [ref, { kind: "custom", name: "Apfel" }] },
       { ...second, ingredients: [ref] },
-    ]);
+    ];
+    expect(await readPrefill(token, locale)).toStrictEqual(menu);
     expect(await readCourses(token, locale)).toStrictEqual([
-      { ...first, index: 1, ingredients: [name, "Apfel"] },
-      { ...second, index: 2, ingredients: [name] },
+      { ...menu[0], index: 1 },
+      { ...menu[1], index: 2 },
     ]);
   },
 );

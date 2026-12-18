@@ -2,9 +2,10 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { groupCatalogueForLocale } from "@/catalogue/display";
 import { readPrefill } from "@/challenges/read";
+import { Button } from "@/components/Button/Button";
+import { Icon } from "@/components/Icon/Icon";
 import { getCatalogue } from "@/db";
 import type { Locale } from "@/i18n/routing";
-import { CHARACTER_IDS } from "@/illustrations/roster";
 import { CreateForm } from "../create-form";
 import { activateLocale, type LocalizedRoute } from "../page-locale";
 import { LoadError, Screen } from "../screen";
@@ -56,14 +57,23 @@ export default async function LocalePage({
     : undefined;
 
   return (
-    <Screen heading={t("createHeading")} intro={t("createIntro")} help={help}>
+    <Screen
+      heading={t("createHeading")}
+      help={help}
+      action={
+        catalogue && (
+          <Button type="submit" form="cc-create" variant="primary">
+            {t("preview")} <Icon name="arrow" />
+          </Button>
+        )
+      }
+    >
       {catalogue ? (
         <CreateForm
           catalogue={catalogue.groups}
           slugByName={catalogue.slugByName}
           locale={locale}
           initialCourses={initialCourses}
-          roster={CHARACTER_IDS}
         />
       ) : (
         <LoadError

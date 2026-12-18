@@ -1,0 +1,110 @@
+@font-face {
+  font-family: Anton;
+  src: url("../assets/anton.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Space;
+  src: url("../assets/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+  --cap: 1160px;
+  --measure: 65ch;
+  --gutter: clamp(12px, 4vw, 32px);
+  --menu: 11rem;
+  --target: 44px;
+  --action: 48px;
+  --corner: 8px;
+  --card: 18px;
+  --pill: 999px;
+  --ring: 2px;
+  --offset: 2px;
+  --sans: Space, system-ui, sans-serif;
+  --display: Anton, Impact, sans-serif;
+  --body: 400 16px/1.45 var(--sans);
+  --label: 700 16px/1.35 var(--sans);
+  --title: 700 21px/1.15 var(--sans);
+  --heading: 400 clamp(26px, 4vw, 44px)/1.1 var(--display);
+  --tight: -0.018em;
+  --bar: 40px;
+  --block: 144px;
+  --thumb: 64px;
+  --small-sketch: 112px;
+  --sketch: 144px;
+  --pen: #17141b;
+  --cream: #fff9e9;
+  --blush: #ec6547;
+  --basil: #61c39a;
+  --pea: #d9ff87;
+  --lemon: #fff158;
+  --tomato: #ff7656;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Recompute the tokens for scoped theme previews as well as the document. */
+:root,
+[data-theme] {
+  --page: light-dark(#af9afe, #211832);
+  --surface: light-dark(var(--cream), #332847);
+  --field: light-dark(#fffdf7, #46365c);
+  --subtle: light-dark(#f2e9d7, #514267);
+  --skeleton: light-dark(#eadfc8, #5c4975);
+  --ink: light-dark(var(--pen), var(--cream));
+  --muted: light-dark(#3b3348, #ddcfee);
+  --line: light-dark(var(--pen), #cab8ec);
+  --ui: light-dark(#544a62, #c6b7df);
+  --shadow: light-dark(var(--pen), #10091c);
+  --sticker-edge: light-dark(transparent, #f2e6ff);
+  --sticker: drop-shadow(1px 1px 0 var(--sticker-edge))
+    drop-shadow(-1px -1px 0 var(--sticker-edge))
+    drop-shadow(0 2px 0 var(--shadow));
+  --inverse: light-dark(var(--pen), #dbc9ff);
+  --on-inverse: light-dark(var(--cream), var(--pen));
+  --on-active-tab: light-dark(var(--lemon), var(--pen));
+  --primary: var(--lemon);
+  --on-primary: var(--pen);
+  --selected: var(--pea);
+  --on-selected: var(--pen);
+  --hover: #ffda62;
+  --link: light-dark(#45228b, #e1d0ff);
+  --focus: light-dark(#2949c1, #5ef1eb);
+  --success: light-dark(#125737, #a6ffb7);
+  --error: light-dark(#771233, #ffb1bb);
+  --scrim: #160d29a8;
+  --lift: 3px 3px 0 var(--shadow);
+  --paper-shadow: 6px 6px 0 var(--shadow);
+  --wash-a: light-dark(#ffdfcb, #61382d);
+  --wash-b: light-dark(#dcf1d3, #344b39);
+  --wash-c: light-dark(#fff0b8, #594326);
+
+  /* Printed behind ingredient characters, not behind text. */
+  --vegetables: #d8f3ac;
+  --fruits: #ffc8cd;
+  --meat-poultry: #ffc2a8;
+  --fish-seafood: #afe5ff;
+  --dairy-eggs: #fff19f;
+  --grains-starches: #ffda9f;
+  --pasta-noodles: #ffc275;
+  --legumes: #afe9c7;
+  --nuts-seeds: #edccaf;
+  --herbs-spices: #abe8d9;
+  --pantry-condiments: #efc2f4;
+  --custom: #e3d6ff;
+}

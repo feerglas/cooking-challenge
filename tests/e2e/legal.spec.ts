@@ -49,7 +49,7 @@ async function checkDocuments(
             'a[href$="/legal#privacy"],a[href$="/legal#notice"]',
           ),
           footer: doc.querySelector("footer a")?.getAttribute("href"),
-          notice: doc.querySelector(".cc-create-note")?.textContent,
+          notice: doc.querySelector('[role="tooltip"]')?.textContent,
           tooltip: !!doc.querySelector('[role="tooltip"]'),
           error: doc.querySelector('[role="alert"]')?.textContent,
         };
@@ -60,8 +60,7 @@ async function checkDocuments(
       if (missing) expect(html).toContain("noindex");
       else expect(markup.footer).toBe(`/${language}/legal`);
       if (suffix === "") {
-        if (server === origin)
-          expect(markup.notice).toContain(ui.sharingNotice);
+        if (server === origin) expect(markup.notice).toContain(ui.entryWarning);
         else expect(markup.error).toContain(ui.catalogueLoadError);
       }
     }

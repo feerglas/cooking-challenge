@@ -20,12 +20,13 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {
   async play({ canvasElement, globals, args }) {
     const screen = within(canvasElement);
-    const { shareHeading, shareBody, shareKeep, copyLink } =
+    const { shareBody, shareKeep, copyLink, sharingNotice } =
       storyLabels(globals);
-    await expect(
-      screen.getByRole("heading", { name: shareHeading }),
-    ).toBeVisible();
-    for (const text of [shareBody, args.link, shareKeep]) {
+    for (const text of [
+      shareBody + " " + sharingNotice,
+      args.link,
+      shareKeep,
+    ]) {
       await expect(screen.getByText(text)).toBeVisible();
     }
     await expect(screen.getByRole("button", { name: copyLink })).toBeVisible();

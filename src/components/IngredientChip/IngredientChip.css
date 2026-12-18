@@ -1,7 +1,11 @@
 .cc-chip {
+  --art-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   max-inline-size: 100%;
-  padding: var(--s2) var(--s3);
-  border-radius: var(--pill);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--corner);
   overflow-wrap: anywhere;
   color: var(--ink);
   font: var(--body);
@@ -19,14 +23,22 @@ button.cc-chip:not([aria-disabled="true"]) {
 
 .cc-chip--remove,
 .cc-chip[aria-pressed="true"] {
-  font: var(--label);
-  border-color: var(--primary);
+  font: 700 14px/1.2 var(--sans);
+  border-color: var(--pen);
+  color: var(--on-selected);
   background: var(--selected);
+}
+.cc-chip--remove > span:last-child {
+  font: 400 20px/1 var(--sans);
+}
+.cc-chip--remove:hover {
+  background: var(--hover);
 }
 
 .cc-chip[aria-disabled="true"] {
   border-style: dashed;
   color: var(--muted);
+  cursor: default;
 }
 
 @media (prefers-reduced-motion: no-preference) {

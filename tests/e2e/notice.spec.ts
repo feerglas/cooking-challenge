@@ -16,11 +16,13 @@ import {
 
 type Activate = (target: Locator) => Promise<void>;
 
-async function checkContrast(page: Page) {
+async function checkContrast(page: Page, preview = false) {
   const samples = page.locator(
-    'h1 + span button, [role="tooltip"] > span, footer a, .cc-create-note',
+    preview
+      ? ".cc-create-note"
+      : 'h1 + span button, [role="tooltip"] > span, footer a, .cc-course-tally strong',
   );
-  await expect(samples).toHaveCount(4);
+  await expect(samples).toHaveCount(preview ? 1 : 4);
   const ratios = await samples.evaluateAll((elements) => {
     function luminance(color: string) {
       const channels = color.match(/\d+/g);
@@ -81,9 +83,14 @@ async function checkWarning(
   await expect(panel.locator("a, button")).toHaveCount(0);
   await expect(panel).toBeHidden();
   await describedBy(info, panel);
+  await page.locator(".cc-picker-option").first().click();
+  await page.getByRole("button", { name: ui.preview }).click();
   expect(await form.locator(".cc-create-note").innerText()).toBe(
     `${ui.freezeNote} ${ui.sharingNotice}`,
   );
+  await checkContrast(page, true);
+  await page.keyboard.press("Escape");
+  await page.locator(".cc-picker-option").first().click();
   await page.evaluate(() => window.scrollTo(0, 0));
   const original = await form.boundingBox();
   const box = await help.boundingBox();
@@ -180,7 +187,7 @@ async function checkFooter(page: Page, language: Language) {
     }),
   ).toEqual([1, 1, "absolute", "inset(50%)", "hidden"]);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('form button[type="submit"]').focus();
+  await page.locator("form button").last().focus();
   await page.keyboard.press("Tab");
   await checkFocus(link);
   await link.scrollIntoViewIfNeeded();

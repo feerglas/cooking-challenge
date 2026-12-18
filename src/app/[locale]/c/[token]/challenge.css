@@ -1,13 +1,31 @@
-.cc-create-frame > .cc-panel {
-  margin-block-start: var(--s6);
+.cc-ready {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  background: var(--selected);
+  color: var(--on-selected);
+  border: 2px solid;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pill);
+  box-shadow: var(--lift);
+  transform: rotate(-7deg);
 }
 
-a.cc-start-from {
-  margin-block-start: var(--s2);
+.cc-screen-viewer .cc-create-intro,
+.cc-safety {
+  margin-bottom: var(--s4);
+}
+.cc-safety {
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.cc-safety summary {
+  padding-top: var(--s3);
+  font-weight: 700;
+  min-height: var(--target);
 }
 
-@media (min-width: 1280px) {
-  .cc-create-grid.cc-challenge-grid {
-    --columns: 3;
-  }
+.cc-recipient {
+  margin-top: var(--s2);
 }

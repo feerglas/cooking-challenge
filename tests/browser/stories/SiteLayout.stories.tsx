@@ -20,12 +20,20 @@ export const NotFound: StoryObj<typeof meta> = {
       <h1>{storyLabels(globals).missingPage}</h1>
     </SiteLayout>
   ),
-  async play({ canvasElement, globals }) {
+  async play({ canvasElement, globals, userEvent }) {
     const page = within(canvasElement);
     const banner = within(page.getByRole("banner"));
-    for (const role of ["link", "button"]) {
-      await expect(banner.getByRole(role)).toBeVisible();
-    }
+    const labels = storyLabels(globals);
+    await expect(banner.getByRole("link")).toBeVisible();
+    await expect(
+      banner.getByRole("button", { name: new RegExp(`^${labels.language}:`) }),
+    ).toBeVisible();
+    const toggle = banner.getByRole("button", { name: labels.theme });
+    const site = canvasElement.querySelector(".cc-site")!;
+    await userEvent.click(toggle);
+    const manual = getComputedStyle(site).backgroundColor;
+    await userEvent.click(toggle);
+    await expect(getComputedStyle(site).backgroundColor).not.toBe(manual);
     const content = page.getByRole("main");
     await expect(content).toBeVisible();
     await expect(

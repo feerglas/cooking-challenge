@@ -86,19 +86,6 @@ beforeEach(() => {
   create.mockReset().mockResolvedValue({ status: "idle" });
 });
 
-export function rejectBlankCourse(locale: Locale) {
-  const ui = uiLabelsFor(locale);
-  create.mockResolvedValueOnce({
-    status: "error",
-    courseErrors: [
-      {
-        nameError: ui.courseNameError,
-        ingredientError: ui.courseIngredientError,
-      },
-    ],
-  });
-}
-
 export async function openCreator(
   locale: Locale = "en",
   options: { from?: string; loading?: boolean } = {},
@@ -136,7 +123,7 @@ export async function openCreator(
   const ui = uiLabelsFor(locale);
   const screen = within(container);
   const button = (name: string) => screen.getByRole("button", { name });
-  const cards = () => container.querySelectorAll("fieldset");
+  const cards = () => container.querySelectorAll('[role="tab"]');
   function course(number = 1) {
     const card = screen.getByRole("group", {
       name: ui.courseLegend.replace("{n}", String(number)),
@@ -148,9 +135,7 @@ export async function openCreator(
       fields,
       control,
       name: fields.getByRole("textbox", { name: ui.courseName }),
-      picker: control(ui.addIngredients),
-      illustration: (selection = ui.illustrationAuto) =>
-        control(`${ui.illustration} ${selection}`),
+      search: fields.getByRole("searchbox", { name: ui.searchIngredients }),
       chip: (name: string) =>
         control(ui.removeIngredient.replace("{name}", name)),
     };

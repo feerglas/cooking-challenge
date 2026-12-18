@@ -35,7 +35,7 @@ export const Loading: StoryObj<typeof meta> = {
     ).toBeNull();
     await expect(
       canvasElement.querySelectorAll(".cc-skeleton-card"),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
     await expect(canvasElement.querySelector(".cc-skeleton-intro")).toBeNull();
     await expect(loading).toHaveClass("cc-visually-hidden");
     const { width, height } = loading.getBoundingClientRect();

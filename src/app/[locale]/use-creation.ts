@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useRef,
@@ -29,13 +30,20 @@ function validation(
     feedback.problems[id] = problem;
     feedback.focus ??= {
       index,
-      selector: problem.nameError ? "input" : "button.cc-card-toggle",
+      selector: problem.nameError
+        ? 'input[type="text"]'
+        : 'input[type="search"]',
     };
   });
   return feedback;
 }
 
-export function useCreation(courses: DraftCourse[]) {
+export function useCreation(
+  courses: DraftCourse[],
+  activate: (index: number) => void,
+) {
+  const ui = useTranslations("ui");
+  const [review, setReview] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [pending, run] = useTransition();
   const [{ problems, message, focus }, setFeedback] = useState<Feedback>({
@@ -49,13 +57,34 @@ export function useCreation(courses: DraftCourse[]) {
     form.current?.querySelector<HTMLElement>(selector)?.focus();
   }, [focus]);
 
+  function report(feedback: Feedback) {
+    if (feedback.focus) activate(feedback.focus.index);
+    setFeedback(feedback);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
+    if (!review) {
+      const feedback = validation(
+        courses,
+        courses.map(({ name, ingredients }) => ({
+          nameError: !name.trim() ? ui("courseNameError") : undefined,
+          ingredientError: !ingredients.length
+            ? ui("courseIngredientError")
+            : undefined,
+        })),
+      );
+      report(feedback);
+      if (!feedback.focus) setReview(true);
+      return;
+    }
     const data = new FormData(event.currentTarget);
     run(async () => {
       const response = await createChallengeAction({ status: "idle" }, data);
+      setReview(false);
       if (response.status === "error") {
-        setFeedback({
+        report({
           ...validation(courses, response.courseErrors),
           message: response.formError,
         });
@@ -79,5 +108,5 @@ export function useCreation(courses: DraftCourse[]) {
     });
   }
 
-  return { form, submit, pending, message, problems, clear };
+  return { form, submit, pending, message, problems, clear, review, setReview };
 }

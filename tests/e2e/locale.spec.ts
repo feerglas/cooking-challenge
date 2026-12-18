@@ -24,18 +24,14 @@ const legacy = {
 
 async function editDraft(page: Page) {
   const { ui } = messages.en;
-  await page.getByRole("button", { name: ui.addCourse, exact: true }).click();
-  const names = page.getByLabel(ui.courseName, { exact: true });
-  await names.first().fill("Garden starter");
-  await names.nth(1).fill("Orchard dessert");
-  const course = page.locator("fieldset").first();
-  await course
-    .getByRole("button", { name: `${ui.illustration} ${ui.illustrationAuto}` })
-    .click();
-  await course.getByRole("radio").nth(1).click();
-  await course.getByRole("button", { name: ui.addIngredients }).click();
-  await course.locator("button[aria-pressed]").first().click();
-  const custom = course.getByLabel(ui.addOwnIngredient);
+  const name = page.getByLabel(ui.courseName, { exact: true });
+  await name.fill("Garden starter");
+  await page.getByRole("button", { name: ui.addCourse }).click();
+  await name.fill("Orchard dessert");
+  await page.getByRole("tab", { name: "Garden starter" }).click();
+  const course = page.locator("fieldset");
+  await course.getByRole("button", { name: "Tomato", exact: true }).click();
+  const custom = course.getByRole("searchbox");
   await custom.fill("Blue mint");
   await course.getByRole("button", { name: ui.add, exact: true }).click();
   await custom.fill("Unfinished text");
@@ -43,7 +39,7 @@ async function editDraft(page: Page) {
   expect(JSON.parse(draft).courses).toMatchObject([
     {
       name: "Garden starter",
-      illustration: "tomato",
+      illustration: "auto",
       ingredients: [
         { kind: "catalogue", slug: "tomato" },
         { kind: "custom", name: "Blue mint" },
@@ -57,7 +53,7 @@ async function editDraft(page: Page) {
 async function removeTranslatedDuplicate(page: Page, original: string) {
   // After translation both chips read "Tomate". Removing the custom entry
   // must keep the catalogue selection and its original slug.
-  await page.getByLabel(messages.en.ui.addOwnIngredient).fill("Tomate");
+  await page.getByLabel(messages.en.ui.searchIngredients).fill("Tomate");
   await page
     .getByRole("button", { name: messages.en.ui.add, exact: true })
     .click();
@@ -153,11 +149,11 @@ for (const withLegacy of [false, true]) {
               draft,
             );
             await expect(
-              page.getByLabel(messages[language].ui.addOwnIngredient),
+              page.getByLabel(messages[language].ui.searchIngredients),
             ).toHaveValue("Unfinished text");
             await expect(
-              page.getByRole("button", { pressed: true }),
-            ).toHaveText(catalogue.ingredients[0].names[language]);
+              page.locator(".cc-card-chips button").first(),
+            ).toContainText(catalogue.ingredients[0].names[language]);
             await checkPrivacy(page);
             if (language === "de") await capture(page, "translated-draft");
           }

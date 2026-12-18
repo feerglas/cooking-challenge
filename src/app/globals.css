@@ -1,122 +1,5 @@
 @import "tailwindcss";
-
-:root {
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s6: 24px;
-  --s8: 32px;
-  --s12: 48px;
-
-  --cap: 1024px;
-  --measure: 65ch;
-  --gutter: var(--s4);
-  --menu: 12rem;
-  --target: 44px;
-  --action: 48px;
-
-  --corner: 8px;
-  --card: 20px;
-  --pill: 999px;
-  --ring: 2px;
-  --offset: 2px;
-  --lift: 0 var(--s1) 0 var(--line);
-
-  --body: 400 16px/24px system-ui, sans-serif;
-  --label: 600 16px/24px system-ui, sans-serif;
-  --brand: 800 20px/28px system-ui, sans-serif;
-  --title: 600 20px/28px system-ui, sans-serif;
-  --heading: 700 24px/32px system-ui, sans-serif;
-  --tight: -0.035em;
-
-  --bar: 32px;
-  --block: 144px;
-  --thumb: 64px;
-  --small-sketch: 112px;
-  --sketch: 144px;
-
-  /* The drawings keep their colours; only the washes change with the page. */
-  --pen: #38211b;
-  --cream: #fff5e5;
-  --blush: #ec6547;
-  --basil: #61c39a;
-  --pea: #a8d86c;
-  --lemon: #ffda76;
-  --tomato: #ff7656;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --gutter: var(--s6);
-    --heading: 700 30px/40px system-ui, sans-serif;
-    --bar: 40px;
-  }
-}
-
-/* A nested preview can opt into either palette independently of the OS. */
-:root,
-[data-theme="light"] {
-  --page: #fff5e5;
-  --surface: #fffdf8;
-  --subtle: #f8ecda;
-  --skeleton: #e9d8c2;
-  --line: #e6cdab;
-  --ui: #866750;
-  --ink: #352018;
-  --muted: #695145;
-  --selected: #ffda76;
-  --primary: #ab3516;
-  --on-primary: #ffffff;
-  --hover: #85280f;
-  --success: #096245;
-  --error: #a51443;
-  --wash-a: #ffdfcb;
-  --wash-b: #dcf1d3;
-  --wash-c: #fff0b8;
-}
-
-[data-theme="dark"] {
-  --page: #211817;
-  --surface: #302321;
-  --subtle: #43312c;
-  --skeleton: #493631;
-  --line: #594035;
-  --ui: #b89980;
-  --ink: #fff4df;
-  --muted: #dfc7b5;
-  --selected: #634414;
-  --primary: #ffab83;
-  --on-primary: #381608;
-  --hover: #ffc5a4;
-  --success: #87e3b2;
-  --error: #ff9db6;
-  --wash-a: #61382d;
-  --wash-b: #344b39;
-  --wash-c: #594326;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #211817;
-    --surface: #302321;
-    --subtle: #43312c;
-    --skeleton: #493631;
-    --line: #594035;
-    --ui: #b89980;
-    --ink: #fff4df;
-    --muted: #dfc7b5;
-    --selected: #634414;
-    --primary: #ffab83;
-    --on-primary: #381608;
-    --hover: #ffc5a4;
-    --success: #87e3b2;
-    --error: #ff9db6;
-    --wash-a: #61382d;
-    --wash-b: #344b39;
-    --wash-c: #594326;
-  }
-}
+@import "./theme.css";
 
 body {
   font: var(--body);
@@ -126,5 +9,29 @@ body {
 
 :focus-visible {
   outline-offset: var(--offset);
-  outline: solid var(--ring) var(--primary);
+  outline: solid var(--ring) var(--focus);
+}
+
+:where(button:enabled, select, summary, a[href]) {
+  cursor: pointer;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.cc-paper {
+  min-width: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  box-shadow: var(--paper-shadow);
+  border-radius: var(--card);
+  padding: clamp(14px, 2.25vw, 28px);
+}
+
+@media (max-width: 600px) {
+  .cc-paper {
+    box-shadow: 4px 4px var(--shadow);
+  }
 }
