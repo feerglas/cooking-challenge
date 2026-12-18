@@ -12,7 +12,7 @@ const checks = load(read("tests/infra/compose.yaml"));
 test("the installed toolchain agrees with the declared versions", () => {
   const node = read(".nvmrc").trim();
   expect(process.versions.node).toBe(node);
-  expect(manifest.engines.node).toBe(node);
+  expect(manifest.engines.node).toBe(`${node.split(".")[0]}.x`);
   expect(read("Dockerfile")).toContain(
     `FROM node:${node}-bookworm-slim@sha256:`,
   );

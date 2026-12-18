@@ -4,7 +4,7 @@
 
 `docker compose up --build` starts only `db` and `dev`. Use `docker compose up --build storybook` for the standalone component library. Ports 3000, 6006 and 5432 are published on loopback. The `vercel` profile service is for explicit commands only. See [tests](testing.md) for the separate disposable environment.
 
-The image pins Node by version and digest. Keep `.nvmrc`, `package.json` and `Dockerfile` in sync. Installations use `npm ci`. `.npmrc` requires the matching engine and a three-day release age for newly resolved packages. Locked installs do not recheck ages. Review lockfile diffs, including automated updates. Dependabot groups npm, Actions, Docker and Compose monthly.
+The image pins Node by version and digest. Keep `.nvmrc` and `Dockerfile` in sync. `package.json` `engines.node` names the Vercel major (`26.x`): Vercel only offers major Node lines and rolls patches automatically. Installations use `npm ci`. `.npmrc` requires a matching engine and a three-day release age for newly resolved packages. Locked installs do not recheck ages. Review lockfile diffs, including automated updates. Dependabot groups npm, Actions, Docker and Compose monthly.
 
 For repository-wide formatting or dependency changes, run from the root after building `dev`. The anonymous dependency mount keeps Linux packages off the host. Use this full-tree mount only with trusted local commands; it includes ignored files.
 
