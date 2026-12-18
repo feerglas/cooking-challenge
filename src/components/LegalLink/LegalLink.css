@@ -1,6 +1,6 @@
 .cc-legal-footer {
   text-align: center;
-  padding: var(--s1) var(--gutter) var(--s4);
+  padding: var(--s1) var(--gutter) var(--s6);
   font: var(--body);
   font-size: 0.875rem;
 
@@ -12,6 +12,7 @@
   @media (max-width: 600px) {
     & p span {
       display: block;
+      margin-bottom: var(--s1);
     }
   }
 

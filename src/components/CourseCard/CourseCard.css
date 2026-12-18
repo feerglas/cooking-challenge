@@ -10,7 +10,7 @@
   gap: var(--s2);
 }
 .cc-course-name {
-  margin-top: var(--s1);
+  margin-top: var(--s2);
   border-bottom: 2px solid var(--line);
 }
 .cc-course-name .cc-input {
@@ -40,7 +40,7 @@
 .cc-course-tally {
   justify-content: space-between;
   font-size: 15px;
-  margin-top: var(--s3);
+  margin-top: var(--s4);
 }
 .cc-course-tally span {
   border: 1.5px solid var(--pen);
@@ -54,7 +54,7 @@
 }
 .cc-card-chips {
   flex-wrap: wrap;
-  margin-top: var(--s2);
+  margin-top: var(--s3);
 }
 .cc-card > .cc-error {
   margin-top: var(--s2);

@@ -42,7 +42,7 @@
   padding-inline: var(--s2);
 }
 .cc-category {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
 }
 .cc-category button {
   display: grid;
@@ -64,7 +64,7 @@
   border-color: var(--pen);
 }
 .cc-picker-options {
-  margin-top: var(--s2);
+  margin-top: var(--s3);
   display: grid;
   gap: var(--s2);
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -72,6 +72,9 @@
 .cc-picker-empty,
 .cc-picker .cc-error {
   margin-top: var(--s2);
+}
+.cc-picker-options:empty {
+  display: none;
 }
 .cc-picker-option {
   position: relative;
@@ -125,7 +128,7 @@
 }
 @container (max-width:370px) {
   .cc-picker-options {
-    gap: 5px;
+    column-gap: 5px;
   }
   .cc-picker-option {
     padding-top: 13px;

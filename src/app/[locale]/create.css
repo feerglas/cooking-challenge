@@ -30,7 +30,7 @@
   width: 92%;
   aspect-ratio: 760/398;
   background: url("../../assets/bites-runners.webp") center / contain no-repeat;
-  margin: var(--s1) auto;
+  margin: var(--s4) auto;
   filter: var(--sticker);
 }
 .cc-pair {
@@ -108,6 +108,9 @@
   font-size: 14px;
   color: var(--muted);
 }
+.cc-create-limit {
+  margin-block: var(--s2) var(--s4);
+}
 .cc-dialog {
   margin: auto;
   width: min(92%, 570px);
@@ -135,7 +138,7 @@
   background: var(--subtle);
 }
 .cc-dialog-actions {
-  margin-top: var(--s4);
+  margin-top: var(--s6);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -165,7 +168,7 @@
   }
   .cc-poster {
     position: static;
-    margin: 0 0 var(--s4);
+    margin: 0 0 var(--s6);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -190,7 +193,7 @@
 @media (max-width: 600px) {
   .cc-create-title {
     padding-bottom: var(--s3);
-    gap: 0;
+    gap: var(--s3) 0;
   }
   .cc-create-heading {
     font-size: clamp(23px, 7.5vw, 36px);
