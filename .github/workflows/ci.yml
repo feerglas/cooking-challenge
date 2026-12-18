@@ -102,14 +102,28 @@ jobs:
         run: npm run lint
       - name: Type check
         run: npm run typecheck
-      - name: Install Chromium for Storybook tests
-        run: npx playwright install --with-deps chromium
       - name: Run tests
         run: npm test
       - name: Run toolchain tests
         run: node --test scripts/
       - name: Build
         run: npm run build
+
+  # Storybook, route browser tests and the Playwright create-and-share
+  # spec. The runner does not install Playwright: scripts/test-browser.sh
+  # builds the e2e image and runs the suite inside it, the same command
+  # as `npm run test:cli` on a workstation.
+  browser:
+    name: Browser and end-to-end
+    needs: scope
+    if: ${{ !cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR' || github.event.pull_request.user.login == 'dependabot[bot]'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run browser and end-to-end tests
+        run: sh scripts/test-browser.sh
 
   seed-catalogue:
     name: Seed hosted catalogue

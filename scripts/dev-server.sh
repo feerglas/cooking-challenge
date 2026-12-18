@@ -41,10 +41,23 @@ name="$1"
 shift
 
 if [ "${DEV_CONTAINER:-}" = "1" ]; then
-  # Already in the dev container: run the server command itself.
+  # The create screen reads the catalogue from the development database.
+  # Apply the committed migrations and upsert the shipped catalogue
+  # before Next starts. The seed never deletes creator-typed ingredients.
+  # A failure here must not leave the server up with an empty catalogue.
+  # Storybook does not use the database.
+  if [ "$name" = "dev" ]; then
+    sh scripts/dev-tasks.sh db:migrate
+    sh scripts/dev-tasks.sh db:seed
+  fi
   exec $server "$@"
 fi
 
-# Anywhere else: run it in a one-off dev container, port published, server
-# bound to all interfaces, extra caller arguments passed through.
+# Anywhere else: for the app, start the development database and wait
+# until it is healthy, then run the server in a one-off dev container
+# with its port published. The container repeats the migrate and seed
+# above. Storybook does not start the database.
+if [ "$name" = "dev" ]; then
+  docker compose up -d --wait db
+fi
 exec docker compose run --rm -p "${port}:${port}" dev npm run "$name" -- $bind "$@"

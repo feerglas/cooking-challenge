@@ -12,6 +12,7 @@
     "missingPage": "Page not found",
     "create": "Create challenge",
     "createOwn": "Create your own challenge",
+    "startFromChallenge": "Start from this challenge",
     "createHeading": "Create a challenge",
     "createIntro": "Name courses. Pick ingredients.",
     "noCourses": "No courses yet.",

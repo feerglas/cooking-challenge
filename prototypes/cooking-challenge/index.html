@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cooking challenge — Creator drafts</title>
+    <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="designs.css" />
+    <link rel="stylesheet" href="round-two.css" />
+    <script defer src="catalogue.js"></script>
+    <script defer src="gallery.js"></script>
+    <script defer src="designs.js"></script>
+    <script defer src="round-two.js"></script>
+  </head>
+  <body>
+    <nav id="gallery" aria-label="Design drafts">
+      <div id="switcher"></div>
+      <select id="design" aria-label="Design draft"></select>
+      <div class="tools">
+        <button data-action="sample">Load example</button>
+        <button data-action="reset">Start fresh</button>
+      </div>
+    </nav>
+    <main id="app"></main>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div role="status" class="sr"></div>
+  </body>
+</html>

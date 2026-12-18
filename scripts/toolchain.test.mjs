@@ -165,9 +165,9 @@ test("test, build:dev and database scripts route through the dev-tasks wrapper",
 
 test("no pretest hook downloads browsers outside the wrapper", async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
-  // scripts/dev-tasks.sh runs `playwright install chromium` only on its
-  // in-container path; a reintroduced pretest hook would download a
-  // browser into whatever environment calls npm test, host included.
+  // `npm test` does not download a browser. Chromium lives in the e2e
+  // image. A reintroduced pretest hook would download one into whatever
+  // environment calls npm test, host included.
   assert.equal(
     "pretest" in pkg.scripts,
     false,
@@ -540,6 +540,67 @@ test("the CI workflow runs every required check", async () => {
   assert.ok(commands.includes('DEV_CONTAINER: "1"'));
 });
 
+test("browser tests run in the e2e container and the runner does not install Playwright", async () => {
+  const workflow = await readCiWorkflow();
+  assert.doesNotMatch(workflow, /npx playwright install/);
+  const browser = workflowJob(workflow, "browser");
+  assert.match(browser, /run: sh scripts\/test-browser\.sh/);
+  const script = await readFile(join(ROOT, "scripts/test-browser.sh"), "utf8");
+  assert.match(script, /docker compose build --provenance=false dev/);
+  assert.match(
+    script,
+    /docker compose --profile e2e build --provenance=false e2e/,
+  );
+  assert.match(script, /docker compose --profile e2e run --rm e2e/);
+  assert.match(script, /--publish 127\.0\.0\.1:9323:9323/);
+  assert.match(script, /--publish 127\.0\.0\.1:9324:9324/);
+  const watch = await readFile(join(ROOT, "scripts/e2e-watch.sh"), "utf8");
+  assert.match(watch, /--ui --ui-host=0\.0\.0\.0 --ui-port=9323/);
+  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.scripts["test:cli"], "sh scripts/test-browser.sh");
+  assert.equal(pkg.scripts["test:watch"], "sh scripts/test-browser.sh watch");
+  assert.equal(pkg.devDependencies["@playwright/test"], "1.66.0");
+  const compose = await readFile(join(ROOT, "compose.yaml"), "utf8");
+  assert.match(compose, /PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"/);
+  const lines = compose.split("\n");
+  const start = lines.findIndex((line) => line === "  e2e-db:");
+  assert.ok(start !== -1, "compose.yaml has no e2e-db service");
+  const block = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) break;
+    block.push(line);
+  }
+  assert.ok(block.some((line) => line.trim() === "image: postgres:17-alpine"));
+  assert.ok(
+    block.every((line) => !line.includes("5432:5432")),
+    "the throwaway database must not publish a host port",
+  );
+  const testDb = lines.findIndex((line) => line === "  test-db:");
+  assert.ok(testDb !== -1, "compose.yaml has no test-db service");
+  const testBlock = [];
+  for (const line of lines.slice(testDb + 1)) {
+    if (line.trim() !== "" && line.length - line.trimStart().length <= 2) {
+      break;
+    }
+    testBlock.push(line);
+  }
+  assert.ok(
+    testBlock.some((line) => line.trim() === "image: postgres:17-alpine"),
+  );
+  assert.ok(
+    testBlock.every(
+      (line) => !line.includes("5432:5432") && !line.includes("db-data"),
+    ),
+    "the node-test database must not publish a port or use the development volume",
+  );
+  const dockerfile = await readFile(
+    join(ROOT, "docker/dev/Dockerfile"),
+    "utf8",
+  );
+  assert.match(dockerfile, /99-cooking-challenge-fonts\.conf/);
+  assert.match(dockerfile, /Liberation Sans/);
+});
+
 const workflowJob = (workflow, name) => {
   const lines = workflow.split("\n");
   const start = lines.findIndex((line) => line === `  ${name}:`);
@@ -716,7 +777,7 @@ test("checks and hosted seeding keep the records exemption beside the trust guar
   );
   const records =
     "!cancelled() && !(needs.scope.result == 'success' && needs.scope.outputs.kind == 'records')";
-  for (const id of ["checks", "seed-catalogue"]) {
+  for (const id of ["checks", "browser", "seed-catalogue"]) {
     const block = workflowJob(workflow, id);
     assert.match(block, /^    needs: scope$/m);
     const conditions = block.match(/^    if:.*$/gm);
@@ -724,6 +785,7 @@ test("checks and hosted seeding keep the records exemption beside the trust guar
     assert.ok(conditions[0].includes(records), id);
   }
   assert.ok(workflowJob(workflow, "checks").includes(checksPullRequestGuard));
+  assert.ok(workflowJob(workflow, "browser").includes(checksPullRequestGuard));
   assert.ok(
     workflowJob(workflow, "seed-catalogue").includes(strictPullRequestGuard),
   );
@@ -858,7 +920,9 @@ test("every workflow job carries the trusted pull request guard", async () => {
     for (const id of names) {
       const job = workflowJob(workflow, id);
       const guard =
-        id === "checks" ? checksPullRequestGuard : strictPullRequestGuard;
+        id === "checks" || id === "browser"
+          ? checksPullRequestGuard
+          : strictPullRequestGuard;
       assert.ok(job.includes(guard), `${name} ${id} is missing its guard`);
     }
   }
@@ -873,6 +937,7 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
   const conditions = {
     scope: jobCondition(workflowJob(ci, "scope")),
     checks: jobCondition(workflowJob(ci, "checks")),
+    browser: jobCondition(workflowJob(ci, "browser")),
     "seed-catalogue": jobCondition(workflowJob(ci, "seed-catalogue")),
     cleanup: jobCondition(workflowJob(privacy, "cleanup")),
   };
@@ -918,7 +983,13 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
       login: "stranger",
       ref: "refs/pull/4/merge",
     }),
-    { scope: false, checks: false, "seed-catalogue": false, cleanup: false },
+    {
+      scope: false,
+      checks: false,
+      browser: false,
+      "seed-catalogue": false,
+      cleanup: false,
+    },
   );
   expectRuns(
     "untrusted same repository",
@@ -928,7 +999,13 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
       login: "contributor",
       ref: "refs/pull/5/merge",
     }),
-    { scope: false, checks: false, "seed-catalogue": false, cleanup: false },
+    {
+      scope: false,
+      checks: false,
+      browser: false,
+      "seed-catalogue": false,
+      cleanup: false,
+    },
   );
   for (const association of ["OWNER", "MEMBER", "COLLABORATOR"]) {
     expectRuns(
@@ -938,12 +1015,19 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
         association,
         ref: "refs/pull/6/merge",
       }),
-      { scope: true, checks: true, "seed-catalogue": true, cleanup: false },
+      {
+        scope: true,
+        checks: true,
+        browser: true,
+        "seed-catalogue": true,
+        cleanup: false,
+      },
     );
   }
   expectRuns("push to main", event({ eventName: "push" }), {
     scope: true,
     checks: true,
+    browser: true,
     "seed-catalogue": true,
     cleanup: true,
   });
@@ -955,7 +1039,13 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
       login: "dependabot[bot]",
       ref: "refs/pull/7/merge",
     }),
-    { scope: false, checks: true, "seed-catalogue": false, cleanup: false },
+    {
+      scope: false,
+      checks: true,
+      browser: true,
+      "seed-catalogue": false,
+      cleanup: false,
+    },
   );
   expectRuns(
     "records-only trusted pull request",
@@ -964,6 +1054,12 @@ test("job conditions admit trusted pull requests and Dependabot checks only", as
       kind: "records",
       ref: "refs/pull/8/merge",
     }),
-    { scope: true, checks: false, "seed-catalogue": false, cleanup: false },
+    {
+      scope: true,
+      checks: false,
+      browser: false,
+      "seed-catalogue": false,
+      cleanup: false,
+    },
   );
 });

@@ -78,6 +78,20 @@ const mocks = vi.hoisted(() => {
       release: null as null | (() => void),
     },
     failCatalogue: false,
+    sharedChallenge: null as null | {
+      shareToken: string;
+      createdAt: Date;
+      courses: Array<{
+        name: string;
+        position: number;
+        illustrationId: string;
+        ingredients: Array<{
+          position: number;
+          catalogueSlug: string | null;
+          name: string | null;
+        }>;
+      }>;
+    },
   };
 });
 
@@ -88,6 +102,7 @@ vi.mock("@/db", () => ({
     }
     return mocks.catalogueRows;
   },
+  getChallengeByShareToken: async () => mocks.sharedChallenge,
 }));
 
 vi.mock("@/challenges/actions", () => ({
@@ -1282,5 +1297,52 @@ describe("the create form state wiring (TASK-25 AC #1, #3, #4, #9, #12)", () => 
     const addButton = buttonByText(container, labels.addCourse);
     expect(addButton.disabled).toBe(true);
     expect(container.textContent).toContain(labels.courseLimitNote);
+  });
+});
+
+describe("prefill from a shared challenge", () => {
+  afterEach(() => {
+    mocks.sharedChallenge = null;
+  });
+
+  it("fills names, ingredients and the stored illustration, and stays empty for an unknown token", async () => {
+    const token = "B".repeat(26);
+    const empty = await LocalePage({
+      params: Promise.resolve({ locale: "en" }),
+      searchParams: Promise.resolve({ from: token }),
+    });
+    const emptyContainer = await mount(empty, "en");
+    expect(
+      emptyContainer.querySelector<HTMLInputElement>("fieldset input")?.value,
+    ).toBe("");
+    await unmountAll();
+
+    mocks.sharedChallenge = {
+      shareToken: token,
+      createdAt: new Date(),
+      courses: [
+        {
+          name: "Garden starter",
+          position: 1,
+          illustrationId: "tomato",
+          ingredients: [
+            { position: 1, catalogueSlug: "tomato", name: null },
+            { position: 2, catalogueSlug: null, name: "smoked salt" },
+          ],
+        },
+      ],
+    };
+    const element = await LocalePage({
+      params: Promise.resolve({ locale: "en" }),
+      searchParams: Promise.resolve({ from: token }),
+    });
+    const container = await mount(element, "en");
+    expect(
+      container.querySelector<HTMLInputElement>("fieldset input")?.value,
+    ).toBe("Garden starter");
+    expect(container.textContent).toContain("Tomato");
+    expect(container.textContent).toContain("smoked salt");
+    expect(container.textContent).toContain("Bowing tomato");
+    await unmountAll();
   });
 });

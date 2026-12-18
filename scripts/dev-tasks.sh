@@ -9,9 +9,10 @@
 # env:pull:prod` all route through this script. The dev Compose service
 # marks everything it runs with DEV_CONTAINER (see compose.yaml), so:
 #
-#   - inside that container the marker is set: `npm test` installs the
-#     Playwright browser once — into the named volume, the TASK-5 fix —
-#     and then runs Vitest directly, without nesting another container;
+#   - inside that container the marker is set: `npm test` runs the node
+#     Vitest project directly, without nesting another container and
+#     without installing a browser. Storybook, route and Playwright
+#     tests run in the e2e image (`npm run test:cli`);
 #     `npm run build:dev` refuses, because the container has no Docker
 #     daemon and the image cannot build itself; `db:migrate` and
 #     `db:generate` run drizzle-kit directly, the first refusing early
@@ -44,9 +45,8 @@
 # `vercel login` and `vercel link`; hand-copying from the Neon branch
 # pages remains the fallback.
 #
-# There is no pretest hook: the browser install happens only on the
-# in-container path below, so no environment outside the container ever
-# downloads a browser.
+# There is no pretest hook, and `npm test` does not download a browser.
+# Chromium for the browser suites is baked into the e2e image.
 #
 # Run inside the dev container through npm:
 #   docker compose run --rm dev npm test
@@ -69,11 +69,18 @@ if [ "${DEV_CONTAINER:-}" = "1" ]; then
   # Already in the dev container.
   case "$name" in
     test)
-      # Populate the browser cache before the suite needs it; with the
-      # cache warm this is a fast no-op. `set -e` keeps a failed install
-      # from running the suite, exactly as the pretest hook did.
-      playwright install chromium
-      exec vitest run "$@"
+      # Node tests only. Browser projects need the e2e image
+      # (`npm run test:cli`), which is the container CI uses too.
+      # Host `db` is the development database. Refuse it here so a test
+      # run cannot wipe the data `npm run dev` is using. The repository
+      # root wrapper points this at test-db; CI points it at the job's
+      # own Postgres, whose host is localhost.
+      db_host=$(printf '%s' "${DATABASE_URL:-}" | sed -n 's#^[a-zA-Z][a-zA-Z0-9+.-]*://[^@]*@\([^:/]*\).*#\1#p')
+      if [ "$db_host" = "db" ]; then
+        echo "npm test: refusing to use the development database (host db). From the repository root, npm test starts the throwaway test-db and passes its URL in. e2e uses e2e-db. Neither test suite connects to db." >&2
+        exit 1
+      fi
+      exec vitest run --project node "$@"
       ;;
     build:dev)
       echo "npm run build:dev: the dev image cannot build itself — there is no Docker daemon inside the dev container. Run it from outside, on the host." >&2
@@ -161,7 +168,18 @@ fi
 # caller arguments reach the container through npm's `--`.
 case "$name" in
   test)
-    exec docker compose run --rm dev npm test -- "$@"
+    # A throwaway database, removed when this command exits. Not `db`
+    # and not `e2e-db`. `exec` is intentionally not used: the EXIT trap
+    # has to run after the suite.
+    cleanup_test_db() {
+      docker compose --profile test rm -sf test-db >/dev/null 2>&1 || true
+    }
+    trap cleanup_test_db EXIT
+    docker compose --profile test up -d --wait test-db
+    docker compose run --rm \
+      -e DATABASE_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge \
+      -e DIRECT_URL=postgres://postgres:postgres@test-db:5432/cooking_challenge \
+      dev npm test -- "$@"
     ;;
   build:dev)
     exec docker compose build dev

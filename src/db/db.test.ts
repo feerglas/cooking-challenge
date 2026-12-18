@@ -107,6 +107,37 @@ const deleteAllRows = async () => {
   await cleanupDb.delete(schema.categories);
 };
 
+// `npm test` is pointed at a throwaway database, not the development
+// one. Snapshot anyway: if a run is ever pointed at a database that
+// already has rows, put those rows back afterwards, in foreign-key
+// order, instead of leaving it empty.
+const devTables = [
+  schema.categories,
+  schema.catalogueIngredients,
+  schema.challenges,
+  schema.courses,
+  schema.courseIngredients,
+  schema.rateLimitWindows,
+] as const;
+let savedDevRows: unknown[][] = [];
+
+const readDevRows = async () => {
+  const rows = [];
+  for (const table of devTables) {
+    rows.push(await cleanupDb.select().from(table));
+  }
+  return rows;
+};
+
+const restoreDevRows = async (saved: unknown[][]) => {
+  for (const [index, table] of devTables.entries()) {
+    const rows = saved[index];
+    if (rows && rows.length > 0) {
+      await cleanupDb.insert(table).values(rows);
+    }
+  }
+};
+
 const makeCourse = (
   challengeId: string,
   position: number,
@@ -150,6 +181,7 @@ const expectRejectedWith = async (
 
 beforeAll(async () => {
   await migrateDatabase();
+  savedDevRows = await readDevRows();
   await deleteAllRows();
   await insertCategory(CATEGORY);
   await insertCatalogueIngredient(INGREDIENT);
@@ -157,6 +189,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await deleteAllRows();
+  await restoreDevRows(savedDevRows);
 });
 
 describe("scheduled privacy cleanup", () => {

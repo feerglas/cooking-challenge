@@ -12,6 +12,10 @@ next-env.d.ts
 # Local Playwright renders for UI Designer handoffs
 /.design-previews/
 
+# Playwright output from the e2e container
+/test-results/
+/playwright-report/
+
 # misc
 *.tsbuildinfo
 

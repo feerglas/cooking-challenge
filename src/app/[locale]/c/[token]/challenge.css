@@ -1,6 +1,10 @@
 .cc-create-frame > .cc-panel {
   margin-top: var(--s6);
 }
+a.cc-start-from {
+  margin-top: var(--s2);
+}
+
 @media (min-width: 1280px) {
   .cc-create-grid.cc-challenge-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
